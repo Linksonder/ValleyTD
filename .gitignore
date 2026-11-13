@@ -1,0 +1,36 @@
+# Unity caches and local output
+/[Ll]ibrary/
+/[Tt]emp/
+/[Oo]bj/
+/[Ll]ogs/
+/[Uu]ser[Ss]ettings/
+/[Bb]uild/
+/[Bb]uilds/
+/MemoryCaptures/
+/Recordings/
+/.validation/
+/artifacts/
+
+# Generated IDE files
+/.vs/
+/*.csproj
+/*.sln
+/*.slnx
+/*.suo
+/*.user
+/*.userprefs
+/*.pidb
+/*.booproj
+/*.opendb
+/*.VC.db
+sysinfo.txt
+
+# Node tools
+node_modules/
+npm-debug.log*
+
+# OS files and Blender backups (keep source .blend files)
+.DS_Store
+Thumbs.db
+*.blend1
+*.blend2
