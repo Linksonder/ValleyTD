@@ -193,6 +193,8 @@ Nog uitwerken: welke extra keuze upgrades toevoegen naast verdediging en offensi
 
 ## Ideeënbak
 
+- Besluit 13 november 2026: ook basisdieren toevoegen via het door de gebruiker gekozen ithappy Animals FREE-pack. Inventaris/integratie staat in TD-017; wacht op lokale import. De catalogus omvat voortaan monsters én dieren.
+
 - Geldmonsters: lastiger dan hun gewone beloning rechtvaardigt, maar aantrekkelijk voor economie.
 - Schatdragers: na bepaalde prestaties een upgradebeloning.
 - Elites met een grotere risicobeloning.

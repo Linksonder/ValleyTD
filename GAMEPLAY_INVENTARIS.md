@@ -37,6 +37,8 @@ Alle paden zijn relatief aan de projectroot.
 
 ## Monsterlijst en assets
 
+Uitbreiding tijdens dit ticket: de gebruiker gaat ook [Animals FREE - Animated Low Poly 3D Models van ithappy](https://assetstore.unity.com/packages/3d/characters/animals/animals-free-animated-low-poly-3d-models-260727) toevoegen. De productpagina vermeldt animatie en URP-compatibiliteit; de lokale assetroot bevat op dit controlemoment nog geen herkenbare dierenpackfolder. Dieren zijn daarom nog geen onderdeel van de negen gecontroleerde soorten hieronder. TD-017 verzorgt inventaris en integratie na import; de catalogus moet uitbreidbaar zijn.
+
 Basispaden: prefabs in `Assets/Monster Pack/Prefabs/`, modellen in `Assets/Monster Pack/Models/`. Iedere onderstaande packprefab verwijst via zijn source-GUID naar het gelijknamige FBX-model. De poolkeuzes zijn via prefab-meta-GUIDs gecontroleerd tegen `Assets/Resources/HexMonsters.asset`.
 
 | Monster | Packprefab + FBX-basenaam | In resourcepool | Animatie / aandachtspunt |
