@@ -1,0 +1,14 @@
+{
+  "name": "ValleyTD.Match.Core",
+  "rootNamespace": "ValleyTD.Match",
+  "references": [],
+  "includePlatforms": [],
+  "excludePlatforms": [],
+  "allowUnsafeCode": false,
+  "overrideReferences": false,
+  "precompiledReferences": [],
+  "autoReferenced": true,
+  "defineConstraints": [],
+  "versionDefines": [],
+  "noEngineReferences": false
+}

@@ -1,0 +1,34 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!21 &2100000
+Material:
+  serializedVersion: 8
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_Name: RiverWater
+  m_Shader: {fileID: 4800000, guid: 037c9bedf4c34f8589bcd7c8a088ee2f, type: 3}
+  m_Parent: {fileID: 0}
+  m_ModifiedSerializedProperties: 0
+  m_ValidKeywords: []
+  m_InvalidKeywords: []
+  m_LightmapFlags: 4
+  m_EnableInstancingVariants: 0
+  m_DoubleSidedGI: 0
+  m_CustomRenderQueue: -1
+  stringTagMap: {}
+  disabledShaderPasses: []
+  m_LockedProperties: 
+  m_SavedProperties:
+    serializedVersion: 3
+    m_TexEnvs: []
+    m_Ints: []
+    m_Floats:
+    - _Speed: 0.35
+    m_Colors:
+    - _DeepColor: {r: 0.054999977, g: 0.30999997, b: 0.37999994, a: 1}
+    - _FoamColor: {r: 0.71, g: 0.88, b: 0.81, a: 1}
+    - _ShallowColor: {r: 0.19999996, g: 0.61, b: 0.63, a: 1}
+  m_BuildTextureStacks: []
+  m_AllowLocking: 1

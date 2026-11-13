@@ -1,0 +1,8 @@
+<!doctype html>
+<html lang="nl"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Mini Jira</title><link rel="stylesheet" href="/style.css"></head>
+<body><header><div><span class="eyebrow">MARKDOWN PROJECTBORD</span><h1 id="project">Mini Jira</h1><small id="folder"></small></div><div class="actions"><button id="newEpic">+ Epic</button><button id="newStory" class="primary">+ Story</button></div></header>
+<nav><label>Epic <select id="filter"><option value="">Alle epics</option></select></label><span id="counts"></span><span class="sync">↻ Iedere 3 seconden bijgewerkt</span></nav>
+<p id="message" role="status"></p><main id="board"></main>
+<dialog id="editor"><form method="dialog" class="dialog-head"><h2 id="editorTitle">Story</h2><button aria-label="Sluiten">✕</button></form><p id="editorMessage" role="status"></p><textarea id="text" spellcheck="false" aria-label="Markdown ticket"></textarea><footer><button id="reload">Nieuwste versie laden</button><button id="save" class="primary">Opslaan</button></footer></dialog>
+<dialog id="create"><form id="createForm"><div class="dialog-head"><h2 id="createTitle">Nieuwe story</h2><button type="button" id="cancelCreate" aria-label="Sluiten">✕</button></div><label>Titel<input id="title" required maxlength="200" autocomplete="off"></label><label id="epicLabel">Epic<select id="epic" required></select></label><p id="createMessage" role="status"></p><footer><button class="primary">Aanmaken</button></footer></form></dialog>
+<script type="module" src="/app.js"></script></body></html>

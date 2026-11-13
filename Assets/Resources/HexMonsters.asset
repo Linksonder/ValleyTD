@@ -1,0 +1,26 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 8b90c370c24d4cce94fd8c1a4d7562e8, type: 3}
+  m_Name: HexMonsters
+  m_EditorClassIdentifier: 
+  prefabs:
+  - {fileID: 8203200658504329962, guid: ad228ee06ecd932428101f597b748db9, type: 3}
+  - {fileID: 4197700093686142460, guid: 3b42d6274bbbb094fa9e3adb34fad1d3, type: 3}
+  - {fileID: 7138987368723837785, guid: ec1a7f5656bdf734fbecc9c8094b4184, type: 3}
+  - {fileID: 8209696158043614227, guid: 3ca64ae57a3a8ff42a0a49c231f28f6f, type: 3}
+  - {fileID: 6246290531573410521, guid: 91945bc791ee2954ca31840477e43d90, type: 3}
+  - {fileID: 6954042555658129364, guid: eb9160ea2847973428a1d5111f42ef0d, type: 3}
+  - {fileID: 4663875170468816224, guid: 30550f39514b5a54cb0ede600c7bc045, type: 3}
+  - {fileID: 891621432048349067, guid: 2df194a131d25834e98b7629a59e90bb, type: 3}
+  - {fileID: 1116439223808960003, guid: 978751dccab67ed428e7267807229001, type: 3}
+  testPrefab: {fileID: 6246290531573410521, guid: 91945bc791ee2954ca31840477e43d90, type: 3}
+  paletteMaterial: {fileID: 2100000, guid: 23718bbab225e954b8aadaceb463a7ce, type: 2}
