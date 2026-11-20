@@ -1,0 +1,507 @@
+{
+    "notes": "second run, same wave. same results",
+    "savedAtUtc": "2026-11-20T22:40:57.4046999Z",
+    "waveNumber": 5,
+    "towerCount": 12,
+    "result": "completed",
+    "scheduled": 52,
+    "spawned": 52,
+    "kills": 47,
+    "leaks": 5,
+    "stillActive": 0,
+    "ticks": 543,
+    "simulatedSeconds": 54.29999923706055,
+    "totalDamage": 7356,
+    "scenario": {
+        "version": 1,
+        "map": "tower_defense_map",
+        "waveNumber": 5,
+        "seed": 1347,
+        "maxSeconds": 120.0,
+        "raisedHexes": [
+            {
+                "x": 4,
+                "y": 7,
+                "height": 2.0
+            },
+            {
+                "x": 7,
+                "y": 7,
+                "height": 2.0
+            },
+            {
+                "x": 2,
+                "y": 10,
+                "height": 2.0
+            },
+            {
+                "x": 2,
+                "y": 11,
+                "height": 2.0
+            },
+            {
+                "x": 3,
+                "y": 7,
+                "height": 2.0
+            },
+            {
+                "x": 3,
+                "y": 8,
+                "height": 2.0
+            },
+            {
+                "x": 3,
+                "y": 9,
+                "height": 2.0
+            },
+            {
+                "x": 5,
+                "y": 5,
+                "height": 2.0
+            },
+            {
+                "x": 5,
+                "y": 6,
+                "height": 2.0
+            },
+            {
+                "x": 6,
+                "y": 8,
+                "height": 2.0
+            },
+            {
+                "x": 10,
+                "y": 10,
+                "height": 2.0
+            }
+        ],
+        "towers": [
+            {
+                "x": 4,
+                "y": 7,
+                "towerId": "sporeborn"
+            },
+            {
+                "x": 7,
+                "y": 7,
+                "towerId": "justicar_watchtower"
+            },
+            {
+                "x": 9,
+                "y": 9,
+                "towerId": "runekeeper"
+            },
+            {
+                "x": 2,
+                "y": 10,
+                "towerId": "wildfang"
+            },
+            {
+                "x": 2,
+                "y": 11,
+                "towerId": "wildfang"
+            },
+            {
+                "x": 3,
+                "y": 7,
+                "towerId": "justicar_watchtower"
+            },
+            {
+                "x": 3,
+                "y": 8,
+                "towerId": "sporeborn"
+            },
+            {
+                "x": 3,
+                "y": 9,
+                "towerId": "runekeeper"
+            },
+            {
+                "x": 5,
+                "y": 5,
+                "towerId": "justicar_watchtower"
+            },
+            {
+                "x": 5,
+                "y": 6,
+                "towerId": "wildfang"
+            },
+            {
+                "x": 6,
+                "y": 8,
+                "towerId": "sporeborn"
+            },
+            {
+                "x": 10,
+                "y": 10,
+                "towerId": "runekeeper"
+            }
+        ],
+        "monsters": [
+            {
+                "monsterId": "chicken",
+                "hp": 66,
+                "speed": 1.0199999809265137
+            },
+            {
+                "monsterId": "dog",
+                "hp": 190,
+                "speed": 1.2239999771118165
+            },
+            {
+                "monsterId": "deer",
+                "hp": 272,
+                "speed": 1.4789999723434449
+            }
+        ],
+        "customWave": []
+    },
+    "plan": [
+        {
+            "monsterId": "dog",
+            "at": 0.0,
+            "cost": 0
+        },
+        {
+            "monsterId": "dog",
+            "at": 0.04555144160985947,
+            "cost": 0
+        },
+        {
+            "monsterId": "dog",
+            "at": 0.09886693954467774,
+            "cost": 0
+        },
+        {
+            "monsterId": "chicken",
+            "at": 0.14754891395568849,
+            "cost": 0
+        },
+        {
+            "monsterId": "deer",
+            "at": 0.2018176168203354,
+            "cost": 0
+        },
+        {
+            "monsterId": "chicken",
+            "at": 0.24505552649497987,
+            "cost": 0
+        },
+        {
+            "monsterId": "deer",
+            "at": 0.2954810857772827,
+            "cost": 0
+        },
+        {
+            "monsterId": "dog",
+            "at": 0.3543356955051422,
+            "cost": 0
+        },
+        {
+            "monsterId": "deer",
+            "at": 0.39649829268455508,
+            "cost": 0
+        },
+        {
+            "monsterId": "chicken",
+            "at": 0.4538228511810303,
+            "cost": 0
+        },
+        {
+            "monsterId": "dog",
+            "at": 0.4974694848060608,
+            "cost": 0
+        },
+        {
+            "monsterId": "chicken",
+            "at": 0.5538367033004761,
+            "cost": 0
+        },
+        {
+            "monsterId": "chicken",
+            "at": 4.001370906829834,
+            "cost": 0
+        },
+        {
+            "monsterId": "dog",
+            "at": 4.0503363609313969,
+            "cost": 0
+        },
+        {
+            "monsterId": "dog",
+            "at": 4.097714900970459,
+            "cost": 0
+        },
+        {
+            "monsterId": "chicken",
+            "at": 4.152899742126465,
+            "cost": 0
+        },
+        {
+            "monsterId": "dog",
+            "at": 4.195831298828125,
+            "cost": 0
+        },
+        {
+            "monsterId": "chicken",
+            "at": 4.252785682678223,
+            "cost": 0
+        },
+        {
+            "monsterId": "dog",
+            "at": 4.297373294830322,
+            "cost": 0
+        },
+        {
+            "monsterId": "chicken",
+            "at": 4.347110271453857,
+            "cost": 0
+        },
+        {
+            "monsterId": "dog",
+            "at": 4.395576000213623,
+            "cost": 0
+        },
+        {
+            "monsterId": "deer",
+            "at": 4.446411609649658,
+            "cost": 0
+        },
+        {
+            "monsterId": "deer",
+            "at": 4.499924182891846,
+            "cost": 0
+        },
+        {
+            "monsterId": "chicken",
+            "at": 4.545507431030273,
+            "cost": 0
+        },
+        {
+            "monsterId": "chicken",
+            "at": 7.995965003967285,
+            "cost": 0
+        },
+        {
+            "monsterId": "chicken",
+            "at": 8.045978546142579,
+            "cost": 0
+        },
+        {
+            "monsterId": "chicken",
+            "at": 8.0957670211792,
+            "cost": 0
+        },
+        {
+            "monsterId": "chicken",
+            "at": 8.154747009277344,
+            "cost": 0
+        },
+        {
+            "monsterId": "chicken",
+            "at": 8.201770782470704,
+            "cost": 0
+        },
+        {
+            "monsterId": "deer",
+            "at": 8.25037670135498,
+            "cost": 0
+        },
+        {
+            "monsterId": "dog",
+            "at": 8.301340103149414,
+            "cost": 0
+        },
+        {
+            "monsterId": "chicken",
+            "at": 8.348280906677246,
+            "cost": 0
+        },
+        {
+            "monsterId": "chicken",
+            "at": 8.401750564575196,
+            "cost": 0
+        },
+        {
+            "monsterId": "chicken",
+            "at": 8.451678276062012,
+            "cost": 0
+        },
+        {
+            "monsterId": "dog",
+            "at": 8.503724098205567,
+            "cost": 0
+        },
+        {
+            "monsterId": "chicken",
+            "at": 8.551798820495606,
+            "cost": 0
+        },
+        {
+            "monsterId": "dog",
+            "at": 11.998614311218262,
+            "cost": 0
+        },
+        {
+            "monsterId": "chicken",
+            "at": 12.047025680541993,
+            "cost": 0
+        },
+        {
+            "monsterId": "deer",
+            "at": 12.102367401123047,
+            "cost": 0
+        },
+        {
+            "monsterId": "deer",
+            "at": 12.148449897766114,
+            "cost": 0
+        },
+        {
+            "monsterId": "deer",
+            "at": 12.198052406311036,
+            "cost": 0
+        },
+        {
+            "monsterId": "chicken",
+            "at": 12.253997802734375,
+            "cost": 0
+        },
+        {
+            "monsterId": "deer",
+            "at": 12.30296802520752,
+            "cost": 0
+        },
+        {
+            "monsterId": "chicken",
+            "at": 12.351072311401368,
+            "cost": 0
+        },
+        {
+            "monsterId": "dog",
+            "at": 12.396727561950684,
+            "cost": 0
+        },
+        {
+            "monsterId": "dog",
+            "at": 12.445807456970215,
+            "cost": 0
+        },
+        {
+            "monsterId": "chicken",
+            "at": 12.504176139831543,
+            "cost": 0
+        },
+        {
+            "monsterId": "chicken",
+            "at": 12.548103332519532,
+            "cost": 0
+        },
+        {
+            "monsterId": "dog",
+            "at": 16.002233505249025,
+            "cost": 0
+        },
+        {
+            "monsterId": "deer",
+            "at": 16.05089569091797,
+            "cost": 0
+        },
+        {
+            "monsterId": "chicken",
+            "at": 16.095081329345704,
+            "cost": 0
+        },
+        {
+            "monsterId": "deer",
+            "at": 16.146177291870118,
+            "cost": 0
+        }
+    ],
+    "leaderboard": [
+        {
+            "x": 3,
+            "y": 8,
+            "kills": 3,
+            "towerId": "sporeborn",
+            "damage": 1216
+        },
+        {
+            "x": 2,
+            "y": 10,
+            "kills": 0,
+            "towerId": "wildfang",
+            "damage": 720
+        },
+        {
+            "x": 3,
+            "y": 9,
+            "kills": 8,
+            "towerId": "runekeeper",
+            "damage": 702
+        },
+        {
+            "x": 4,
+            "y": 7,
+            "kills": 5,
+            "towerId": "sporeborn",
+            "damage": 684
+        },
+        {
+            "x": 6,
+            "y": 8,
+            "kills": 5,
+            "towerId": "sporeborn",
+            "damage": 680
+        },
+        {
+            "x": 3,
+            "y": 7,
+            "kills": 0,
+            "towerId": "justicar_watchtower",
+            "damage": 660
+        },
+        {
+            "x": 2,
+            "y": 11,
+            "kills": 4,
+            "towerId": "wildfang",
+            "damage": 656
+        },
+        {
+            "x": 5,
+            "y": 6,
+            "kills": 5,
+            "towerId": "wildfang",
+            "damage": 538
+        },
+        {
+            "x": 9,
+            "y": 9,
+            "kills": 8,
+            "towerId": "runekeeper",
+            "damage": 424
+        },
+        {
+            "x": 7,
+            "y": 7,
+            "kills": 4,
+            "towerId": "justicar_watchtower",
+            "damage": 410
+        },
+        {
+            "x": 5,
+            "y": 5,
+            "kills": 2,
+            "towerId": "justicar_watchtower",
+            "damage": 344
+        },
+        {
+            "x": 10,
+            "y": 10,
+            "kills": 3,
+            "towerId": "runekeeper",
+            "damage": 322
+        }
+    ]
+}

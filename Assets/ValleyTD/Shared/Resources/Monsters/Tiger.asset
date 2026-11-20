@@ -1,0 +1,55 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 592ce9310edaaa9584f2925ff7c07d80, type: 3}
+  m_Name: Tiger
+  m_EditorClassIdentifier: 
+  definition:
+    id: tiger
+    displayName: Tiger
+    family: 1
+    role: Tank - Level 4
+    description: "Level 4 tank summon. Unlocks at wave 7. Attack only, no income gain. Purchases scale with the current wave."
+    stats:
+      health: 220
+      speed: 1.4
+      groundRadius: 0.0975
+      killGold: 1
+      leakDamage: 1
+      healthGrowthPerWave: 0.12
+      speedGrowthPerWave: 0.025
+    solo:
+      enabled: 1
+      price: 3000
+      totalKillGold: 1
+    multiplayer:
+      enabled: 1
+      price: 3000
+      incomeGain: 0
+      tier: 4
+      role: 3
+      unlockWave: 7
+      useAttackStats: 1
+      attackHealth: 180000
+      attackLeakDamage: 2
+      attackSpeed: 0.65
+      attackKillGold: 150
+    wave:
+      enabled: 1
+      threatCost: 32
+      unlockWave: 5
+      weight: 1
+  prefab: {fileID: 8030915971606984649, guid: 56cf4a4c0aa23b04082c196afb88e202, type: 3}
+  presentation:
+    heightScale: 1.365
+    animationReferenceSpeed: 1.4
+    animationSpeed: 1
+    preserveMaterials: 1

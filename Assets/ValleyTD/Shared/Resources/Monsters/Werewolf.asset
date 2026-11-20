@@ -1,0 +1,55 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 592ce9310edaaa9584f2925ff7c07d80, type: 3}
+  m_Name: Werewolf
+  m_EditorClassIdentifier: 
+  definition:
+    id: werewolf
+    displayName: Werewolf
+    family: 0
+    role: Fast - Level 4
+    description: "Level 4 fast summon. Unlocks at wave 7. Attack only, no income gain. Purchases scale with the current wave."
+    stats:
+      health: 180
+      speed: 1.5
+      groundRadius: 0.0975
+      killGold: 2
+      leakDamage: 1
+      healthGrowthPerWave: 0.12
+      speedGrowthPerWave: 0.025
+    solo:
+      enabled: 1
+      price: 3000
+      totalKillGold: 1
+    multiplayer:
+      enabled: 1
+      price: 3000
+      incomeGain: 0
+      tier: 4
+      role: 1
+      unlockWave: 7
+      useAttackStats: 1
+      attackHealth: 60000
+      attackLeakDamage: 1
+      attackSpeed: 2.4
+      attackKillGold: 150
+    wave:
+      enabled: 1
+      threatCost: 30
+      unlockWave: 5
+      weight: 1
+  prefab: {fileID: 562390924410238463, guid: da38ac623347e43468c2a078699e1684, type: 3}
+  presentation:
+    heightScale: 1.56
+    animationReferenceSpeed: 1.5
+    animationSpeed: 1
+    preserveMaterials: 0

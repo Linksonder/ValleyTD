@@ -1,0 +1,195 @@
+{
+    "scenario": {
+        "version": 1,
+        "map": "tower_defense_map",
+        "waveNumber": 2,
+        "seed": 1347,
+        "maxSeconds": 120.0,
+        "raisedHexes": [
+            {
+                "x": 4,
+                "y": 7,
+                "height": 2.0
+            },
+            {
+                "x": 7,
+                "y": 7,
+                "height": 2.0
+            }
+        ],
+        "towers": [
+            {
+                "x": 4,
+                "y": 7,
+                "towerId": "sporeborn"
+            },
+            {
+                "x": 7,
+                "y": 7,
+                "towerId": "justicar_watchtower"
+            },
+            {
+                "x": 9,
+                "y": 9,
+                "towerId": "runekeeper"
+            }
+        ],
+        "monsters": [
+            {
+                "monsterId": "chicken",
+                "hp": 52,
+                "speed": 1.0049999952316285
+            },
+            {
+                "monsterId": "penguin",
+                "hp": 104,
+                "speed": 0.703499972820282
+            }
+        ],
+        "customWave": []
+    },
+    "scheduled": 22,
+    "spawned": 22,
+    "kills": 22,
+    "leaks": 0,
+    "stillActive": 0,
+    "ticks": 435,
+    "simulatedSeconds": 43.5,
+    "totalDamage": 1456,
+    "result": "completed",
+    "plan": [
+        {
+            "monsterId": "chicken",
+            "at": 0.0,
+            "cost": 0
+        },
+        {
+            "monsterId": "chicken",
+            "at": 0.046456433832645419,
+            "cost": 0
+        },
+        {
+            "monsterId": "chicken",
+            "at": 0.10118427127599716,
+            "cost": 0
+        },
+        {
+            "monsterId": "chicken",
+            "at": 0.14953184127807618,
+            "cost": 0
+        },
+        {
+            "monsterId": "penguin",
+            "at": 0.19824275374412538,
+            "cost": 0
+        },
+        {
+            "monsterId": "chicken",
+            "at": 0.25092095136642458,
+            "cost": 0
+        },
+        {
+            "monsterId": "chicken",
+            "at": 0.2978588342666626,
+            "cost": 0
+        },
+        {
+            "monsterId": "chicken",
+            "at": 0.3464503288269043,
+            "cost": 0
+        },
+        {
+            "monsterId": "chicken",
+            "at": 0.3974231779575348,
+            "cost": 0
+        },
+        {
+            "monsterId": "chicken",
+            "at": 0.4466129541397095,
+            "cost": 0
+        },
+        {
+            "monsterId": "chicken",
+            "at": 0.5047104954719544,
+            "cost": 0
+        },
+        {
+            "monsterId": "chicken",
+            "at": 0.5531431436538696,
+            "cost": 0
+        },
+        {
+            "monsterId": "penguin",
+            "at": 9.998042106628418,
+            "cost": 0
+        },
+        {
+            "monsterId": "chicken",
+            "at": 10.047286987304688,
+            "cost": 0
+        },
+        {
+            "monsterId": "chicken",
+            "at": 10.104801177978516,
+            "cost": 0
+        },
+        {
+            "monsterId": "penguin",
+            "at": 10.150618553161621,
+            "cost": 0
+        },
+        {
+            "monsterId": "penguin",
+            "at": 10.20114517211914,
+            "cost": 0
+        },
+        {
+            "monsterId": "chicken",
+            "at": 10.248931884765625,
+            "cost": 0
+        },
+        {
+            "monsterId": "penguin",
+            "at": 10.295797348022461,
+            "cost": 0
+        },
+        {
+            "monsterId": "penguin",
+            "at": 10.35446548461914,
+            "cost": 0
+        },
+        {
+            "monsterId": "chicken",
+            "at": 10.395355224609375,
+            "cost": 0
+        },
+        {
+            "monsterId": "chicken",
+            "at": 10.449463844299317,
+            "cost": 0
+        }
+    ],
+    "leaderboard": [
+        {
+            "x": 4,
+            "y": 7,
+            "kills": 2,
+            "towerId": "sporeborn",
+            "damage": 934
+        },
+        {
+            "x": 7,
+            "y": 7,
+            "kills": 12,
+            "towerId": "justicar_watchtower",
+            "damage": 378
+        },
+        {
+            "x": 9,
+            "y": 9,
+            "kills": 8,
+            "towerId": "runekeeper",
+            "damage": 144
+        }
+    ]
+}

@@ -34,3 +34,7 @@ npm-debug.log*
 Thumbs.db
 *.blend1
 *.blend2
+
+# Blender Python module caches
+__pycache__/
+*.pyc

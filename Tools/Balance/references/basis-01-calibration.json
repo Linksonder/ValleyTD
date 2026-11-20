@@ -1,0 +1,174 @@
+{
+    "passed": true,
+    "repeatIdentical": true,
+    "seedFrom": 1347,
+    "seedTo": 1362,
+    "firstFightRange": 2,
+    "totalRange": 4,
+    "firstFightBand": 4,
+    "totalBand": 8,
+    "minimumBudgetUse": 0.9580644965171814,
+    "engineSourceHash": "B519FFBCC04DF2FBAB3AA5B88E53E9CCA63339F971E4E576D1C17733B2F438A0",
+    "runs": [
+        {
+            "seed": 1347,
+            "firstFightLoss": 11,
+            "totalLoss": 36,
+            "totalKills": 11,
+            "remaining": 8,
+            "score": 3,
+            "capped": false,
+            "configHash": "8A5B3D3D7F66460050341CE01C3D26730D26826EF6CD55149F03914E45D2DE47"
+        },
+        {
+            "seed": 1348,
+            "firstFightLoss": 10,
+            "totalLoss": 33,
+            "totalKills": 14,
+            "remaining": 8,
+            "score": 3,
+            "capped": false,
+            "configHash": "792116B032B7FB924453924942F185AF0EA83C148D16622AE9C1E7EE3F31205C"
+        },
+        {
+            "seed": 1349,
+            "firstFightLoss": 9,
+            "totalLoss": 33,
+            "totalKills": 14,
+            "remaining": 8,
+            "score": 3,
+            "capped": false,
+            "configHash": "A357660781CF461FDF141DFEDB86F7BA7E144E551050D47C3403671BA2CF8E46"
+        },
+        {
+            "seed": 1350,
+            "firstFightLoss": 9,
+            "totalLoss": 35,
+            "totalKills": 12,
+            "remaining": 8,
+            "score": 3,
+            "capped": false,
+            "configHash": "2B3D6404B2274835679B1AD4D933CD2930421189FF3374D172412EBE75F8D001"
+        },
+        {
+            "seed": 1351,
+            "firstFightLoss": 9,
+            "totalLoss": 33,
+            "totalKills": 14,
+            "remaining": 8,
+            "score": 3,
+            "capped": false,
+            "configHash": "40421012C811D43863EC27EC2EB5B1241D6A50F08D8C7B6B137448837D085110"
+        },
+        {
+            "seed": 1352,
+            "firstFightLoss": 9,
+            "totalLoss": 36,
+            "totalKills": 11,
+            "remaining": 8,
+            "score": 3,
+            "capped": false,
+            "configHash": "AE52AC3C23C6C0CBCC9D89A8D6A93EC93D729C75F0CCE5199FDA93DC42C08156"
+        },
+        {
+            "seed": 1353,
+            "firstFightLoss": 10,
+            "totalLoss": 32,
+            "totalKills": 15,
+            "remaining": 8,
+            "score": 3,
+            "capped": false,
+            "configHash": "6E8D6EDE38033C9005193F59EA97EFE830C3E23A582C28DEA156F4ED0528B430"
+        },
+        {
+            "seed": 1354,
+            "firstFightLoss": 10,
+            "totalLoss": 35,
+            "totalKills": 12,
+            "remaining": 8,
+            "score": 3,
+            "capped": false,
+            "configHash": "89BACC7A3C1CF2431D9538795E8630DE3864A9CEF3687FEA01518629EF9039A7"
+        },
+        {
+            "seed": 1355,
+            "firstFightLoss": 10,
+            "totalLoss": 33,
+            "totalKills": 14,
+            "remaining": 8,
+            "score": 3,
+            "capped": false,
+            "configHash": "FFE24621246BF5F3B7898507148925DFF6C3126701F1DBDCD15880363B46FE26"
+        },
+        {
+            "seed": 1356,
+            "firstFightLoss": 10,
+            "totalLoss": 34,
+            "totalKills": 13,
+            "remaining": 8,
+            "score": 3,
+            "capped": false,
+            "configHash": "FCC650D0B6CDB3E5EFFB8EF09E3B975A05B114BEF02B0E274A7F1B292C5291C8"
+        },
+        {
+            "seed": 1357,
+            "firstFightLoss": 11,
+            "totalLoss": 32,
+            "totalKills": 15,
+            "remaining": 8,
+            "score": 3,
+            "capped": false,
+            "configHash": "45A63CFA61D9F278AC574228571705F59B6ECC11BCC43FD7A600A6D6F859FAE4"
+        },
+        {
+            "seed": 1358,
+            "firstFightLoss": 10,
+            "totalLoss": 34,
+            "totalKills": 13,
+            "remaining": 8,
+            "score": 3,
+            "capped": false,
+            "configHash": "B6E38874E2C2AB965E0F7D1224DF8A03B6F99116DE7F56A6E3529A6DA804839B"
+        },
+        {
+            "seed": 1359,
+            "firstFightLoss": 10,
+            "totalLoss": 33,
+            "totalKills": 14,
+            "remaining": 8,
+            "score": 3,
+            "capped": false,
+            "configHash": "6C57471E61BB7987545DAAA12B80A0EA182C7FA37776CA6735CD4F02FBB57438"
+        },
+        {
+            "seed": 1360,
+            "firstFightLoss": 10,
+            "totalLoss": 34,
+            "totalKills": 13,
+            "remaining": 8,
+            "score": 3,
+            "capped": false,
+            "configHash": "07FEFC95FD6989CF9B0EFCAE6F44627287448619122FB8566913BEE7EB4E209A"
+        },
+        {
+            "seed": 1361,
+            "firstFightLoss": 9,
+            "totalLoss": 34,
+            "totalKills": 13,
+            "remaining": 8,
+            "score": 3,
+            "capped": false,
+            "configHash": "2B556D6B493BE254EF6301BA2E48B931725F059951E247327617C39637102BC4"
+        },
+        {
+            "seed": 1362,
+            "firstFightLoss": 10,
+            "totalLoss": 35,
+            "totalKills": 12,
+            "remaining": 8,
+            "score": 3,
+            "capped": false,
+            "configHash": "A3DFE3F1365191CA50A49CC5C638B16C048F6DE6C1308DEE282FF22FC6A4EC95"
+        }
+    ]
+}

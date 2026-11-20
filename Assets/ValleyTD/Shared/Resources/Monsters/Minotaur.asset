@@ -1,0 +1,55 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 592ce9310edaaa9584f2925ff7c07d80, type: 3}
+  m_Name: Minotaur
+  m_EditorClassIdentifier: 
+  definition:
+    id: minotaur
+    displayName: Minotaur
+    family: 0
+    role: Boss
+    description: "Boss boss summon. Unlocks at wave 10. Attack only, no income gain. Purchases scale with the current wave."
+    stats:
+      health: 480
+      speed: 0.65
+      groundRadius: 0.0975
+      killGold: 3
+      leakDamage: 1
+      healthGrowthPerWave: 0.12
+      speedGrowthPerWave: 0.025
+    solo:
+      enabled: 1
+      price: 1000
+      totalKillGold: 1
+    multiplayer:
+      enabled: 1
+      price: 1000
+      incomeGain: 0
+      tier: 5
+      role: 4
+      unlockWave: 10
+      useAttackStats: 1
+      attackHealth: 250000
+      attackLeakDamage: 5
+      attackSpeed: 0.35
+      attackKillGold: 50
+    wave:
+      enabled: 1
+      threatCost: 36
+      unlockWave: 7
+      weight: 1
+  prefab: {fileID: 5854956794119251385, guid: 2c475639309992f408a7dac81b523cde, type: 3}
+  presentation:
+    heightScale: 1.885
+    animationReferenceSpeed: 0.65
+    animationSpeed: 1
+    preserveMaterials: 0

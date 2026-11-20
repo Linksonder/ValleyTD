@@ -1,0 +1,38 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 8c18f95ebed41b3f7d260da92eb547b5, type: 3}
+  m_Name: elderfang
+  m_EditorClassIdentifier: 
+  definition:
+    id: elderfang
+    name: Elderfang
+    description: Ancient hunters fire a relentless stream of arrows.
+    prefabResource: Towers/Roster/Elderfang
+    kind: 16
+    trait: 1
+    tier: 3
+    attack: 0
+    splashRadius: 2
+    slowMultiplier: 1
+    slowDuration: 0
+    card: 17
+    price: 65
+    affinityRequired: 30
+    damage: 90
+    blessingDamage: 0
+    interval: 0.25
+    range: 5
+    blessingRange: 3.5
+    evolution: 0
+    sourceKind: 5
+    sourceLevel: 1
+  prefab: {fileID: 5320752113090482482, guid: 7fdda3b6f8bed9e4b8a6bd8cc61007d9, type: 3}

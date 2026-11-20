@@ -2,7 +2,7 @@ import bpy,os,math
 from mathutils import Vector
 root=os.path.abspath(os.path.join(os.path.dirname(__file__),'../..'))
 bpy.ops.object.select_all(action='SELECT');bpy.ops.object.delete(use_global=False)
-items=[('Paladin',-1.4,'artifacts/PaladinReference.obj'),('Wildfang',0,'Assets/Towers/Wildfang/Models/WildfangTower.fbx'),('Runekeeper',1.4,'Assets/Towers/Runekeepers/Models/RunekeeperTower.fbx')]
+items=[('Paladin',-1.4,'artifacts/PaladinReference.obj'),('Wildfang',0,'Assets/ValleyTD/Shared/Towers/Wildfang/Lookout/Models/WildfangTower.fbx'),('Runekeeper',1.4,'Assets/ValleyTD/Shared/Towers/Runekeepers/Runekeeper/Models/RunekeeperTower.fbx')]
 for label,x,path in items:
  before=set(bpy.context.scene.objects)
  if path.endswith('.obj'):bpy.ops.wm.obj_import(filepath=os.path.join(root,path),forward_axis='NEGATIVE_Z',up_axis='Y')

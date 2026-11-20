@@ -1,0 +1,114 @@
+{
+  "engineVersion": "wave-budget-v1",
+  "engineSourceHash": "B519FFBCC04DF2FBAB3AA5B88E53E9CCA63339F971E4E576D1C17733B2F438A0",
+  "scenario": {
+    "id": "basis-01",
+    "version": 2,
+    "startWave": 1,
+    "rounds": 3,
+    "players": 1,
+    "maxTicks": 200000,
+    "width": 8,
+    "height": 6,
+    "stopOnDeath": false,
+    "spawnX": 0,
+    "spawnY": 0,
+    "goalX": 7,
+    "goalY": 5,
+    "rules": {
+      "seed": 1347,
+      "buildSeconds": 20,
+      "rotationSeconds": 3,
+      "combatSeconds": 25,
+      "restSeconds": 8,
+      "tickSeconds": 0.10000000149011612,
+      "waveInterval": 1.5,
+      "summonInterval": 0.75,
+      "botThinkSeconds": 1,
+      "orcGrowthPerRound": 0.15000000596046448,
+      "startingGold": 30,
+      "startingLives": 1000,
+      "roundIncome": 5,
+      "towerPrice": 10,
+      "raisePrice": 5,
+      "refreshPrice": 5,
+      "summonPrice": 3,
+      "waves": {
+        "enabled": true,
+        "baseBudget": 170,
+        "maxUnits": 256,
+        "maxConsecutive": 1,
+        "budgetGrowth": 0.3499999940395355,
+        "spawnJitter": 0.10000000149011612,
+        "compositionVariation": 0.05000000074505806
+      }
+    },
+    "towers": [
+      {
+        "x": 3,
+        "y": 2,
+        "height": 2,
+        "kind": 0
+      }
+    ],
+    "actions": []
+  },
+  "monsters": [
+    {
+      "id": "orc",
+      "displayName": "Orc",
+      "stats": {
+        "health": 50,
+        "speed": 0.8999999761581421,
+        "killGold": 1,
+        "leakDamage": 1,
+        "healthGrowthPerWave": 0.15000000596046448,
+        "speedGrowthPerWave": 0.15000000596046448
+      },
+      "solo": {
+        "enabled": false,
+        "price": 0,
+        "totalKillGold": 0
+      },
+      "multiplayer": {
+        "enabled": false,
+        "price": 3,
+        "incomeGain": 0
+      },
+      "wave": {
+        "enabled": true,
+        "threatCost": 10,
+        "unlockWave": 1,
+        "weight": 1
+      }
+    },
+    {
+      "id": "skeleton",
+      "displayName": "Skeleton",
+      "stats": {
+        "health": 30,
+        "speed": 1.149999976158142,
+        "killGold": 1,
+        "leakDamage": 1,
+        "healthGrowthPerWave": 0.15000000596046448,
+        "speedGrowthPerWave": 0.15000000596046448
+      },
+      "solo": {
+        "enabled": false,
+        "price": 0,
+        "totalKillGold": 0
+      },
+      "multiplayer": {
+        "enabled": false,
+        "price": 3,
+        "incomeGain": 0
+      },
+      "wave": {
+        "enabled": true,
+        "threatCost": 8,
+        "unlockWave": 1,
+        "weight": 1
+      }
+    }
+  ]
+}

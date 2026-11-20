@@ -1,0 +1,38 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 8c18f95ebed41b3f7d260da92eb547b5, type: 3}
+  m_Name: votive_chapel
+  m_EditorClassIdentifier: 
+  definition:
+    id: votive_chapel
+    name: Votive Chapel
+    description: Blesses a nearby attacker; its next attack gains bonus damage.
+    prefabResource: Towers/Roster/VotiveChapel
+    kind: 7
+    trait: 0
+    tier: 2
+    attack: 4
+    splashRadius: 1.5
+    slowMultiplier: 1
+    slowDuration: 0
+    card: 8
+    price: 24
+    affinityRequired: 10
+    damage: 0
+    blessingDamage: 48
+    interval: 2
+    range: 0
+    blessingRange: 4
+    evolution: 0
+    sourceKind: 5
+    sourceLevel: 1
+  prefab: {fileID: 3483780787389530821, guid: 2b8438bd86d5c9c4c8c79ec2f813e388, type: 3}

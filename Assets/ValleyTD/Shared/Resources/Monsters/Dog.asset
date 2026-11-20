@@ -1,0 +1,55 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 592ce9310edaaa9584f2925ff7c07d80, type: 3}
+  m_Name: Dog
+  m_EditorClassIdentifier: 
+  definition:
+    id: dog
+    displayName: Dog
+    family: 1
+    role: Fast - Level 2
+    description: "Level 2 fast summon. Unlocks at wave 3. Attack only, no income gain. Purchases scale with the current wave."
+    stats:
+      health: 70
+      speed: 1.2
+      groundRadius: 0.075
+      killGold: 1
+      leakDamage: 1
+      healthGrowthPerWave: 0.12
+      speedGrowthPerWave: 0.025
+    solo:
+      enabled: 1
+      price: 30
+      totalKillGold: 1
+    multiplayer:
+      enabled: 1
+      price: 30
+      incomeGain: 0
+      tier: 2
+      role: 1
+      unlockWave: 3
+      useAttackStats: 1
+      attackHealth: 600
+      attackLeakDamage: 1
+      attackSpeed: 2.4
+      attackKillGold: 2
+    wave:
+      enabled: 1
+      threatCost: 9
+      unlockWave: 2
+      weight: 1
+  prefab: {fileID: 8476351255064043498, guid: ebcec193743296e40a458f1410656cf4, type: 3}
+  presentation:
+    heightScale: 1.04
+    animationReferenceSpeed: 1.2
+    animationSpeed: 1
+    preserveMaterials: 1

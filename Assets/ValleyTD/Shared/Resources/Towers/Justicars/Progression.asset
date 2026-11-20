@@ -1,0 +1,48 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: a33abef5c1d861422380fd97b574b031, type: 3}
+  m_Name: Progression
+  m_EditorClassIdentifier: 
+  forms:
+  - {fileID: 11400000, guid: 1c87e9d42b716a2478a4e99a1dc7a034, type: 2}
+  - {fileID: 11400000, guid: 160bdcb9a9a1c7e4786bea04c1311308, type: 2}
+  - {fileID: 11400000, guid: c40d8e562ac7ceb4c81fd9b488b57095, type: 2}
+  - {fileID: 11400000, guid: c3fe51899393d764eb0cadf70f275068, type: 2}
+  - {fileID: 11400000, guid: c6e0c6e496a2d274aab3e04782c45c19, type: 2}
+  - {fileID: 11400000, guid: 16832b7626a2dff40ad7d31a78102495, type: 2}
+  - {fileID: 11400000, guid: 235e77f1ab742be428d818d7fd8a4bcc, type: 2}
+  - {fileID: 11400000, guid: e3fc16e4a4470ae4bad446b3220a1b6c, type: 2}
+  - {fileID: 11400000, guid: 6fdcc938907fbff48a471c741416d9b8, type: 2}
+  - {fileID: 11400000, guid: 4305219d1a9d39640b5ab677f89e5429, type: 2}
+  - {fileID: 11400000, guid: 9f532569f5504534db0da7e57fd6e6df, type: 2}
+  - {fileID: 11400000, guid: 8751ae94b72f6e645a9a0730d8a3fca8, type: 2}
+  - {fileID: 11400000, guid: 930cad4b1f5e3734bb64bf662da63e92, type: 2}
+  - {fileID: 11400000, guid: bc65840d8158dbd4296b8497331dbef6, type: 2}
+  - {fileID: 11400000, guid: efd6fe34fc9ef154c9c1d86403c9f5a3, type: 2}
+  - {fileID: 11400000, guid: 3f8c797d7c3f57a4a9b4d5e0b232a419, type: 2}
+  - {fileID: 11400000, guid: 928b3b1ac1cd11341abb68f3623ba4e0, type: 2}
+  - {fileID: 11400000, guid: 5a8c35a1e5b81cc45b3d95adb8c1b789, type: 2}
+  - {fileID: 11400000, guid: 2dd50b21ab22bdd48b52b9d6767eb023, type: 2}
+  - {fileID: 11400000, guid: 574eebc684ad3574c8c0ce39fd61d341, type: 2}
+  - {fileID: 11400000, guid: 8b5f7eb496ea4cb408283320d5fa76b1, type: 2}
+  - {fileID: 11400000, guid: c9946dd3968b6e345837574042c4623b, type: 2}
+  - {fileID: 11400000, guid: 761c28eb06354b941a3467a1cef4fde1, type: 2}
+  - {fileID: 11400000, guid: b6d1346522b0a79499aa02eeb77b2a11, type: 2}
+  - {fileID: 11400000, guid: 328298a1791b934448303285fbabe11e, type: 2}
+  - {fileID: 11400000, guid: 077b4b6ed886a594a91be637fa7519c1, type: 2}
+  - {fileID: 11400000, guid: 3538c5875a054c7479289e154ef30859, type: 2}
+  - {fileID: 11400000, guid: 876becff20fdeaf4a916e771403d14a0, type: 2}
+  shardsPerLevel: 0200000005000000
+  damageByLevel:
+  - 1
+  - 1.25
+  - 1.6

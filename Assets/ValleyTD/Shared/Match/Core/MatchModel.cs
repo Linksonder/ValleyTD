@@ -1,0 +1,192 @@
+using System;
+using System.Collections.Generic;
+using System.Linq;
+using UnityEngine;
+
+namespace ValleyTD.Match
+{
+    public enum RoundPhase { Build, PortalRotation, Combat, Rest }
+    public enum CommandKind { Buy, Refresh, Summon, Spectate, Upgrade, OpenHexBox, ChooseHexPiece, PlaceHexPiece }
+    public enum OfferKind { ArrowTower, RaiseHex, WildfangTower, RunekeeperTower, CannonTower, BallistaTower, JusticarWatchtower, SunArbalestUpgrade, VotiveChapelUpgrade, DawnMortar, Judgment, HighJusticar, SolarBastion, ThornPiercer, Snarefang, BriarVolley, Huntmaster, Elderfang, Worldthorn, ArcaneBurst, FrostRune, StormGlyph, ArcaneLance, PrismBeam, Cataclysm, SporebornTower, SunspireBeacon, SanctuaryOfGrace, FangBallista, FalconRoost, SpiralTotem, SporeMortar, JusticarShard, WildfangShard, RunekeeperShard, SporebornShard }
+    public enum TowerKind { Paladin, Wildfang, Runekeeper, Cannon, Ballista, JusticarWatchtower, SunArbalest, VotiveChapel, DawnMortar, Judgment, HighJusticar, SolarBastion, ThornPiercer, Snarefang, BriarVolley, Huntmaster, Elderfang, Worldthorn, ArcaneBurst, FrostRune, StormGlyph, ArcaneLance, PrismBeam, Cataclysm, Sporeborn, SunspireBeacon, SanctuaryOfGrace, FangBallista, FalconRoost, SpiralTotem, SporeMortar }
+    public static class TowerStats
+    {
+        public const int OfferCount=5, KindCount=31, CardCount=36, TraitCount=4;
+        public const float SplashRadius=1.15f, PierceHalfWidth=.22f;
+        public static TowerAttack ProjectileAttack(TowerKind kind, TowerFormDefinition form)
+        {
+            if (kind == TowerKind.Cannon) return TowerAttack.Splash;
+            if (kind == TowerKind.Ballista) return TowerAttack.Pierce;
+            return form?.attack ?? TowerAttack.Arrow;
+        }
+
+        public static bool TracksProjectileTarget(TowerKind kind, TowerAttack attack) =>
+            attack == TowerAttack.Arrow || kind == TowerKind.Sporeborn;
+
+        public static float ProjectileFlightTime(TowerKind kind, TowerAttack attack, Vector3 from, Vector3 to)
+        {
+            float speed = attack == TowerAttack.Pierce ? 14f :
+                attack == TowerAttack.Splash ? (kind == TowerKind.SporeMortar ? 8.5f : 10f) : 22f;
+            return Mathf.Max(.12f, Vector3.Distance(from, to) / speed);
+        }
+        public static int Damage(TowerKind kind)=>kind==TowerKind.FangBallista?28:kind==TowerKind.FalconRoost?14:kind==TowerKind.Cannon?24:kind==TowerKind.Ballista?32:kind==TowerKind.Runekeeper?2:kind==TowerKind.Wildfang?10:20;
+        public static float Interval(TowerKind kind)=>kind==TowerKind.FangBallista?1.5f:kind==TowerKind.FalconRoost?.65f:kind==TowerKind.Cannon?2.5f:kind==TowerKind.Ballista?2f:kind==TowerKind.Runekeeper?.25f:kind==TowerKind.Wildfang?.4f:1f;
+        public static float Range(TowerKind kind)=>kind==TowerKind.FangBallista||kind==TowerKind.FalconRoost||kind==TowerKind.Ballista?5f:4f;
+        public static float MuzzleHeight(TowerKind kind)=>kind==TowerKind.FangBallista?1.21f:kind==TowerKind.FalconRoost?1.53f:kind==TowerKind.SporeMortar?1.4f:kind==TowerKind.SpiralTotem?1.85f:kind==TowerKind.Sporeborn?1.05f:kind==TowerKind.Cannon?1.12f:kind==TowerKind.Ballista?1.2f:kind==TowerKind.Wildfang?.893f:kind==TowerKind.Runekeeper?1.1842f:1f;
+        public static TowerKind FromOffer(OfferKind offer)=>offer==OfferKind.FangBallista?TowerKind.FangBallista:offer==OfferKind.FalconRoost?TowerKind.FalconRoost:offer==OfferKind.CannonTower?TowerKind.Cannon:offer==OfferKind.BallistaTower?TowerKind.Ballista:offer==OfferKind.WildfangTower?TowerKind.Wildfang:offer==OfferKind.RunekeeperTower?TowerKind.Runekeeper:TowerKind.Paladin;
+    }
+    [Serializable] public sealed class MatchRules
+    {
+        public int seed=1347;
+        public int openingFreeRaises=0;
+        public const int DefaultStartingGold=60;
+        public const float DefaultBuildSeconds=60;
+        public float buildSeconds=DefaultBuildSeconds, rotationSeconds=3, combatSeconds=25, restSeconds=30;
+        public float tickSeconds=.1f, waveInterval=1.5f, summonInterval=.75f, botThinkSeconds=1f;
+        public float orcGrowthPerRound=.15f;
+        public int startingGold=DefaultStartingGold, startingLives=20, roundIncome=5, towerPrice=10, raisePrice=5, refreshPrice=5, summonPrice=3;
+        [HideInInspector] public WaveSettings waves=new WaveSettings();
+        [HideInInspector] public TowerProgressionSettings towerProgression=new TowerProgressionSettings();
+        // Unity can retain the old nested serialized object across script reloads.
+        public void UpgradeLegacyOpening()
+        {
+            if(startingGold==30&&buildSeconds==20){startingGold=DefaultStartingGold;buildSeconds=DefaultBuildSeconds;}
+            if(startingGold==60&&buildSeconds==45)buildSeconds=DefaultBuildSeconds;
+            if(restSeconds==8)restSeconds=30;
+        }
+        public MatchRules Copy(){var copy=(MatchRules)MemberwiseClone();copy.waves=waves?.Copy();copy.towerProgression=towerProgression?.Copy();return copy;}
+        public void Validate()
+        {
+            if(towerProgression==null)throw new ArgumentException("Tower progression is required.");towerProgression.Validate();
+            if(waves==null)throw new ArgumentException("Wave settings are required.");waves.Validate();
+            if(float.IsNaN(orcGrowthPerRound)||float.IsInfinity(orcGrowthPerRound)||orcGrowthPerRound<0)throw new ArgumentException("Orc growth must be finite and nonnegative.");
+            foreach(float value in new[]{buildSeconds,rotationSeconds,combatSeconds,restSeconds,tickSeconds,waveInterval,summonInterval,botThinkSeconds})
+                if(float.IsNaN(value)||float.IsInfinity(value)||value<=0)throw new ArgumentException("Match durations must be finite and positive.");
+            if(openingFreeRaises<0||openingFreeRaises>5)throw new ArgumentException("Opening free raises must be between zero and five.");
+            if(startingGold<0||startingLives<1||roundIncome<0||towerPrice<1||raisePrice<1||refreshPrice<1||summonPrice<1)throw new ArgumentException("Invalid match economy.");
+        }
+    }
+    [Serializable] public sealed class PlayerCommand { public CommandKind kind; public string monsterId; public int offer,x,y,count=1,sequence,view; }
+    [Serializable] public sealed class PlayerSummary
+    {
+        public int id,gold,lives,target,incoming,queued,towers,minions,pendingSpawns,justicarAffinity,unlockedJusticarAffinity;
+        public bool bot,eliminated;
+        public int income;
+        public string name;
+    }
+    [Serializable] public sealed class MatchSummary
+    {
+        public bool finished;
+        public int winner=-1,summonIncomeGain;
+        public string matchId;
+        public RoundPhase phase;
+        public int round,sequence;
+        public float remaining,elapsed,secondsUntilSummon;
+        public float summonHealthScale=1,summonSpeedScale=1;
+        public int maxLives,towerPrice,raisePrice,refreshPrice,summonPrice;
+        public PlayerSummary[] players;
+        public bool IsValid(int count)
+        {
+            if(float.IsNaN(summonHealthScale)||float.IsInfinity(summonHealthScale)||summonHealthScale<=0||float.IsNaN(summonSpeedScale)||float.IsInfinity(summonSpeedScale)||summonSpeedScale<=0||players==null||players.Length!=count||count<1||count>8||maxLives<1||summonPrice<1||summonIncomeGain<0||
+                float.IsNaN(secondsUntilSummon)||float.IsInfinity(secondsUntilSummon)||secondsUntilSummon<0||
+                !Enum.IsDefined(typeof(RoundPhase),phase)||float.IsNaN(remaining)||float.IsInfinity(remaining)||
+                float.IsNaN(elapsed)||float.IsInfinity(elapsed)||players.Any(p=>p==null)||
+                !players.Select(p=>p.id).SequenceEqual(Enumerable.Range(0,count))||
+                players.Any(p=>p.lives<0||p.gold<0||p.income<0||p.queued<0||p.target< -1||p.target>=count||p.target==p.id||p.eliminated&&p.lives!=0))return false;
+            if(finished)
+            {
+                var survivors=players.Where(p=>!p.eliminated).ToArray();
+                if(count<2||survivors.Length>1||winner!=(survivors.Length==1?survivors[0].id:-1))return false;
+            }
+            else if(winner!=-1)return false;
+            var linked=players.Where(p=>p.target>=0).ToArray();
+            if(linked.Length==0)return count==1||finished;
+            var seen=new HashSet<int>();int current=linked[0].id;
+            for(int n=0;n<linked.Length;n++)
+            {
+                if(current<0||current>=count||!seen.Add(current))return false;
+                current=players[current].target;
+            }
+            return current==linked[0].id&&seen.Count==linked.Length;
+        }
+        public bool CanBuild=>!finished;
+        public bool CanSummon=>!finished&&players!=null&&players.Length>0&&phase==RoundPhase.Combat;
+    }
+    public sealed class PhaseClock
+    {
+        private readonly MatchRules rules;
+        public RoundPhase Phase { get; private set; }=RoundPhase.Build;
+        public int Round { get; private set; }
+        public float Remaining { get; private set; }
+        public float Elapsed { get; private set; }
+        public event Action<RoundPhase> Changed;
+        public PhaseClock(MatchRules rules,int startRound=1){if(startRound<1||startRound>1000)throw new ArgumentOutOfRangeException(nameof(startRound));this.rules=rules;Round=startRound-1;Remaining=rules.buildSeconds;}
+        public void Advance(float dt)
+        {
+            if(dt<0||float.IsNaN(dt)||float.IsInfinity(dt))throw new ArgumentOutOfRangeException(nameof(dt));
+            Elapsed+=dt;Remaining-=dt;
+            while(Remaining<=0)
+            {
+                switch(Phase)
+                {
+                    case RoundPhase.Build: case RoundPhase.Rest: Phase=RoundPhase.PortalRotation;Round++;Remaining+=rules.rotationSeconds;break;
+                    case RoundPhase.PortalRotation: Phase=RoundPhase.Combat;Remaining+=rules.combatSeconds;break;
+                    default: Phase=RoundPhase.Rest;Remaining+=rules.restSeconds;break;
+                }
+                Changed?.Invoke(Phase);
+            }
+        }
+    }
+    public sealed class PortalRingPlanner
+    {
+        private readonly System.Random random;
+        private readonly Dictionary<long,int> encounters=new Dictionary<long,int>();
+        private int[] previous;
+        public PortalRingPlanner(int seed){random=new System.Random(seed);}
+        public int[] Next(int count)
+        {
+            if(count<2||count>8)throw new ArgumentOutOfRangeException(nameof(count));
+            int[] best=null;int bestScore=int.MaxValue;
+            for(int attempt=0;attempt<128;attempt++)
+            {
+                int[] order=Enumerable.Range(0,count).ToArray();
+                for(int i=count-1;i>0;i--){int j=random.Next(i+1);int t=order[i];order[i]=order[j];order[j]=t;}
+                int[] links=new int[count];for(int i=0;i<count;i++)links[order[i]]=order[(i+1)%count];
+                int score=0;
+                for(int i=0;i<count;i++){long key=i*8+links[i];if(encounters.TryGetValue(key,out int n))score+=n*10;if(previous!=null&&previous.Length==count&&previous[i]==links[i])score+=1000;}
+                if(score<bestScore){best=links;bestScore=score;}
+            }
+            for(int i=0;i<count;i++){long key=i*8+best[i];encounters.TryGetValue(key,out int n);encounters[key]=n+1;}
+            previous=best;return (int[])best.Clone();
+        }
+        public static bool IsSingleRing(int[] links)
+        {
+            if(links==null||links.Length<2||links.Length>8)return false;
+            var seen=new HashSet<int>();int current=0;
+            for(int i=0;i<links.Length;i++){if(current<0||current>=links.Length||!seen.Add(current)||links[current]==current)return false;current=links[current];}
+            return current==0&&seen.Count==links.Length;
+        }
+    }
+    public sealed class BoardDefinition
+    {
+        public sealed class Cell { public int x,y;public Vector3 position;public float height;public bool river,crossing,tower;public TowerKind towerKind; }
+        public readonly Cell[] Cells;
+        public readonly int[][] Neighbours;
+        public readonly int Spawn,Goal;
+        private readonly Dictionary<Vector2Int,int> indices;
+        private static readonly Vector2Int[] Even={new Vector2Int(0,1),new Vector2Int(1,0),new Vector2Int(1,-1),new Vector2Int(0,-1),new Vector2Int(-1,-1),new Vector2Int(-1,0)};
+        private static readonly Vector2Int[] Odd={new Vector2Int(0,1),new Vector2Int(1,1),new Vector2Int(1,0),new Vector2Int(0,-1),new Vector2Int(-1,0),new Vector2Int(-1,1)};
+        public BoardDefinition(Cell[] cells,Vector2Int spawn,Vector2Int goal)
+        {
+            Cells=cells;indices=new Dictionary<Vector2Int,int>();for(int i=0;i<cells.Length;i++)indices.Add(new Vector2Int(cells[i].x,cells[i].y),i);
+            Spawn=Index(spawn.x,spawn.y);Goal=Index(goal.x,goal.y);if(Spawn<0||Goal<0||Spawn==Goal)throw new ArgumentException("Invalid board endpoints.");
+            Neighbours=new int[cells.Length][];
+            for(int i=0;i<cells.Length;i++){var p=new Vector2Int(cells[i].x,cells[i].y);Neighbours[i]=((p.x&1)==0?Even:Odd).Select(d=>indices.TryGetValue(p+d,out int id)?id:-1).Where(id=>id>=0).ToArray();}
+        }
+        public int Index(int x,int y)=>indices.TryGetValue(new Vector2Int(x,y),out int index)?index:-1;
+        public Vector3 Ground(int cell)=>Cells[cell].position+Vector3.up;
+    }
+}
+
+
+

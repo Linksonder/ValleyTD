@@ -1,0 +1,38 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 8c18f95ebed41b3f7d260da92eb547b5, type: 3}
+  m_Name: sun_arbalest
+  m_EditorClassIdentifier: 
+  definition:
+    id: sun_arbalest
+    name: Sun Arbalest
+    description: Long-range light bolts deliver heavy single-target damage.
+    prefabResource: Towers/Roster/SunArbalest
+    kind: 6
+    trait: 0
+    tier: 2
+    attack: 0
+    splashRadius: 1.5
+    slowMultiplier: 1
+    slowDuration: 0
+    card: 7
+    price: 28
+    affinityRequired: 10
+    damage: 160
+    blessingDamage: 0
+    interval: 1.6
+    range: 5
+    blessingRange: 3.5
+    evolution: 0
+    sourceKind: 5
+    sourceLevel: 1
+  prefab: {fileID: 3497471985193602232, guid: 19a796593686bf041a590e81fc3b49ed, type: 3}

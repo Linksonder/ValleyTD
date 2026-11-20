@@ -1,0 +1,40 @@
+{
+  "version": 1,
+  "map": "tower_defense_map",
+  "waveNumber": 5,
+  "seed": 1347,
+  "maxSeconds": 120,
+  "raisedHexes": [
+    { "x": 4, "y": 7, "height": 2 },
+    { "x": 7, "y": 7, "height": 2 },
+    { "x": 2, "y": 10, "height": 2 },
+    { "x": 2, "y": 11, "height": 2 },
+    { "x": 3, "y": 7, "height": 2 },
+    { "x": 3, "y": 8, "height": 2 },
+    { "x": 3, "y": 9, "height": 2 },
+    { "x": 5, "y": 5, "height": 2 },
+    { "x": 5, "y": 6, "height": 2 },
+    { "x": 6, "y": 8, "height": 2 },
+    { "x": 10, "y": 10, "height": 2 }
+  ],
+  "towers": [
+    { "x": 4, "y": 7, "towerId": "sporeborn" },
+    { "x": 7, "y": 7, "towerId": "justicar_watchtower" },
+    { "x": 9, "y": 9, "towerId": "runekeeper" },
+    { "x": 2, "y": 10, "towerId": "wildfang" },
+    { "x": 2, "y": 11, "towerId": "wildfang" },
+    { "x": 3, "y": 7, "towerId": "justicar_watchtower" },
+    { "x": 3, "y": 8, "towerId": "sporeborn" },
+    { "x": 3, "y": 9, "towerId": "runekeeper" },
+    { "x": 5, "y": 5, "towerId": "justicar_watchtower" },
+    { "x": 5, "y": 6, "towerId": "wildfang" },
+    { "x": 6, "y": 8, "towerId": "sporeborn" },
+    { "x": 10, "y": 10, "towerId": "runekeeper" }
+  ],
+  "monsters": [
+    { "monsterId": "chicken", "hp": 66, "speed": 1.02 },
+    { "monsterId": "dog", "hp": 190, "speed": 1.224 },
+    { "monsterId": "deer", "hp": 272, "speed": 1.479 }
+  ],
+  "customWave": []
+}

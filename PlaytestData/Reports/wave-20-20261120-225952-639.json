@@ -1,0 +1,2909 @@
+{
+    "notes": "great great great! 100 leaks. If you just build basic towers, you are deff dead by wave 20! Great basic starting point!",
+    "savedAtUtc": "2026-11-20T22:59:52.6393169Z",
+    "waveNumber": 20,
+    "towerCount": 113,
+    "result": "completed",
+    "scheduled": 192,
+    "spawned": 192,
+    "kills": 83,
+    "leaks": 109,
+    "stillActive": 0,
+    "ticks": 1760,
+    "simulatedSeconds": 176.0,
+    "totalDamage": 232972,
+    "scenario": {
+        "version": 1,
+        "map": "tower_defense_map",
+        "waveNumber": 20,
+        "seed": 1347,
+        "maxSeconds": 260.0,
+        "raisedHexes": [
+            {
+                "x": 0,
+                "y": 13,
+                "height": 2.0
+            },
+            {
+                "x": 1,
+                "y": 0,
+                "height": 2.0
+            },
+            {
+                "x": 1,
+                "y": 1,
+                "height": 2.0
+            },
+            {
+                "x": 1,
+                "y": 2,
+                "height": 2.0
+            },
+            {
+                "x": 1,
+                "y": 3,
+                "height": 2.0
+            },
+            {
+                "x": 1,
+                "y": 4,
+                "height": 2.0
+            },
+            {
+                "x": 1,
+                "y": 5,
+                "height": 2.0
+            },
+            {
+                "x": 1,
+                "y": 6,
+                "height": 2.0
+            },
+            {
+                "x": 1,
+                "y": 7,
+                "height": 2.0
+            },
+            {
+                "x": 1,
+                "y": 8,
+                "height": 2.0
+            },
+            {
+                "x": 1,
+                "y": 9,
+                "height": 2.0
+            },
+            {
+                "x": 1,
+                "y": 10,
+                "height": 2.0
+            },
+            {
+                "x": 1,
+                "y": 11,
+                "height": 2.0
+            },
+            {
+                "x": 1,
+                "y": 13,
+                "height": 2.0
+            },
+            {
+                "x": 2,
+                "y": 0,
+                "height": 2.0
+            },
+            {
+                "x": 2,
+                "y": 1,
+                "height": 2.0
+            },
+            {
+                "x": 2,
+                "y": 13,
+                "height": 2.0
+            },
+            {
+                "x": 3,
+                "y": 0,
+                "height": 2.0
+            },
+            {
+                "x": 3,
+                "y": 2,
+                "height": 2.0
+            },
+            {
+                "x": 3,
+                "y": 3,
+                "height": 2.0
+            },
+            {
+                "x": 3,
+                "y": 4,
+                "height": 2.0
+            },
+            {
+                "x": 3,
+                "y": 5,
+                "height": 2.0
+            },
+            {
+                "x": 3,
+                "y": 6,
+                "height": 2.0
+            },
+            {
+                "x": 3,
+                "y": 7,
+                "height": 2.0
+            },
+            {
+                "x": 3,
+                "y": 8,
+                "height": 2.0
+            },
+            {
+                "x": 3,
+                "y": 9,
+                "height": 2.0
+            },
+            {
+                "x": 3,
+                "y": 10,
+                "height": 2.0
+            },
+            {
+                "x": 3,
+                "y": 11,
+                "height": 2.0
+            },
+            {
+                "x": 3,
+                "y": 12,
+                "height": 2.0
+            },
+            {
+                "x": 3,
+                "y": 13,
+                "height": 2.0
+            },
+            {
+                "x": 4,
+                "y": 1,
+                "height": 2.0
+            },
+            {
+                "x": 4,
+                "y": 3,
+                "height": 2.0
+            },
+            {
+                "x": 4,
+                "y": 4,
+                "height": 2.0
+            },
+            {
+                "x": 4,
+                "y": 5,
+                "height": 2.0
+            },
+            {
+                "x": 4,
+                "y": 6,
+                "height": 2.0
+            },
+            {
+                "x": 4,
+                "y": 7,
+                "height": 2.0
+            },
+            {
+                "x": 4,
+                "y": 8,
+                "height": 2.0
+            },
+            {
+                "x": 4,
+                "y": 9,
+                "height": 2.0
+            },
+            {
+                "x": 4,
+                "y": 10,
+                "height": 2.0
+            },
+            {
+                "x": 4,
+                "y": 11,
+                "height": 2.0
+            },
+            {
+                "x": 4,
+                "y": 12,
+                "height": 2.0
+            },
+            {
+                "x": 5,
+                "y": 9,
+                "height": 2.0
+            },
+            {
+                "x": 6,
+                "y": 3,
+                "height": 2.0
+            },
+            {
+                "x": 6,
+                "y": 4,
+                "height": 2.0
+            },
+            {
+                "x": 6,
+                "y": 10,
+                "height": 2.0
+            },
+            {
+                "x": 6,
+                "y": 12,
+                "height": 2.0
+            },
+            {
+                "x": 7,
+                "y": 6,
+                "height": 2.0
+            },
+            {
+                "x": 7,
+                "y": 7,
+                "height": 2.0
+            },
+            {
+                "x": 8,
+                "y": 7,
+                "height": 2.0
+            },
+            {
+                "x": 8,
+                "y": 8,
+                "height": 2.0
+            },
+            {
+                "x": 9,
+                "y": 0,
+                "height": 2.0
+            },
+            {
+                "x": 9,
+                "y": 1,
+                "height": 2.0
+            },
+            {
+                "x": 9,
+                "y": 2,
+                "height": 2.0
+            },
+            {
+                "x": 9,
+                "y": 3,
+                "height": 2.0
+            },
+            {
+                "x": 9,
+                "y": 10,
+                "height": 2.0
+            },
+            {
+                "x": 9,
+                "y": 11,
+                "height": 2.0
+            },
+            {
+                "x": 9,
+                "y": 12,
+                "height": 2.0
+            },
+            {
+                "x": 10,
+                "y": 1,
+                "height": 2.0
+            },
+            {
+                "x": 11,
+                "y": 2,
+                "height": 2.0
+            },
+            {
+                "x": 11,
+                "y": 3,
+                "height": 2.0
+            },
+            {
+                "x": 11,
+                "y": 4,
+                "height": 2.0
+            },
+            {
+                "x": 11,
+                "y": 5,
+                "height": 2.0
+            },
+            {
+                "x": 11,
+                "y": 6,
+                "height": 2.0
+            },
+            {
+                "x": 11,
+                "y": 7,
+                "height": 2.0
+            },
+            {
+                "x": 11,
+                "y": 8,
+                "height": 2.0
+            },
+            {
+                "x": 11,
+                "y": 9,
+                "height": 2.0
+            },
+            {
+                "x": 11,
+                "y": 10,
+                "height": 2.0
+            },
+            {
+                "x": 11,
+                "y": 11,
+                "height": 2.0
+            },
+            {
+                "x": 11,
+                "y": 12,
+                "height": 2.0
+            },
+            {
+                "x": 11,
+                "y": 13,
+                "height": 2.0
+            },
+            {
+                "x": 12,
+                "y": 1,
+                "height": 2.0
+            },
+            {
+                "x": 12,
+                "y": 4,
+                "height": 2.0
+            },
+            {
+                "x": 12,
+                "y": 5,
+                "height": 2.0
+            },
+            {
+                "x": 12,
+                "y": 6,
+                "height": 2.0
+            },
+            {
+                "x": 12,
+                "y": 7,
+                "height": 2.0
+            },
+            {
+                "x": 12,
+                "y": 8,
+                "height": 2.0
+            },
+            {
+                "x": 12,
+                "y": 9,
+                "height": 2.0
+            },
+            {
+                "x": 12,
+                "y": 10,
+                "height": 2.0
+            },
+            {
+                "x": 12,
+                "y": 11,
+                "height": 2.0
+            },
+            {
+                "x": 12,
+                "y": 12,
+                "height": 2.0
+            },
+            {
+                "x": 12,
+                "y": 13,
+                "height": 2.0
+            },
+            {
+                "x": 13,
+                "y": 1,
+                "height": 2.0
+            },
+            {
+                "x": 13,
+                "y": 2,
+                "height": 2.0
+            },
+            {
+                "x": 4,
+                "y": 0,
+                "height": 2.0
+            },
+            {
+                "x": 4,
+                "y": 13,
+                "height": 2.0
+            },
+            {
+                "x": 5,
+                "y": 10,
+                "height": 2.0
+            },
+            {
+                "x": 5,
+                "y": 11,
+                "height": 2.0
+            },
+            {
+                "x": 5,
+                "y": 12,
+                "height": 2.0
+            },
+            {
+                "x": 5,
+                "y": 13,
+                "height": 2.0
+            },
+            {
+                "x": 6,
+                "y": 0,
+                "height": 2.0
+            },
+            {
+                "x": 6,
+                "y": 1,
+                "height": 2.0
+            },
+            {
+                "x": 6,
+                "y": 11,
+                "height": 2.0
+            },
+            {
+                "x": 7,
+                "y": 0,
+                "height": 2.0
+            },
+            {
+                "x": 7,
+                "y": 1,
+                "height": 2.0
+            },
+            {
+                "x": 7,
+                "y": 5,
+                "height": 2.0
+            },
+            {
+                "x": 7,
+                "y": 13,
+                "height": 2.0
+            },
+            {
+                "x": 8,
+                "y": 0,
+                "height": 2.0
+            },
+            {
+                "x": 8,
+                "y": 1,
+                "height": 2.0
+            },
+            {
+                "x": 8,
+                "y": 2,
+                "height": 2.0
+            },
+            {
+                "x": 8,
+                "y": 3,
+                "height": 2.0
+            },
+            {
+                "x": 8,
+                "y": 4,
+                "height": 2.0
+            },
+            {
+                "x": 8,
+                "y": 5,
+                "height": 2.0
+            },
+            {
+                "x": 8,
+                "y": 6,
+                "height": 2.0
+            },
+            {
+                "x": 10,
+                "y": 0,
+                "height": 2.0
+            },
+            {
+                "x": 11,
+                "y": 0,
+                "height": 2.0
+            },
+            {
+                "x": 12,
+                "y": 0,
+                "height": 2.0
+            },
+            {
+                "x": 13,
+                "y": 0,
+                "height": 2.0
+            }
+        ],
+        "towers": [
+            {
+                "x": 0,
+                "y": 13,
+                "towerId": "sporeborn"
+            },
+            {
+                "x": 1,
+                "y": 0,
+                "towerId": "justicar_watchtower"
+            },
+            {
+                "x": 1,
+                "y": 1,
+                "towerId": "wildfang"
+            },
+            {
+                "x": 1,
+                "y": 2,
+                "towerId": "sporeborn"
+            },
+            {
+                "x": 1,
+                "y": 3,
+                "towerId": "justicar_watchtower"
+            },
+            {
+                "x": 1,
+                "y": 4,
+                "towerId": "runekeeper"
+            },
+            {
+                "x": 1,
+                "y": 5,
+                "towerId": "sporeborn"
+            },
+            {
+                "x": 1,
+                "y": 6,
+                "towerId": "wildfang"
+            },
+            {
+                "x": 1,
+                "y": 7,
+                "towerId": "sporeborn"
+            },
+            {
+                "x": 1,
+                "y": 8,
+                "towerId": "justicar_watchtower"
+            },
+            {
+                "x": 1,
+                "y": 9,
+                "towerId": "runekeeper"
+            },
+            {
+                "x": 1,
+                "y": 10,
+                "towerId": "sporeborn"
+            },
+            {
+                "x": 1,
+                "y": 11,
+                "towerId": "wildfang"
+            },
+            {
+                "x": 1,
+                "y": 13,
+                "towerId": "justicar_watchtower"
+            },
+            {
+                "x": 2,
+                "y": 0,
+                "towerId": "sporeborn"
+            },
+            {
+                "x": 2,
+                "y": 1,
+                "towerId": "runekeeper"
+            },
+            {
+                "x": 2,
+                "y": 13,
+                "towerId": "wildfang"
+            },
+            {
+                "x": 3,
+                "y": 0,
+                "towerId": "justicar_watchtower"
+            },
+            {
+                "x": 3,
+                "y": 2,
+                "towerId": "runekeeper"
+            },
+            {
+                "x": 3,
+                "y": 3,
+                "towerId": "sporeborn"
+            },
+            {
+                "x": 3,
+                "y": 4,
+                "towerId": "wildfang"
+            },
+            {
+                "x": 3,
+                "y": 5,
+                "towerId": "sporeborn"
+            },
+            {
+                "x": 3,
+                "y": 6,
+                "towerId": "justicar_watchtower"
+            },
+            {
+                "x": 3,
+                "y": 7,
+                "towerId": "justicar_watchtower"
+            },
+            {
+                "x": 3,
+                "y": 8,
+                "towerId": "sporeborn"
+            },
+            {
+                "x": 3,
+                "y": 9,
+                "towerId": "runekeeper"
+            },
+            {
+                "x": 3,
+                "y": 10,
+                "towerId": "runekeeper"
+            },
+            {
+                "x": 3,
+                "y": 11,
+                "towerId": "wildfang"
+            },
+            {
+                "x": 3,
+                "y": 12,
+                "towerId": "wildfang"
+            },
+            {
+                "x": 3,
+                "y": 13,
+                "towerId": "justicar_watchtower"
+            },
+            {
+                "x": 4,
+                "y": 1,
+                "towerId": "runekeeper"
+            },
+            {
+                "x": 4,
+                "y": 3,
+                "towerId": "wildfang"
+            },
+            {
+                "x": 4,
+                "y": 4,
+                "towerId": "justicar_watchtower"
+            },
+            {
+                "x": 4,
+                "y": 5,
+                "towerId": "runekeeper"
+            },
+            {
+                "x": 4,
+                "y": 6,
+                "towerId": "wildfang"
+            },
+            {
+                "x": 4,
+                "y": 7,
+                "towerId": "sporeborn"
+            },
+            {
+                "x": 4,
+                "y": 8,
+                "towerId": "justicar_watchtower"
+            },
+            {
+                "x": 4,
+                "y": 9,
+                "towerId": "runekeeper"
+            },
+            {
+                "x": 4,
+                "y": 10,
+                "towerId": "wildfang"
+            },
+            {
+                "x": 4,
+                "y": 11,
+                "towerId": "sporeborn"
+            },
+            {
+                "x": 4,
+                "y": 12,
+                "towerId": "runekeeper"
+            },
+            {
+                "x": 5,
+                "y": 9,
+                "towerId": "sporeborn"
+            },
+            {
+                "x": 6,
+                "y": 3,
+                "towerId": "sporeborn"
+            },
+            {
+                "x": 6,
+                "y": 4,
+                "towerId": "justicar_watchtower"
+            },
+            {
+                "x": 6,
+                "y": 10,
+                "towerId": "runekeeper"
+            },
+            {
+                "x": 6,
+                "y": 12,
+                "towerId": "runekeeper"
+            },
+            {
+                "x": 7,
+                "y": 6,
+                "towerId": "wildfang"
+            },
+            {
+                "x": 7,
+                "y": 7,
+                "towerId": "justicar_watchtower"
+            },
+            {
+                "x": 8,
+                "y": 7,
+                "towerId": "sporeborn"
+            },
+            {
+                "x": 8,
+                "y": 8,
+                "towerId": "justicar_watchtower"
+            },
+            {
+                "x": 9,
+                "y": 0,
+                "towerId": "sporeborn"
+            },
+            {
+                "x": 9,
+                "y": 1,
+                "towerId": "runekeeper"
+            },
+            {
+                "x": 9,
+                "y": 2,
+                "towerId": "wildfang"
+            },
+            {
+                "x": 9,
+                "y": 3,
+                "towerId": "justicar_watchtower"
+            },
+            {
+                "x": 9,
+                "y": 4,
+                "towerId": "runekeeper"
+            },
+            {
+                "x": 9,
+                "y": 5,
+                "towerId": "wildfang"
+            },
+            {
+                "x": 9,
+                "y": 6,
+                "towerId": "wildfang"
+            },
+            {
+                "x": 9,
+                "y": 7,
+                "towerId": "justicar_watchtower"
+            },
+            {
+                "x": 9,
+                "y": 8,
+                "towerId": "runekeeper"
+            },
+            {
+                "x": 9,
+                "y": 9,
+                "towerId": "runekeeper"
+            },
+            {
+                "x": 9,
+                "y": 10,
+                "towerId": "justicar_watchtower"
+            },
+            {
+                "x": 9,
+                "y": 11,
+                "towerId": "sporeborn"
+            },
+            {
+                "x": 9,
+                "y": 12,
+                "towerId": "wildfang"
+            },
+            {
+                "x": 10,
+                "y": 1,
+                "towerId": "justicar_watchtower"
+            },
+            {
+                "x": 11,
+                "y": 2,
+                "towerId": "runekeeper"
+            },
+            {
+                "x": 11,
+                "y": 3,
+                "towerId": "sporeborn"
+            },
+            {
+                "x": 11,
+                "y": 4,
+                "towerId": "wildfang"
+            },
+            {
+                "x": 11,
+                "y": 5,
+                "towerId": "sporeborn"
+            },
+            {
+                "x": 11,
+                "y": 6,
+                "towerId": "justicar_watchtower"
+            },
+            {
+                "x": 11,
+                "y": 7,
+                "towerId": "runekeeper"
+            },
+            {
+                "x": 11,
+                "y": 8,
+                "towerId": "wildfang"
+            },
+            {
+                "x": 11,
+                "y": 9,
+                "towerId": "justicar_watchtower"
+            },
+            {
+                "x": 11,
+                "y": 10,
+                "towerId": "runekeeper"
+            },
+            {
+                "x": 11,
+                "y": 11,
+                "towerId": "wildfang"
+            },
+            {
+                "x": 11,
+                "y": 12,
+                "towerId": "justicar_watchtower"
+            },
+            {
+                "x": 11,
+                "y": 13,
+                "towerId": "sporeborn"
+            },
+            {
+                "x": 12,
+                "y": 1,
+                "towerId": "sporeborn"
+            },
+            {
+                "x": 12,
+                "y": 4,
+                "towerId": "justicar_watchtower"
+            },
+            {
+                "x": 12,
+                "y": 5,
+                "towerId": "runekeeper"
+            },
+            {
+                "x": 12,
+                "y": 6,
+                "towerId": "wildfang"
+            },
+            {
+                "x": 12,
+                "y": 7,
+                "towerId": "justicar_watchtower"
+            },
+            {
+                "x": 12,
+                "y": 8,
+                "towerId": "sporeborn"
+            },
+            {
+                "x": 12,
+                "y": 9,
+                "towerId": "runekeeper"
+            },
+            {
+                "x": 12,
+                "y": 10,
+                "towerId": "wildfang"
+            },
+            {
+                "x": 12,
+                "y": 11,
+                "towerId": "sporeborn"
+            },
+            {
+                "x": 12,
+                "y": 12,
+                "towerId": "wildfang"
+            },
+            {
+                "x": 12,
+                "y": 13,
+                "towerId": "justicar_watchtower"
+            },
+            {
+                "x": 13,
+                "y": 1,
+                "towerId": "runekeeper"
+            },
+            {
+                "x": 13,
+                "y": 2,
+                "towerId": "wildfang"
+            },
+            {
+                "x": 4,
+                "y": 0,
+                "towerId": "justicar_watchtower"
+            },
+            {
+                "x": 4,
+                "y": 13,
+                "towerId": "wildfang"
+            },
+            {
+                "x": 5,
+                "y": 10,
+                "towerId": "runekeeper"
+            },
+            {
+                "x": 5,
+                "y": 11,
+                "towerId": "justicar_watchtower"
+            },
+            {
+                "x": 5,
+                "y": 12,
+                "towerId": "wildfang"
+            },
+            {
+                "x": 5,
+                "y": 13,
+                "towerId": "runekeeper"
+            },
+            {
+                "x": 6,
+                "y": 0,
+                "towerId": "justicar_watchtower"
+            },
+            {
+                "x": 6,
+                "y": 1,
+                "towerId": "wildfang"
+            },
+            {
+                "x": 6,
+                "y": 11,
+                "towerId": "sporeborn"
+            },
+            {
+                "x": 7,
+                "y": 0,
+                "towerId": "runekeeper"
+            },
+            {
+                "x": 7,
+                "y": 1,
+                "towerId": "justicar_watchtower"
+            },
+            {
+                "x": 7,
+                "y": 5,
+                "towerId": "sporeborn"
+            },
+            {
+                "x": 7,
+                "y": 13,
+                "towerId": "sporeborn"
+            },
+            {
+                "x": 8,
+                "y": 0,
+                "towerId": "wildfang"
+            },
+            {
+                "x": 8,
+                "y": 1,
+                "towerId": "runekeeper"
+            },
+            {
+                "x": 8,
+                "y": 2,
+                "towerId": "justicar_watchtower"
+            },
+            {
+                "x": 8,
+                "y": 3,
+                "towerId": "sporeborn"
+            },
+            {
+                "x": 8,
+                "y": 4,
+                "towerId": "wildfang"
+            },
+            {
+                "x": 8,
+                "y": 5,
+                "towerId": "runekeeper"
+            },
+            {
+                "x": 8,
+                "y": 6,
+                "towerId": "sporeborn"
+            },
+            {
+                "x": 10,
+                "y": 0,
+                "towerId": "justicar_watchtower"
+            },
+            {
+                "x": 11,
+                "y": 0,
+                "towerId": "sporeborn"
+            },
+            {
+                "x": 12,
+                "y": 0,
+                "towerId": "wildfang"
+            },
+            {
+                "x": 13,
+                "y": 0,
+                "towerId": "runekeeper"
+            }
+        ],
+        "monsters": [
+            {
+                "monsterId": "skeleton",
+                "hp": 518,
+                "speed": 1.2592500448226929
+            },
+            {
+                "monsterId": "skeleton_warrior",
+                "hp": 1726,
+                "speed": 0.8759999871253967
+            },
+            {
+                "monsterId": "werewolf",
+                "hp": 1554,
+                "speed": 1.6425000429153443
+            },
+            {
+                "monsterId": "alien_leader",
+                "hp": 2762,
+                "speed": 0.8759999871253967
+            },
+            {
+                "monsterId": "minotaur",
+                "hp": 4144,
+                "speed": 0.7117499709129334
+            }
+        ],
+        "customWave": []
+    },
+    "plan": [
+        {
+            "monsterId": "alien_leader",
+            "at": 0.0,
+            "cost": 0
+        },
+        {
+            "monsterId": "minotaur",
+            "at": 0.04864179342985153,
+            "cost": 0
+        },
+        {
+            "monsterId": "skeleton_warrior",
+            "at": 0.09776079654693604,
+            "cost": 0
+        },
+        {
+            "monsterId": "skeleton",
+            "at": 0.1486663520336151,
+            "cost": 0
+        },
+        {
+            "monsterId": "skeleton",
+            "at": 0.19737811386585236,
+            "cost": 0
+        },
+        {
+            "monsterId": "skeleton",
+            "at": 0.2473570853471756,
+            "cost": 0
+        },
+        {
+            "monsterId": "skeleton_warrior",
+            "at": 0.29750531911849978,
+            "cost": 0
+        },
+        {
+            "monsterId": "skeleton",
+            "at": 0.34640005230903628,
+            "cost": 0
+        },
+        {
+            "monsterId": "skeleton",
+            "at": 0.40408992767333987,
+            "cost": 0
+        },
+        {
+            "monsterId": "werewolf",
+            "at": 0.45457980036735537,
+            "cost": 0
+        },
+        {
+            "monsterId": "werewolf",
+            "at": 0.5037235021591187,
+            "cost": 0
+        },
+        {
+            "monsterId": "minotaur",
+            "at": 0.5452184081077576,
+            "cost": 0
+        },
+        {
+            "monsterId": "alien_leader",
+            "at": 1.2496862411499024,
+            "cost": 0
+        },
+        {
+            "monsterId": "skeleton_warrior",
+            "at": 1.300072431564331,
+            "cost": 0
+        },
+        {
+            "monsterId": "alien_leader",
+            "at": 1.3488383293151856,
+            "cost": 0
+        },
+        {
+            "monsterId": "minotaur",
+            "at": 1.4017548561096192,
+            "cost": 0
+        },
+        {
+            "monsterId": "minotaur",
+            "at": 1.4534355401992798,
+            "cost": 0
+        },
+        {
+            "monsterId": "skeleton",
+            "at": 1.49801504611969,
+            "cost": 0
+        },
+        {
+            "monsterId": "skeleton_warrior",
+            "at": 1.550208330154419,
+            "cost": 0
+        },
+        {
+            "monsterId": "skeleton",
+            "at": 1.6044201850891114,
+            "cost": 0
+        },
+        {
+            "monsterId": "skeleton",
+            "at": 1.652854084968567,
+            "cost": 0
+        },
+        {
+            "monsterId": "skeleton_warrior",
+            "at": 1.6998380422592164,
+            "cost": 0
+        },
+        {
+            "monsterId": "minotaur",
+            "at": 1.7494356632232667,
+            "cost": 0
+        },
+        {
+            "monsterId": "skeleton_warrior",
+            "at": 1.8046605587005616,
+            "cost": 0
+        },
+        {
+            "monsterId": "werewolf",
+            "at": 2.501221179962158,
+            "cost": 0
+        },
+        {
+            "monsterId": "skeleton",
+            "at": 2.5505082607269289,
+            "cost": 0
+        },
+        {
+            "monsterId": "werewolf",
+            "at": 2.6015751361846926,
+            "cost": 0
+        },
+        {
+            "monsterId": "minotaur",
+            "at": 2.645958662033081,
+            "cost": 0
+        },
+        {
+            "monsterId": "skeleton_warrior",
+            "at": 2.7027504444122316,
+            "cost": 0
+        },
+        {
+            "monsterId": "alien_leader",
+            "at": 2.7491986751556398,
+            "cost": 0
+        },
+        {
+            "monsterId": "skeleton_warrior",
+            "at": 2.7962958812713625,
+            "cost": 0
+        },
+        {
+            "monsterId": "skeleton",
+            "at": 2.8515267372131349,
+            "cost": 0
+        },
+        {
+            "monsterId": "skeleton",
+            "at": 2.898761034011841,
+            "cost": 0
+        },
+        {
+            "monsterId": "minotaur",
+            "at": 2.9527976512908937,
+            "cost": 0
+        },
+        {
+            "monsterId": "minotaur",
+            "at": 2.996894121170044,
+            "cost": 0
+        },
+        {
+            "monsterId": "skeleton",
+            "at": 3.0544233322143556,
+            "cost": 0
+        },
+        {
+            "monsterId": "skeleton",
+            "at": 3.746114730834961,
+            "cost": 0
+        },
+        {
+            "monsterId": "alien_leader",
+            "at": 3.798811912536621,
+            "cost": 0
+        },
+        {
+            "monsterId": "alien_leader",
+            "at": 3.846479654312134,
+            "cost": 0
+        },
+        {
+            "monsterId": "werewolf",
+            "at": 3.900723457336426,
+            "cost": 0
+        },
+        {
+            "monsterId": "minotaur",
+            "at": 3.947237014770508,
+            "cost": 0
+        },
+        {
+            "monsterId": "werewolf",
+            "at": 4.001710414886475,
+            "cost": 0
+        },
+        {
+            "monsterId": "werewolf",
+            "at": 4.05289363861084,
+            "cost": 0
+        },
+        {
+            "monsterId": "werewolf",
+            "at": 4.1006903648376469,
+            "cost": 0
+        },
+        {
+            "monsterId": "skeleton_warrior",
+            "at": 4.151299476623535,
+            "cost": 0
+        },
+        {
+            "monsterId": "skeleton",
+            "at": 4.203554153442383,
+            "cost": 0
+        },
+        {
+            "monsterId": "skeleton_warrior",
+            "at": 4.246025085449219,
+            "cost": 0
+        },
+        {
+            "monsterId": "werewolf",
+            "at": 4.299599647521973,
+            "cost": 0
+        },
+        {
+            "monsterId": "werewolf",
+            "at": 5.0032548904418949,
+            "cost": 0
+        },
+        {
+            "monsterId": "skeleton",
+            "at": 5.04606294631958,
+            "cost": 0
+        },
+        {
+            "monsterId": "skeleton",
+            "at": 5.099965572357178,
+            "cost": 0
+        },
+        {
+            "monsterId": "skeleton",
+            "at": 5.145219802856445,
+            "cost": 0
+        },
+        {
+            "monsterId": "minotaur",
+            "at": 5.202409744262695,
+            "cost": 0
+        },
+        {
+            "monsterId": "minotaur",
+            "at": 5.252718448638916,
+            "cost": 0
+        },
+        {
+            "monsterId": "werewolf",
+            "at": 5.296904563903809,
+            "cost": 0
+        },
+        {
+            "monsterId": "werewolf",
+            "at": 5.349665641784668,
+            "cost": 0
+        },
+        {
+            "monsterId": "skeleton_warrior",
+            "at": 5.404206275939941,
+            "cost": 0
+        },
+        {
+            "monsterId": "alien_leader",
+            "at": 5.4481000900268559,
+            "cost": 0
+        },
+        {
+            "monsterId": "skeleton",
+            "at": 5.502445220947266,
+            "cost": 0
+        },
+        {
+            "monsterId": "alien_leader",
+            "at": 5.551869869232178,
+            "cost": 0
+        },
+        {
+            "monsterId": "alien_leader",
+            "at": 6.250782012939453,
+            "cost": 0
+        },
+        {
+            "monsterId": "skeleton_warrior",
+            "at": 6.296546459197998,
+            "cost": 0
+        },
+        {
+            "monsterId": "minotaur",
+            "at": 6.348649501800537,
+            "cost": 0
+        },
+        {
+            "monsterId": "skeleton_warrior",
+            "at": 6.399891376495361,
+            "cost": 0
+        },
+        {
+            "monsterId": "werewolf",
+            "at": 6.453283786773682,
+            "cost": 0
+        },
+        {
+            "monsterId": "skeleton_warrior",
+            "at": 6.497196674346924,
+            "cost": 0
+        },
+        {
+            "monsterId": "skeleton_warrior",
+            "at": 6.551457405090332,
+            "cost": 0
+        },
+        {
+            "monsterId": "werewolf",
+            "at": 6.601888656616211,
+            "cost": 0
+        },
+        {
+            "monsterId": "werewolf",
+            "at": 6.648178577423096,
+            "cost": 0
+        },
+        {
+            "monsterId": "skeleton_warrior",
+            "at": 6.6994147300720219,
+            "cost": 0
+        },
+        {
+            "monsterId": "skeleton",
+            "at": 6.750640392303467,
+            "cost": 0
+        },
+        {
+            "monsterId": "alien_leader",
+            "at": 6.799623489379883,
+            "cost": 0
+        },
+        {
+            "monsterId": "alien_leader",
+            "at": 7.496535301208496,
+            "cost": 0
+        },
+        {
+            "monsterId": "werewolf",
+            "at": 7.554484844207764,
+            "cost": 0
+        },
+        {
+            "monsterId": "skeleton_warrior",
+            "at": 7.6021833419799809,
+            "cost": 0
+        },
+        {
+            "monsterId": "alien_leader",
+            "at": 7.646143913269043,
+            "cost": 0
+        },
+        {
+            "monsterId": "skeleton_warrior",
+            "at": 7.701944351196289,
+            "cost": 0
+        },
+        {
+            "monsterId": "skeleton",
+            "at": 7.7537455558776859,
+            "cost": 0
+        },
+        {
+            "monsterId": "skeleton",
+            "at": 7.798361301422119,
+            "cost": 0
+        },
+        {
+            "monsterId": "skeleton_warrior",
+            "at": 7.852667331695557,
+            "cost": 0
+        },
+        {
+            "monsterId": "alien_leader",
+            "at": 7.8994832038879398,
+            "cost": 0
+        },
+        {
+            "monsterId": "alien_leader",
+            "at": 7.946975231170654,
+            "cost": 0
+        },
+        {
+            "monsterId": "skeleton_warrior",
+            "at": 7.997703552246094,
+            "cost": 0
+        },
+        {
+            "monsterId": "alien_leader",
+            "at": 8.051687240600586,
+            "cost": 0
+        },
+        {
+            "monsterId": "skeleton",
+            "at": 8.754233360290528,
+            "cost": 0
+        },
+        {
+            "monsterId": "alien_leader",
+            "at": 8.796075820922852,
+            "cost": 0
+        },
+        {
+            "monsterId": "minotaur",
+            "at": 8.854116439819336,
+            "cost": 0
+        },
+        {
+            "monsterId": "werewolf",
+            "at": 8.901042938232422,
+            "cost": 0
+        },
+        {
+            "monsterId": "minotaur",
+            "at": 8.950892448425293,
+            "cost": 0
+        },
+        {
+            "monsterId": "skeleton_warrior",
+            "at": 9.002228736877442,
+            "cost": 0
+        },
+        {
+            "monsterId": "skeleton_warrior",
+            "at": 9.045217514038086,
+            "cost": 0
+        },
+        {
+            "monsterId": "skeleton",
+            "at": 9.10301399230957,
+            "cost": 0
+        },
+        {
+            "monsterId": "werewolf",
+            "at": 9.1513671875,
+            "cost": 0
+        },
+        {
+            "monsterId": "werewolf",
+            "at": 9.199609756469727,
+            "cost": 0
+        },
+        {
+            "monsterId": "skeleton",
+            "at": 9.254941940307618,
+            "cost": 0
+        },
+        {
+            "monsterId": "skeleton",
+            "at": 9.295690536499024,
+            "cost": 0
+        },
+        {
+            "monsterId": "skeleton",
+            "at": 9.99806022644043,
+            "cost": 0
+        },
+        {
+            "monsterId": "skeleton",
+            "at": 10.048002243041993,
+            "cost": 0
+        },
+        {
+            "monsterId": "werewolf",
+            "at": 10.10240650177002,
+            "cost": 0
+        },
+        {
+            "monsterId": "werewolf",
+            "at": 10.149102210998536,
+            "cost": 0
+        },
+        {
+            "monsterId": "alien_leader",
+            "at": 10.197096824645996,
+            "cost": 0
+        },
+        {
+            "monsterId": "minotaur",
+            "at": 10.249136924743653,
+            "cost": 0
+        },
+        {
+            "monsterId": "alien_leader",
+            "at": 10.29642105102539,
+            "cost": 0
+        },
+        {
+            "monsterId": "minotaur",
+            "at": 10.34883975982666,
+            "cost": 0
+        },
+        {
+            "monsterId": "minotaur",
+            "at": 10.400423049926758,
+            "cost": 0
+        },
+        {
+            "monsterId": "skeleton_warrior",
+            "at": 10.445342063903809,
+            "cost": 0
+        },
+        {
+            "monsterId": "skeleton",
+            "at": 10.503684043884278,
+            "cost": 0
+        },
+        {
+            "monsterId": "minotaur",
+            "at": 10.552925109863282,
+            "cost": 0
+        },
+        {
+            "monsterId": "skeleton",
+            "at": 11.245535850524903,
+            "cost": 0
+        },
+        {
+            "monsterId": "skeleton_warrior",
+            "at": 11.295761108398438,
+            "cost": 0
+        },
+        {
+            "monsterId": "werewolf",
+            "at": 11.352721214294434,
+            "cost": 0
+        },
+        {
+            "monsterId": "werewolf",
+            "at": 11.395461082458496,
+            "cost": 0
+        },
+        {
+            "monsterId": "alien_leader",
+            "at": 11.454739570617676,
+            "cost": 0
+        },
+        {
+            "monsterId": "minotaur",
+            "at": 11.504777908325196,
+            "cost": 0
+        },
+        {
+            "monsterId": "skeleton_warrior",
+            "at": 11.54738712310791,
+            "cost": 0
+        },
+        {
+            "monsterId": "skeleton_warrior",
+            "at": 11.598806381225586,
+            "cost": 0
+        },
+        {
+            "monsterId": "skeleton",
+            "at": 11.65384292602539,
+            "cost": 0
+        },
+        {
+            "monsterId": "skeleton",
+            "at": 11.7019624710083,
+            "cost": 0
+        },
+        {
+            "monsterId": "skeleton",
+            "at": 11.75065803527832,
+            "cost": 0
+        },
+        {
+            "monsterId": "skeleton_warrior",
+            "at": 11.802207946777344,
+            "cost": 0
+        },
+        {
+            "monsterId": "skeleton",
+            "at": 12.498080253601075,
+            "cost": 0
+        },
+        {
+            "monsterId": "skeleton",
+            "at": 12.545414924621582,
+            "cost": 0
+        },
+        {
+            "monsterId": "minotaur",
+            "at": 12.595995903015137,
+            "cost": 0
+        },
+        {
+            "monsterId": "alien_leader",
+            "at": 12.650949478149414,
+            "cost": 0
+        },
+        {
+            "monsterId": "werewolf",
+            "at": 12.699197769165039,
+            "cost": 0
+        },
+        {
+            "monsterId": "skeleton_warrior",
+            "at": 12.752625465393067,
+            "cost": 0
+        },
+        {
+            "monsterId": "werewolf",
+            "at": 12.80325698852539,
+            "cost": 0
+        },
+        {
+            "monsterId": "werewolf",
+            "at": 12.85192584991455,
+            "cost": 0
+        },
+        {
+            "monsterId": "skeleton",
+            "at": 12.904542922973633,
+            "cost": 0
+        },
+        {
+            "monsterId": "alien_leader",
+            "at": 12.951492309570313,
+            "cost": 0
+        },
+        {
+            "monsterId": "skeleton_warrior",
+            "at": 13.003083229064942,
+            "cost": 0
+        },
+        {
+            "monsterId": "werewolf",
+            "at": 13.048941612243653,
+            "cost": 0
+        },
+        {
+            "monsterId": "alien_leader",
+            "at": 13.746338844299317,
+            "cost": 0
+        },
+        {
+            "monsterId": "skeleton",
+            "at": 13.804258346557618,
+            "cost": 0
+        },
+        {
+            "monsterId": "werewolf",
+            "at": 13.850570678710938,
+            "cost": 0
+        },
+        {
+            "monsterId": "skeleton",
+            "at": 13.895346641540528,
+            "cost": 0
+        },
+        {
+            "monsterId": "alien_leader",
+            "at": 13.94555377960205,
+            "cost": 0
+        },
+        {
+            "monsterId": "alien_leader",
+            "at": 14.003863334655762,
+            "cost": 0
+        },
+        {
+            "monsterId": "alien_leader",
+            "at": 14.0462646484375,
+            "cost": 0
+        },
+        {
+            "monsterId": "skeleton_warrior",
+            "at": 14.103891372680664,
+            "cost": 0
+        },
+        {
+            "monsterId": "werewolf",
+            "at": 14.147391319274903,
+            "cost": 0
+        },
+        {
+            "monsterId": "skeleton",
+            "at": 14.196191787719727,
+            "cost": 0
+        },
+        {
+            "monsterId": "minotaur",
+            "at": 14.250507354736329,
+            "cost": 0
+        },
+        {
+            "monsterId": "skeleton_warrior",
+            "at": 14.300131797790528,
+            "cost": 0
+        },
+        {
+            "monsterId": "alien_leader",
+            "at": 15.004507064819336,
+            "cost": 0
+        },
+        {
+            "monsterId": "skeleton",
+            "at": 15.054756164550782,
+            "cost": 0
+        },
+        {
+            "monsterId": "werewolf",
+            "at": 15.103275299072266,
+            "cost": 0
+        },
+        {
+            "monsterId": "skeleton",
+            "at": 15.151588439941407,
+            "cost": 0
+        },
+        {
+            "monsterId": "werewolf",
+            "at": 15.197222709655762,
+            "cost": 0
+        },
+        {
+            "monsterId": "skeleton_warrior",
+            "at": 15.251134872436524,
+            "cost": 0
+        },
+        {
+            "monsterId": "minotaur",
+            "at": 15.296847343444825,
+            "cost": 0
+        },
+        {
+            "monsterId": "alien_leader",
+            "at": 15.35109806060791,
+            "cost": 0
+        },
+        {
+            "monsterId": "skeleton",
+            "at": 15.402344703674317,
+            "cost": 0
+        },
+        {
+            "monsterId": "alien_leader",
+            "at": 15.445198059082032,
+            "cost": 0
+        },
+        {
+            "monsterId": "minotaur",
+            "at": 15.49602222442627,
+            "cost": 0
+        },
+        {
+            "monsterId": "skeleton",
+            "at": 15.546682357788086,
+            "cost": 0
+        },
+        {
+            "monsterId": "minotaur",
+            "at": 16.248140335083009,
+            "cost": 0
+        },
+        {
+            "monsterId": "alien_leader",
+            "at": 16.300472259521486,
+            "cost": 0
+        },
+        {
+            "monsterId": "skeleton",
+            "at": 16.354642868041993,
+            "cost": 0
+        },
+        {
+            "monsterId": "werewolf",
+            "at": 16.40279769897461,
+            "cost": 0
+        },
+        {
+            "monsterId": "skeleton",
+            "at": 16.447084426879884,
+            "cost": 0
+        },
+        {
+            "monsterId": "alien_leader",
+            "at": 16.49675941467285,
+            "cost": 0
+        },
+        {
+            "monsterId": "minotaur",
+            "at": 16.553382873535158,
+            "cost": 0
+        },
+        {
+            "monsterId": "minotaur",
+            "at": 16.599042892456056,
+            "cost": 0
+        },
+        {
+            "monsterId": "alien_leader",
+            "at": 16.647676467895509,
+            "cost": 0
+        },
+        {
+            "monsterId": "minotaur",
+            "at": 16.698780059814454,
+            "cost": 0
+        },
+        {
+            "monsterId": "alien_leader",
+            "at": 16.754121780395509,
+            "cost": 0
+        },
+        {
+            "monsterId": "skeleton_warrior",
+            "at": 16.795480728149415,
+            "cost": 0
+        },
+        {
+            "monsterId": "alien_leader",
+            "at": 17.499208450317384,
+            "cost": 0
+        },
+        {
+            "monsterId": "skeleton_warrior",
+            "at": 17.547039031982423,
+            "cost": 0
+        },
+        {
+            "monsterId": "alien_leader",
+            "at": 17.59825325012207,
+            "cost": 0
+        },
+        {
+            "monsterId": "skeleton_warrior",
+            "at": 17.654979705810548,
+            "cost": 0
+        },
+        {
+            "monsterId": "alien_leader",
+            "at": 17.70069694519043,
+            "cost": 0
+        },
+        {
+            "monsterId": "skeleton_warrior",
+            "at": 17.751768112182618,
+            "cost": 0
+        },
+        {
+            "monsterId": "skeleton_warrior",
+            "at": 17.799816131591798,
+            "cost": 0
+        },
+        {
+            "monsterId": "alien_leader",
+            "at": 17.846887588500978,
+            "cost": 0
+        },
+        {
+            "monsterId": "skeleton_warrior",
+            "at": 17.8999080657959,
+            "cost": 0
+        },
+        {
+            "monsterId": "minotaur",
+            "at": 17.950862884521486,
+            "cost": 0
+        },
+        {
+            "monsterId": "werewolf",
+            "at": 18.001441955566408,
+            "cost": 0
+        },
+        {
+            "monsterId": "minotaur",
+            "at": 18.049440383911134,
+            "cost": 0
+        },
+        {
+            "monsterId": "skeleton",
+            "at": 18.754350662231447,
+            "cost": 0
+        },
+        {
+            "monsterId": "minotaur",
+            "at": 18.796669006347658,
+            "cost": 0
+        },
+        {
+            "monsterId": "werewolf",
+            "at": 18.849702835083009,
+            "cost": 0
+        },
+        {
+            "monsterId": "werewolf",
+            "at": 18.898406982421876,
+            "cost": 0
+        },
+        {
+            "monsterId": "skeleton",
+            "at": 18.94964599609375,
+            "cost": 0
+        },
+        {
+            "monsterId": "werewolf",
+            "at": 18.996984481811525,
+            "cost": 0
+        },
+        {
+            "monsterId": "alien_leader",
+            "at": 19.051597595214845,
+            "cost": 0
+        },
+        {
+            "monsterId": "minotaur",
+            "at": 19.096139907836915,
+            "cost": 0
+        },
+        {
+            "monsterId": "skeleton_warrior",
+            "at": 19.153236389160158,
+            "cost": 0
+        },
+        {
+            "monsterId": "werewolf",
+            "at": 19.198888778686525,
+            "cost": 0
+        },
+        {
+            "monsterId": "werewolf",
+            "at": 19.252206802368165,
+            "cost": 0
+        },
+        {
+            "monsterId": "alien_leader",
+            "at": 19.30008316040039,
+            "cost": 0
+        }
+    ],
+    "leaderboard": [
+        {
+            "x": 1,
+            "y": 2,
+            "kills": 1,
+            "towerId": "sporeborn",
+            "damage": 5956
+        },
+        {
+            "x": 2,
+            "y": 0,
+            "kills": 0,
+            "towerId": "sporeborn",
+            "damage": 5520
+        },
+        {
+            "x": 1,
+            "y": 5,
+            "kills": 1,
+            "towerId": "sporeborn",
+            "damage": 5116
+        },
+        {
+            "x": 0,
+            "y": 13,
+            "kills": 0,
+            "towerId": "sporeborn",
+            "damage": 5010
+        },
+        {
+            "x": 1,
+            "y": 7,
+            "kills": 0,
+            "towerId": "sporeborn",
+            "damage": 4980
+        },
+        {
+            "x": 3,
+            "y": 8,
+            "kills": 0,
+            "towerId": "sporeborn",
+            "damage": 4640
+        },
+        {
+            "x": 3,
+            "y": 5,
+            "kills": 0,
+            "towerId": "sporeborn",
+            "damage": 4350
+        },
+        {
+            "x": 1,
+            "y": 10,
+            "kills": 0,
+            "towerId": "sporeborn",
+            "damage": 3900
+        },
+        {
+            "x": 8,
+            "y": 7,
+            "kills": 2,
+            "towerId": "sporeborn",
+            "damage": 3896
+        },
+        {
+            "x": 11,
+            "y": 13,
+            "kills": 1,
+            "towerId": "sporeborn",
+            "damage": 3808
+        },
+        {
+            "x": 3,
+            "y": 3,
+            "kills": 1,
+            "towerId": "sporeborn",
+            "damage": 3788
+        },
+        {
+            "x": 12,
+            "y": 11,
+            "kills": 1,
+            "towerId": "sporeborn",
+            "damage": 3346
+        },
+        {
+            "x": 11,
+            "y": 11,
+            "kills": 2,
+            "towerId": "wildfang",
+            "damage": 3124
+        },
+        {
+            "x": 4,
+            "y": 7,
+            "kills": 0,
+            "towerId": "sporeborn",
+            "damage": 3100
+        },
+        {
+            "x": 12,
+            "y": 12,
+            "kills": 4,
+            "towerId": "wildfang",
+            "damage": 3064
+        },
+        {
+            "x": 11,
+            "y": 5,
+            "kills": 1,
+            "towerId": "sporeborn",
+            "damage": 2928
+        },
+        {
+            "x": 11,
+            "y": 10,
+            "kills": 1,
+            "towerId": "runekeeper",
+            "damage": 2896
+        },
+        {
+            "x": 12,
+            "y": 10,
+            "kills": 1,
+            "towerId": "wildfang",
+            "damage": 2894
+        },
+        {
+            "x": 4,
+            "y": 11,
+            "kills": 0,
+            "towerId": "sporeborn",
+            "damage": 2890
+        },
+        {
+            "x": 6,
+            "y": 3,
+            "kills": 0,
+            "towerId": "sporeborn",
+            "damage": 2890
+        },
+        {
+            "x": 7,
+            "y": 5,
+            "kills": 0,
+            "towerId": "sporeborn",
+            "damage": 2880
+        },
+        {
+            "x": 12,
+            "y": 8,
+            "kills": 1,
+            "towerId": "sporeborn",
+            "damage": 2800
+        },
+        {
+            "x": 11,
+            "y": 8,
+            "kills": 1,
+            "towerId": "wildfang",
+            "damage": 2752
+        },
+        {
+            "x": 5,
+            "y": 9,
+            "kills": 0,
+            "towerId": "sporeborn",
+            "damage": 2630
+        },
+        {
+            "x": 12,
+            "y": 9,
+            "kills": 1,
+            "towerId": "runekeeper",
+            "damage": 2618
+        },
+        {
+            "x": 9,
+            "y": 11,
+            "kills": 0,
+            "towerId": "sporeborn",
+            "damage": 2570
+        },
+        {
+            "x": 11,
+            "y": 7,
+            "kills": 2,
+            "towerId": "runekeeper",
+            "damage": 2544
+        },
+        {
+            "x": 11,
+            "y": 12,
+            "kills": 0,
+            "towerId": "justicar_watchtower",
+            "damage": 2520
+        },
+        {
+            "x": 8,
+            "y": 6,
+            "kills": 0,
+            "towerId": "sporeborn",
+            "damage": 2510
+        },
+        {
+            "x": 12,
+            "y": 6,
+            "kills": 2,
+            "towerId": "wildfang",
+            "damage": 2496
+        },
+        {
+            "x": 12,
+            "y": 1,
+            "kills": 0,
+            "towerId": "sporeborn",
+            "damage": 2490
+        },
+        {
+            "x": 11,
+            "y": 3,
+            "kills": 1,
+            "towerId": "sporeborn",
+            "damage": 2476
+        },
+        {
+            "x": 12,
+            "y": 13,
+            "kills": 1,
+            "towerId": "justicar_watchtower",
+            "damage": 2460
+        },
+        {
+            "x": 7,
+            "y": 13,
+            "kills": 3,
+            "towerId": "sporeborn",
+            "damage": 2450
+        },
+        {
+            "x": 11,
+            "y": 0,
+            "kills": 1,
+            "towerId": "sporeborn",
+            "damage": 2438
+        },
+        {
+            "x": 11,
+            "y": 4,
+            "kills": 0,
+            "towerId": "wildfang",
+            "damage": 2410
+        },
+        {
+            "x": 9,
+            "y": 0,
+            "kills": 0,
+            "towerId": "sporeborn",
+            "damage": 2370
+        },
+        {
+            "x": 6,
+            "y": 11,
+            "kills": 2,
+            "towerId": "sporeborn",
+            "damage": 2336
+        },
+        {
+            "x": 11,
+            "y": 9,
+            "kills": 2,
+            "towerId": "justicar_watchtower",
+            "damage": 2336
+        },
+        {
+            "x": 12,
+            "y": 5,
+            "kills": 0,
+            "towerId": "runekeeper",
+            "damage": 2316
+        },
+        {
+            "x": 9,
+            "y": 8,
+            "kills": 2,
+            "towerId": "runekeeper",
+            "damage": 2298
+        },
+        {
+            "x": 9,
+            "y": 9,
+            "kills": 0,
+            "towerId": "runekeeper",
+            "damage": 2238
+        },
+        {
+            "x": 1,
+            "y": 1,
+            "kills": 0,
+            "towerId": "wildfang",
+            "damage": 2120
+        },
+        {
+            "x": 8,
+            "y": 3,
+            "kills": 0,
+            "towerId": "sporeborn",
+            "damage": 2090
+        },
+        {
+            "x": 11,
+            "y": 6,
+            "kills": 0,
+            "towerId": "justicar_watchtower",
+            "damage": 2080
+        },
+        {
+            "x": 12,
+            "y": 7,
+            "kills": 0,
+            "towerId": "justicar_watchtower",
+            "damage": 2080
+        },
+        {
+            "x": 11,
+            "y": 2,
+            "kills": 3,
+            "towerId": "runekeeper",
+            "damage": 2046
+        },
+        {
+            "x": 9,
+            "y": 12,
+            "kills": 3,
+            "towerId": "wildfang",
+            "damage": 2032
+        },
+        {
+            "x": 2,
+            "y": 1,
+            "kills": 1,
+            "towerId": "runekeeper",
+            "damage": 2012
+        },
+        {
+            "x": 4,
+            "y": 9,
+            "kills": 0,
+            "towerId": "runekeeper",
+            "damage": 1986
+        },
+        {
+            "x": 9,
+            "y": 7,
+            "kills": 0,
+            "towerId": "justicar_watchtower",
+            "damage": 1980
+        },
+        {
+            "x": 8,
+            "y": 8,
+            "kills": 0,
+            "towerId": "justicar_watchtower",
+            "damage": 1960
+        },
+        {
+            "x": 9,
+            "y": 5,
+            "kills": 0,
+            "towerId": "wildfang",
+            "damage": 1960
+        },
+        {
+            "x": 9,
+            "y": 6,
+            "kills": 0,
+            "towerId": "wildfang",
+            "damage": 1950
+        },
+        {
+            "x": 4,
+            "y": 6,
+            "kills": 1,
+            "towerId": "wildfang",
+            "damage": 1924
+        },
+        {
+            "x": 13,
+            "y": 2,
+            "kills": 1,
+            "towerId": "wildfang",
+            "damage": 1920
+        },
+        {
+            "x": 9,
+            "y": 2,
+            "kills": 0,
+            "towerId": "wildfang",
+            "damage": 1920
+        },
+        {
+            "x": 12,
+            "y": 4,
+            "kills": 0,
+            "towerId": "justicar_watchtower",
+            "damage": 1920
+        },
+        {
+            "x": 1,
+            "y": 4,
+            "kills": 0,
+            "towerId": "runekeeper",
+            "damage": 1872
+        },
+        {
+            "x": 9,
+            "y": 4,
+            "kills": 1,
+            "towerId": "runekeeper",
+            "damage": 1830
+        },
+        {
+            "x": 9,
+            "y": 10,
+            "kills": 1,
+            "towerId": "justicar_watchtower",
+            "damage": 1816
+        },
+        {
+            "x": 3,
+            "y": 4,
+            "kills": 0,
+            "towerId": "wildfang",
+            "damage": 1810
+        },
+        {
+            "x": 8,
+            "y": 4,
+            "kills": 1,
+            "towerId": "wildfang",
+            "damage": 1772
+        },
+        {
+            "x": 4,
+            "y": 5,
+            "kills": 5,
+            "towerId": "runekeeper",
+            "damage": 1764
+        },
+        {
+            "x": 1,
+            "y": 6,
+            "kills": 2,
+            "towerId": "wildfang",
+            "damage": 1760
+        },
+        {
+            "x": 7,
+            "y": 6,
+            "kills": 2,
+            "towerId": "wildfang",
+            "damage": 1754
+        },
+        {
+            "x": 13,
+            "y": 1,
+            "kills": 2,
+            "towerId": "runekeeper",
+            "damage": 1734
+        },
+        {
+            "x": 8,
+            "y": 5,
+            "kills": 1,
+            "towerId": "runekeeper",
+            "damage": 1710
+        },
+        {
+            "x": 6,
+            "y": 10,
+            "kills": 4,
+            "towerId": "runekeeper",
+            "damage": 1690
+        },
+        {
+            "x": 4,
+            "y": 3,
+            "kills": 1,
+            "towerId": "wildfang",
+            "damage": 1672
+        },
+        {
+            "x": 9,
+            "y": 1,
+            "kills": 1,
+            "towerId": "runekeeper",
+            "damage": 1670
+        },
+        {
+            "x": 6,
+            "y": 12,
+            "kills": 1,
+            "towerId": "runekeeper",
+            "damage": 1652
+        },
+        {
+            "x": 1,
+            "y": 3,
+            "kills": 0,
+            "towerId": "justicar_watchtower",
+            "damage": 1640
+        },
+        {
+            "x": 3,
+            "y": 7,
+            "kills": 1,
+            "towerId": "justicar_watchtower",
+            "damage": 1634
+        },
+        {
+            "x": 4,
+            "y": 8,
+            "kills": 2,
+            "towerId": "justicar_watchtower",
+            "damage": 1626
+        },
+        {
+            "x": 1,
+            "y": 0,
+            "kills": 2,
+            "towerId": "justicar_watchtower",
+            "damage": 1618
+        },
+        {
+            "x": 3,
+            "y": 2,
+            "kills": 0,
+            "towerId": "runekeeper",
+            "damage": 1566
+        },
+        {
+            "x": 3,
+            "y": 6,
+            "kills": 0,
+            "towerId": "justicar_watchtower",
+            "damage": 1560
+        },
+        {
+            "x": 9,
+            "y": 3,
+            "kills": 2,
+            "towerId": "justicar_watchtower",
+            "damage": 1540
+        },
+        {
+            "x": 12,
+            "y": 0,
+            "kills": 0,
+            "towerId": "wildfang",
+            "damage": 1540
+        },
+        {
+            "x": 13,
+            "y": 0,
+            "kills": 0,
+            "towerId": "runekeeper",
+            "damage": 1494
+        },
+        {
+            "x": 6,
+            "y": 1,
+            "kills": 1,
+            "towerId": "wildfang",
+            "damage": 1448
+        },
+        {
+            "x": 1,
+            "y": 9,
+            "kills": 0,
+            "towerId": "runekeeper",
+            "damage": 1446
+        },
+        {
+            "x": 4,
+            "y": 1,
+            "kills": 0,
+            "towerId": "runekeeper",
+            "damage": 1446
+        },
+        {
+            "x": 7,
+            "y": 7,
+            "kills": 1,
+            "towerId": "justicar_watchtower",
+            "damage": 1438
+        },
+        {
+            "x": 10,
+            "y": 1,
+            "kills": 1,
+            "towerId": "justicar_watchtower",
+            "damage": 1424
+        },
+        {
+            "x": 4,
+            "y": 4,
+            "kills": 2,
+            "towerId": "justicar_watchtower",
+            "damage": 1408
+        },
+        {
+            "x": 1,
+            "y": 11,
+            "kills": 0,
+            "towerId": "wildfang",
+            "damage": 1340
+        },
+        {
+            "x": 8,
+            "y": 2,
+            "kills": 0,
+            "towerId": "justicar_watchtower",
+            "damage": 1340
+        },
+        {
+            "x": 6,
+            "y": 4,
+            "kills": 1,
+            "towerId": "justicar_watchtower",
+            "damage": 1284
+        },
+        {
+            "x": 1,
+            "y": 8,
+            "kills": 0,
+            "towerId": "justicar_watchtower",
+            "damage": 1280
+        },
+        {
+            "x": 3,
+            "y": 11,
+            "kills": 1,
+            "towerId": "wildfang",
+            "damage": 1268
+        },
+        {
+            "x": 3,
+            "y": 9,
+            "kills": 0,
+            "towerId": "runekeeper",
+            "damage": 1260
+        },
+        {
+            "x": 3,
+            "y": 10,
+            "kills": 1,
+            "towerId": "runekeeper",
+            "damage": 1246
+        },
+        {
+            "x": 10,
+            "y": 0,
+            "kills": 1,
+            "towerId": "justicar_watchtower",
+            "damage": 1242
+        },
+        {
+            "x": 3,
+            "y": 0,
+            "kills": 0,
+            "towerId": "justicar_watchtower",
+            "damage": 1220
+        },
+        {
+            "x": 4,
+            "y": 10,
+            "kills": 0,
+            "towerId": "wildfang",
+            "damage": 1210
+        },
+        {
+            "x": 2,
+            "y": 13,
+            "kills": 0,
+            "towerId": "wildfang",
+            "damage": 1190
+        },
+        {
+            "x": 3,
+            "y": 12,
+            "kills": 0,
+            "towerId": "wildfang",
+            "damage": 1180
+        },
+        {
+            "x": 4,
+            "y": 0,
+            "kills": 1,
+            "towerId": "justicar_watchtower",
+            "damage": 1136
+        },
+        {
+            "x": 4,
+            "y": 12,
+            "kills": 0,
+            "towerId": "runekeeper",
+            "damage": 1044
+        },
+        {
+            "x": 8,
+            "y": 1,
+            "kills": 0,
+            "towerId": "runekeeper",
+            "damage": 996
+        },
+        {
+            "x": 1,
+            "y": 13,
+            "kills": 0,
+            "towerId": "justicar_watchtower",
+            "damage": 940
+        },
+        {
+            "x": 3,
+            "y": 13,
+            "kills": 0,
+            "towerId": "justicar_watchtower",
+            "damage": 860
+        },
+        {
+            "x": 7,
+            "y": 1,
+            "kills": 0,
+            "towerId": "justicar_watchtower",
+            "damage": 280
+        },
+        {
+            "x": 4,
+            "y": 13,
+            "kills": 0,
+            "towerId": "wildfang",
+            "damage": 260
+        },
+        {
+            "x": 5,
+            "y": 12,
+            "kills": 0,
+            "towerId": "wildfang",
+            "damage": 30
+        },
+        {
+            "x": 5,
+            "y": 10,
+            "kills": 0,
+            "towerId": "runekeeper",
+            "damage": 18
+        },
+        {
+            "x": 5,
+            "y": 11,
+            "kills": 0,
+            "towerId": "justicar_watchtower",
+            "damage": 0
+        },
+        {
+            "x": 5,
+            "y": 13,
+            "kills": 0,
+            "towerId": "runekeeper",
+            "damage": 0
+        },
+        {
+            "x": 6,
+            "y": 0,
+            "kills": 0,
+            "towerId": "justicar_watchtower",
+            "damage": 0
+        },
+        {
+            "x": 7,
+            "y": 0,
+            "kills": 0,
+            "towerId": "runekeeper",
+            "damage": 0
+        },
+        {
+            "x": 8,
+            "y": 0,
+            "kills": 0,
+            "towerId": "wildfang",
+            "damage": 0
+        }
+    ]
+}

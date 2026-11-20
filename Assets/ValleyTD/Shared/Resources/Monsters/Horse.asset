@@ -1,0 +1,55 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 592ce9310edaaa9584f2925ff7c07d80, type: 3}
+  m_Name: Horse
+  m_EditorClassIdentifier: 
+  definition:
+    id: horse
+    displayName: Horse
+    family: 1
+    role: Normal - Level 4
+    description: "Level 4 normal summon. Unlocks at wave 7. Attack only, no income gain. Purchases scale with the current wave."
+    stats:
+      health: 180
+      speed: 1.1
+      groundRadius: 0.0975
+      killGold: 1
+      leakDamage: 1
+      healthGrowthPerWave: 0.12
+      speedGrowthPerWave: 0.025
+    solo:
+      enabled: 1
+      price: 2000
+      totalKillGold: 1
+    multiplayer:
+      enabled: 1
+      price: 2000
+      incomeGain: 0
+      tier: 4
+      role: 0
+      unlockWave: 7
+      useAttackStats: 1
+      attackHealth: 80000
+      attackLeakDamage: 1
+      attackSpeed: 1.0
+      attackKillGold: 100
+    wave:
+      enabled: 1
+      threatCost: 22
+      unlockWave: 4
+      weight: 1
+  prefab: {fileID: 7725683842141261634, guid: 751684b6c84e70b47827a8905cd7576e, type: 3}
+  presentation:
+    heightScale: 1.69
+    animationReferenceSpeed: 1.1
+    animationSpeed: 1
+    preserveMaterials: 1

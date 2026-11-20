@@ -1,0 +1,55 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 592ce9310edaaa9584f2925ff7c07d80, type: 3}
+  m_Name: Deer
+  m_EditorClassIdentifier: 
+  definition:
+    id: deer
+    displayName: Deer
+    family: 1
+    role: Fast - Level 3
+    description: "Level 3 fast summon. Unlocks at wave 5. Attack only, no income gain. Purchases scale with the current wave."
+    stats:
+      health: 100
+      speed: 1.45
+      groundRadius: 0.075
+      killGold: 1
+      leakDamage: 1
+      healthGrowthPerWave: 0.12
+      speedGrowthPerWave: 0.025
+    solo:
+      enabled: 1
+      price: 300
+      totalKillGold: 1
+    multiplayer:
+      enabled: 1
+      price: 300
+      incomeGain: 0
+      tier: 3
+      role: 1
+      unlockWave: 5
+      useAttackStats: 1
+      attackHealth: 6000
+      attackLeakDamage: 1
+      attackSpeed: 2.4
+      attackKillGold: 15
+    wave:
+      enabled: 1
+      threatCost: 15
+      unlockWave: 3
+      weight: 1
+  prefab: {fileID: 5393735904066620533, guid: 0fbb8f30cffd8f14dbc13a94d9ea653c, type: 3}
+  presentation:
+    heightScale: 1.495
+    animationReferenceSpeed: 1.45
+    animationSpeed: 1
+    preserveMaterials: 1

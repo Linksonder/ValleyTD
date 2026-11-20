@@ -1,0 +1,6 @@
+{
+  "name": "ValleyTD.Monsters",
+  "rootNamespace": "ValleyTD.Monsters",
+  "references": ["ValleyTD.Match.Core"],
+  "autoReferenced": true
+}

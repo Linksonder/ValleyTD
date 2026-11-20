@@ -1,0 +1,55 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 592ce9310edaaa9584f2925ff7c07d80, type: 3}
+  m_Name: SkeletonWarrior
+  m_EditorClassIdentifier: 
+  definition:
+    id: skeleton_warrior
+    displayName: Skeleton Warrior
+    family: 0
+    role: Tank - Level 3
+    description: "Level 3 tank summon. Unlocks at wave 5. Attack only, no income gain. Purchases scale with the current wave."
+    stats:
+      health: 200
+      speed: 0.8
+      groundRadius: 0.075
+      killGold: 2
+      leakDamage: 1
+      healthGrowthPerWave: 0.12
+      speedGrowthPerWave: 0.025
+    solo:
+      enabled: 1
+      price: 300
+      totalKillGold: 1
+    multiplayer:
+      enabled: 1
+      price: 300
+      incomeGain: 0
+      tier: 3
+      role: 3
+      unlockWave: 5
+      useAttackStats: 1
+      attackHealth: 18000
+      attackLeakDamage: 2
+      attackSpeed: 0.65
+      attackKillGold: 15
+    wave:
+      enabled: 1
+      threatCost: 18
+      unlockWave: 3
+      weight: 1
+  prefab: {fileID: 4491451426849574460, guid: bdeeb7a68ac725647b615ef0138222fa, type: 3}
+  presentation:
+    heightScale: 1.43
+    animationReferenceSpeed: 0.8
+    animationSpeed: 1
+    preserveMaterials: 0

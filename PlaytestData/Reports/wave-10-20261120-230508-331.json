@@ -1,0 +1,1262 @@
+{
+    "notes": "still bad lol xD",
+    "savedAtUtc": "2026-11-20T23:05:08.3313364Z",
+    "waveNumber": 10,
+    "towerCount": 37,
+    "result": "completed",
+    "scheduled": 120,
+    "spawned": 120,
+    "kills": 96,
+    "leaks": 24,
+    "stillActive": 0,
+    "ticks": 745,
+    "simulatedSeconds": 74.5,
+    "totalDamage": 29854,
+    "scenario": {
+        "version": 1,
+        "map": "tower_defense_map",
+        "waveNumber": 10,
+        "seed": 1347,
+        "maxSeconds": 120.0,
+        "raisedHexes": [
+            {
+                "x": 4,
+                "y": 7,
+                "height": 2.0
+            },
+            {
+                "x": 7,
+                "y": 7,
+                "height": 2.0
+            },
+            {
+                "x": 2,
+                "y": 10,
+                "height": 2.0
+            },
+            {
+                "x": 2,
+                "y": 11,
+                "height": 2.0
+            },
+            {
+                "x": 3,
+                "y": 7,
+                "height": 2.0
+            },
+            {
+                "x": 3,
+                "y": 8,
+                "height": 2.0
+            },
+            {
+                "x": 3,
+                "y": 9,
+                "height": 2.0
+            },
+            {
+                "x": 5,
+                "y": 5,
+                "height": 2.0
+            },
+            {
+                "x": 5,
+                "y": 6,
+                "height": 2.0
+            },
+            {
+                "x": 6,
+                "y": 8,
+                "height": 2.0
+            },
+            {
+                "x": 10,
+                "y": 10,
+                "height": 2.0
+            },
+            {
+                "x": 0,
+                "y": 2,
+                "height": 2.0
+            },
+            {
+                "x": 0,
+                "y": 5,
+                "height": 2.0
+            },
+            {
+                "x": 0,
+                "y": 7,
+                "height": 2.0
+            },
+            {
+                "x": 0,
+                "y": 9,
+                "height": 2.0
+            },
+            {
+                "x": 1,
+                "y": 1,
+                "height": 2.0
+            },
+            {
+                "x": 2,
+                "y": 3,
+                "height": 2.0
+            },
+            {
+                "x": 2,
+                "y": 5,
+                "height": 2.0
+            },
+            {
+                "x": 2,
+                "y": 7,
+                "height": 2.0
+            },
+            {
+                "x": 2,
+                "y": 9,
+                "height": 2.0
+            },
+            {
+                "x": 3,
+                "y": 12,
+                "height": 2.0
+            },
+            {
+                "x": 4,
+                "y": 11,
+                "height": 2.0
+            },
+            {
+                "x": 4,
+                "y": 12,
+                "height": 2.0
+            },
+            {
+                "x": 5,
+                "y": 9,
+                "height": 2.0
+            },
+            {
+                "x": 5,
+                "y": 10,
+                "height": 2.0
+            },
+            {
+                "x": 5,
+                "y": 11,
+                "height": 2.0
+            },
+            {
+                "x": 7,
+                "y": 8,
+                "height": 2.0
+            },
+            {
+                "x": 9,
+                "y": 10,
+                "height": 2.0
+            },
+            {
+                "x": 9,
+                "y": 11,
+                "height": 2.0
+            },
+            {
+                "x": 9,
+                "y": 12,
+                "height": 2.0
+            },
+            {
+                "x": 10,
+                "y": 12,
+                "height": 2.0
+            },
+            {
+                "x": 11,
+                "y": 12,
+                "height": 2.0
+            },
+            {
+                "x": 12,
+                "y": 12,
+                "height": 2.0
+            }
+        ],
+        "towers": [
+            {
+                "x": 4,
+                "y": 7,
+                "towerId": "wildfang"
+            },
+            {
+                "x": 7,
+                "y": 7,
+                "towerId": "wildfang"
+            },
+            {
+                "x": 9,
+                "y": 9,
+                "towerId": "wildfang"
+            },
+            {
+                "x": 2,
+                "y": 10,
+                "towerId": "fang_ballista"
+            },
+            {
+                "x": 2,
+                "y": 11,
+                "towerId": "wildfang"
+            },
+            {
+                "x": 3,
+                "y": 7,
+                "towerId": "wildfang"
+            },
+            {
+                "x": 3,
+                "y": 8,
+                "towerId": "wildfang"
+            },
+            {
+                "x": 3,
+                "y": 9,
+                "towerId": "wildfang"
+            },
+            {
+                "x": 5,
+                "y": 5,
+                "towerId": "wildfang"
+            },
+            {
+                "x": 5,
+                "y": 6,
+                "towerId": "wildfang"
+            },
+            {
+                "x": 6,
+                "y": 8,
+                "towerId": "wildfang"
+            },
+            {
+                "x": 10,
+                "y": 10,
+                "towerId": "wildfang"
+            },
+            {
+                "x": 0,
+                "y": 2,
+                "towerId": "fang_ballista"
+            },
+            {
+                "x": 0,
+                "y": 5,
+                "towerId": "wildfang"
+            },
+            {
+                "x": 0,
+                "y": 7,
+                "towerId": "wildfang"
+            },
+            {
+                "x": 0,
+                "y": 9,
+                "towerId": "wildfang"
+            },
+            {
+                "x": 1,
+                "y": 1,
+                "towerId": "wildfang"
+            },
+            {
+                "x": 2,
+                "y": 3,
+                "towerId": "fang_ballista"
+            },
+            {
+                "x": 2,
+                "y": 5,
+                "towerId": "wildfang"
+            },
+            {
+                "x": 2,
+                "y": 7,
+                "towerId": "fang_ballista"
+            },
+            {
+                "x": 2,
+                "y": 9,
+                "towerId": "wildfang"
+            },
+            {
+                "x": 3,
+                "y": 12,
+                "towerId": "fang_ballista"
+            },
+            {
+                "x": 4,
+                "y": 11,
+                "towerId": "wildfang"
+            },
+            {
+                "x": 4,
+                "y": 12,
+                "towerId": "wildfang"
+            },
+            {
+                "x": 5,
+                "y": 9,
+                "towerId": "fang_ballista"
+            },
+            {
+                "x": 5,
+                "y": 10,
+                "towerId": "wildfang"
+            },
+            {
+                "x": 5,
+                "y": 11,
+                "towerId": "wildfang"
+            },
+            {
+                "x": 7,
+                "y": 8,
+                "towerId": "fang_ballista"
+            },
+            {
+                "x": 9,
+                "y": 6,
+                "towerId": "wildfang"
+            },
+            {
+                "x": 9,
+                "y": 7,
+                "towerId": "wildfang"
+            },
+            {
+                "x": 9,
+                "y": 8,
+                "towerId": "wildfang"
+            },
+            {
+                "x": 9,
+                "y": 10,
+                "towerId": "wildfang"
+            },
+            {
+                "x": 9,
+                "y": 11,
+                "towerId": "fang_ballista"
+            },
+            {
+                "x": 9,
+                "y": 12,
+                "towerId": "wildfang"
+            },
+            {
+                "x": 10,
+                "y": 12,
+                "towerId": "fang_ballista"
+            },
+            {
+                "x": 11,
+                "y": 12,
+                "towerId": "wildfang"
+            },
+            {
+                "x": 12,
+                "y": 12,
+                "towerId": "wildfang"
+            }
+        ],
+        "monsters": [
+            {
+                "monsterId": "chicken",
+                "hp": 96,
+                "speed": 1.0449999570846558
+            },
+            {
+                "monsterId": "skeleton",
+                "hp": 240,
+                "speed": 1.2017500400543213
+            },
+            {
+                "monsterId": "orc",
+                "hp": 400,
+                "speed": 0.940500020980835
+            },
+            {
+                "monsterId": "skeleton_warrior",
+                "hp": 800,
+                "speed": 0.8360000252723694
+            }
+        ],
+        "customWave": []
+    },
+    "plan": [
+        {
+            "monsterId": "chicken",
+            "at": 0.0,
+            "cost": 0
+        },
+        {
+            "monsterId": "skeleton_warrior",
+            "at": 0.05250794440507889,
+            "cost": 0
+        },
+        {
+            "monsterId": "chicken",
+            "at": 0.0989418774843216,
+            "cost": 0
+        },
+        {
+            "monsterId": "skeleton",
+            "at": 0.14763541519641877,
+            "cost": 0
+        },
+        {
+            "monsterId": "chicken",
+            "at": 0.19894638657569886,
+            "cost": 0
+        },
+        {
+            "monsterId": "skeleton",
+            "at": 0.254110723733902,
+            "cost": 0
+        },
+        {
+            "monsterId": "orc",
+            "at": 0.29623034596443179,
+            "cost": 0
+        },
+        {
+            "monsterId": "orc",
+            "at": 0.35398754477500918,
+            "cost": 0
+        },
+        {
+            "monsterId": "skeleton",
+            "at": 0.39641693234443667,
+            "cost": 0
+        },
+        {
+            "monsterId": "skeleton",
+            "at": 0.4506570100784302,
+            "cost": 0
+        },
+        {
+            "monsterId": "skeleton",
+            "at": 0.4988112449645996,
+            "cost": 0
+        },
+        {
+            "monsterId": "orc",
+            "at": 0.552236020565033,
+            "cost": 0
+        },
+        {
+            "monsterId": "chicken",
+            "at": 1.9979894161224366,
+            "cost": 0
+        },
+        {
+            "monsterId": "orc",
+            "at": 2.0528273582458498,
+            "cost": 0
+        },
+        {
+            "monsterId": "chicken",
+            "at": 2.097651720046997,
+            "cost": 0
+        },
+        {
+            "monsterId": "skeleton",
+            "at": 2.1514554023742677,
+            "cost": 0
+        },
+        {
+            "monsterId": "skeleton",
+            "at": 2.200800657272339,
+            "cost": 0
+        },
+        {
+            "monsterId": "orc",
+            "at": 2.252692699432373,
+            "cost": 0
+        },
+        {
+            "monsterId": "chicken",
+            "at": 2.303524971008301,
+            "cost": 0
+        },
+        {
+            "monsterId": "chicken",
+            "at": 2.3539011478424074,
+            "cost": 0
+        },
+        {
+            "monsterId": "chicken",
+            "at": 2.396352529525757,
+            "cost": 0
+        },
+        {
+            "monsterId": "orc",
+            "at": 2.4542293548583986,
+            "cost": 0
+        },
+        {
+            "monsterId": "skeleton_warrior",
+            "at": 2.502595901489258,
+            "cost": 0
+        },
+        {
+            "monsterId": "chicken",
+            "at": 2.5492115020751955,
+            "cost": 0
+        },
+        {
+            "monsterId": "orc",
+            "at": 4.0047712326049809,
+            "cost": 0
+        },
+        {
+            "monsterId": "skeleton",
+            "at": 4.053137302398682,
+            "cost": 0
+        },
+        {
+            "monsterId": "skeleton_warrior",
+            "at": 4.1033244132995609,
+            "cost": 0
+        },
+        {
+            "monsterId": "skeleton",
+            "at": 4.148387908935547,
+            "cost": 0
+        },
+        {
+            "monsterId": "orc",
+            "at": 4.2036027908325199,
+            "cost": 0
+        },
+        {
+            "monsterId": "skeleton_warrior",
+            "at": 4.25095272064209,
+            "cost": 0
+        },
+        {
+            "monsterId": "chicken",
+            "at": 4.296321868896484,
+            "cost": 0
+        },
+        {
+            "monsterId": "skeleton_warrior",
+            "at": 4.350728988647461,
+            "cost": 0
+        },
+        {
+            "monsterId": "chicken",
+            "at": 4.399530410766602,
+            "cost": 0
+        },
+        {
+            "monsterId": "orc",
+            "at": 4.447822093963623,
+            "cost": 0
+        },
+        {
+            "monsterId": "skeleton_warrior",
+            "at": 4.500042915344238,
+            "cost": 0
+        },
+        {
+            "monsterId": "skeleton_warrior",
+            "at": 4.546018123626709,
+            "cost": 0
+        },
+        {
+            "monsterId": "chicken",
+            "at": 6.00425386428833,
+            "cost": 0
+        },
+        {
+            "monsterId": "skeleton_warrior",
+            "at": 6.052330493927002,
+            "cost": 0
+        },
+        {
+            "monsterId": "chicken",
+            "at": 6.099854946136475,
+            "cost": 0
+        },
+        {
+            "monsterId": "chicken",
+            "at": 6.1460490226745609,
+            "cost": 0
+        },
+        {
+            "monsterId": "skeleton_warrior",
+            "at": 6.198365211486816,
+            "cost": 0
+        },
+        {
+            "monsterId": "skeleton",
+            "at": 6.250027656555176,
+            "cost": 0
+        },
+        {
+            "monsterId": "skeleton_warrior",
+            "at": 6.295732021331787,
+            "cost": 0
+        },
+        {
+            "monsterId": "chicken",
+            "at": 6.345578193664551,
+            "cost": 0
+        },
+        {
+            "monsterId": "skeleton",
+            "at": 6.404707431793213,
+            "cost": 0
+        },
+        {
+            "monsterId": "skeleton",
+            "at": 6.450571537017822,
+            "cost": 0
+        },
+        {
+            "monsterId": "skeleton",
+            "at": 6.4998908042907719,
+            "cost": 0
+        },
+        {
+            "monsterId": "skeleton",
+            "at": 6.5525641441345219,
+            "cost": 0
+        },
+        {
+            "monsterId": "skeleton",
+            "at": 7.997900485992432,
+            "cost": 0
+        },
+        {
+            "monsterId": "orc",
+            "at": 8.052285194396973,
+            "cost": 0
+        },
+        {
+            "monsterId": "orc",
+            "at": 8.095569610595704,
+            "cost": 0
+        },
+        {
+            "monsterId": "chicken",
+            "at": 8.147591590881348,
+            "cost": 0
+        },
+        {
+            "monsterId": "skeleton",
+            "at": 8.199932098388672,
+            "cost": 0
+        },
+        {
+            "monsterId": "chicken",
+            "at": 8.251921653747559,
+            "cost": 0
+        },
+        {
+            "monsterId": "orc",
+            "at": 8.300673484802246,
+            "cost": 0
+        },
+        {
+            "monsterId": "chicken",
+            "at": 8.347579956054688,
+            "cost": 0
+        },
+        {
+            "monsterId": "chicken",
+            "at": 8.404911994934082,
+            "cost": 0
+        },
+        {
+            "monsterId": "skeleton_warrior",
+            "at": 8.454730033874512,
+            "cost": 0
+        },
+        {
+            "monsterId": "skeleton",
+            "at": 8.497864723205567,
+            "cost": 0
+        },
+        {
+            "monsterId": "chicken",
+            "at": 8.550808906555176,
+            "cost": 0
+        },
+        {
+            "monsterId": "skeleton",
+            "at": 9.9957857131958,
+            "cost": 0
+        },
+        {
+            "monsterId": "chicken",
+            "at": 10.052842140197754,
+            "cost": 0
+        },
+        {
+            "monsterId": "skeleton_warrior",
+            "at": 10.09538459777832,
+            "cost": 0
+        },
+        {
+            "monsterId": "skeleton_warrior",
+            "at": 10.150464057922364,
+            "cost": 0
+        },
+        {
+            "monsterId": "skeleton",
+            "at": 10.199335098266602,
+            "cost": 0
+        },
+        {
+            "monsterId": "chicken",
+            "at": 10.253082275390625,
+            "cost": 0
+        },
+        {
+            "monsterId": "chicken",
+            "at": 10.29770565032959,
+            "cost": 0
+        },
+        {
+            "monsterId": "orc",
+            "at": 10.34516716003418,
+            "cost": 0
+        },
+        {
+            "monsterId": "chicken",
+            "at": 10.397785186767579,
+            "cost": 0
+        },
+        {
+            "monsterId": "skeleton",
+            "at": 10.446633338928223,
+            "cost": 0
+        },
+        {
+            "monsterId": "orc",
+            "at": 10.502201080322266,
+            "cost": 0
+        },
+        {
+            "monsterId": "chicken",
+            "at": 10.55346965789795,
+            "cost": 0
+        },
+        {
+            "monsterId": "chicken",
+            "at": 11.997838020324707,
+            "cost": 0
+        },
+        {
+            "monsterId": "skeleton",
+            "at": 12.052475929260254,
+            "cost": 0
+        },
+        {
+            "monsterId": "chicken",
+            "at": 12.100536346435547,
+            "cost": 0
+        },
+        {
+            "monsterId": "skeleton_warrior",
+            "at": 12.151325225830079,
+            "cost": 0
+        },
+        {
+            "monsterId": "skeleton",
+            "at": 12.203496932983399,
+            "cost": 0
+        },
+        {
+            "monsterId": "chicken",
+            "at": 12.2520170211792,
+            "cost": 0
+        },
+        {
+            "monsterId": "chicken",
+            "at": 12.299504280090332,
+            "cost": 0
+        },
+        {
+            "monsterId": "skeleton",
+            "at": 12.349199295043946,
+            "cost": 0
+        },
+        {
+            "monsterId": "orc",
+            "at": 12.398246765136719,
+            "cost": 0
+        },
+        {
+            "monsterId": "skeleton",
+            "at": 12.445760726928711,
+            "cost": 0
+        },
+        {
+            "monsterId": "orc",
+            "at": 12.495487213134766,
+            "cost": 0
+        },
+        {
+            "monsterId": "orc",
+            "at": 12.546318054199219,
+            "cost": 0
+        },
+        {
+            "monsterId": "skeleton",
+            "at": 14.000383377075196,
+            "cost": 0
+        },
+        {
+            "monsterId": "chicken",
+            "at": 14.053730964660645,
+            "cost": 0
+        },
+        {
+            "monsterId": "orc",
+            "at": 14.095796585083008,
+            "cost": 0
+        },
+        {
+            "monsterId": "chicken",
+            "at": 14.152608871459961,
+            "cost": 0
+        },
+        {
+            "monsterId": "chicken",
+            "at": 14.202149391174317,
+            "cost": 0
+        },
+        {
+            "monsterId": "skeleton_warrior",
+            "at": 14.24746322631836,
+            "cost": 0
+        },
+        {
+            "monsterId": "skeleton",
+            "at": 14.296106338500977,
+            "cost": 0
+        },
+        {
+            "monsterId": "chicken",
+            "at": 14.354523658752442,
+            "cost": 0
+        },
+        {
+            "monsterId": "skeleton",
+            "at": 14.399466514587403,
+            "cost": 0
+        },
+        {
+            "monsterId": "chicken",
+            "at": 14.454046249389649,
+            "cost": 0
+        },
+        {
+            "monsterId": "skeleton",
+            "at": 14.49526309967041,
+            "cost": 0
+        },
+        {
+            "monsterId": "chicken",
+            "at": 14.550522804260254,
+            "cost": 0
+        },
+        {
+            "monsterId": "skeleton_warrior",
+            "at": 15.999642372131348,
+            "cost": 0
+        },
+        {
+            "monsterId": "chicken",
+            "at": 16.050268173217775,
+            "cost": 0
+        },
+        {
+            "monsterId": "skeleton",
+            "at": 16.10124397277832,
+            "cost": 0
+        },
+        {
+            "monsterId": "skeleton",
+            "at": 16.146625518798829,
+            "cost": 0
+        },
+        {
+            "monsterId": "skeleton",
+            "at": 16.197866439819337,
+            "cost": 0
+        },
+        {
+            "monsterId": "skeleton",
+            "at": 16.249723434448243,
+            "cost": 0
+        },
+        {
+            "monsterId": "skeleton",
+            "at": 16.299779891967775,
+            "cost": 0
+        },
+        {
+            "monsterId": "orc",
+            "at": 16.346267700195314,
+            "cost": 0
+        },
+        {
+            "monsterId": "skeleton",
+            "at": 16.395082473754884,
+            "cost": 0
+        },
+        {
+            "monsterId": "skeleton",
+            "at": 16.447099685668947,
+            "cost": 0
+        },
+        {
+            "monsterId": "skeleton",
+            "at": 16.50475311279297,
+            "cost": 0
+        },
+        {
+            "monsterId": "skeleton",
+            "at": 16.55245590209961,
+            "cost": 0
+        },
+        {
+            "monsterId": "orc",
+            "at": 17.99638557434082,
+            "cost": 0
+        },
+        {
+            "monsterId": "skeleton",
+            "at": 18.05434799194336,
+            "cost": 0
+        },
+        {
+            "monsterId": "orc",
+            "at": 18.099082946777345,
+            "cost": 0
+        },
+        {
+            "monsterId": "chicken",
+            "at": 18.14789390563965,
+            "cost": 0
+        },
+        {
+            "monsterId": "chicken",
+            "at": 18.200225830078126,
+            "cost": 0
+        },
+        {
+            "monsterId": "orc",
+            "at": 18.253664016723634,
+            "cost": 0
+        },
+        {
+            "monsterId": "skeleton",
+            "at": 18.297561645507814,
+            "cost": 0
+        },
+        {
+            "monsterId": "chicken",
+            "at": 18.34502601623535,
+            "cost": 0
+        },
+        {
+            "monsterId": "chicken",
+            "at": 18.402355194091798,
+            "cost": 0
+        },
+        {
+            "monsterId": "orc",
+            "at": 18.45406723022461,
+            "cost": 0
+        },
+        {
+            "monsterId": "orc",
+            "at": 18.495080947875978,
+            "cost": 0
+        },
+        {
+            "monsterId": "skeleton",
+            "at": 18.55060386657715,
+            "cost": 0
+        }
+    ],
+    "leaderboard": [
+        {
+            "x": 2,
+            "y": 7,
+            "kills": 5,
+            "towerId": "fang_ballista",
+            "damage": 2270
+        },
+        {
+            "x": 2,
+            "y": 3,
+            "kills": 1,
+            "towerId": "fang_ballista",
+            "damage": 2028
+        },
+        {
+            "x": 2,
+            "y": 10,
+            "kills": 7,
+            "towerId": "fang_ballista",
+            "damage": 1722
+        },
+        {
+            "x": 3,
+            "y": 12,
+            "kills": 4,
+            "towerId": "fang_ballista",
+            "damage": 1666
+        },
+        {
+            "x": 0,
+            "y": 2,
+            "kills": 1,
+            "towerId": "fang_ballista",
+            "damage": 1504
+        },
+        {
+            "x": 5,
+            "y": 9,
+            "kills": 5,
+            "towerId": "fang_ballista",
+            "damage": 1348
+        },
+        {
+            "x": 3,
+            "y": 7,
+            "kills": 5,
+            "towerId": "wildfang",
+            "damage": 1056
+        },
+        {
+            "x": 7,
+            "y": 8,
+            "kills": 5,
+            "towerId": "fang_ballista",
+            "damage": 990
+        },
+        {
+            "x": 3,
+            "y": 8,
+            "kills": 4,
+            "towerId": "wildfang",
+            "damage": 970
+        },
+        {
+            "x": 2,
+            "y": 9,
+            "kills": 2,
+            "towerId": "wildfang",
+            "damage": 924
+        },
+        {
+            "x": 3,
+            "y": 9,
+            "kills": 5,
+            "towerId": "wildfang",
+            "damage": 846
+        },
+        {
+            "x": 2,
+            "y": 11,
+            "kills": 5,
+            "towerId": "wildfang",
+            "damage": 738
+        },
+        {
+            "x": 2,
+            "y": 5,
+            "kills": 1,
+            "towerId": "wildfang",
+            "damage": 700
+        },
+        {
+            "x": 1,
+            "y": 1,
+            "kills": 0,
+            "towerId": "wildfang",
+            "damage": 690
+        },
+        {
+            "x": 0,
+            "y": 7,
+            "kills": 3,
+            "towerId": "wildfang",
+            "damage": 688
+        },
+        {
+            "x": 0,
+            "y": 5,
+            "kills": 2,
+            "towerId": "wildfang",
+            "damage": 682
+        },
+        {
+            "x": 6,
+            "y": 8,
+            "kills": 2,
+            "towerId": "wildfang",
+            "damage": 678
+        },
+        {
+            "x": 0,
+            "y": 9,
+            "kills": 2,
+            "towerId": "wildfang",
+            "damage": 670
+        },
+        {
+            "x": 4,
+            "y": 11,
+            "kills": 3,
+            "towerId": "wildfang",
+            "damage": 650
+        },
+        {
+            "x": 10,
+            "y": 12,
+            "kills": 0,
+            "towerId": "fang_ballista",
+            "damage": 616
+        },
+        {
+            "x": 5,
+            "y": 10,
+            "kills": 3,
+            "towerId": "wildfang",
+            "damage": 610
+        },
+        {
+            "x": 4,
+            "y": 12,
+            "kills": 4,
+            "towerId": "wildfang",
+            "damage": 604
+        },
+        {
+            "x": 5,
+            "y": 11,
+            "kills": 1,
+            "towerId": "wildfang",
+            "damage": 600
+        },
+        {
+            "x": 7,
+            "y": 7,
+            "kills": 4,
+            "towerId": "wildfang",
+            "damage": 582
+        },
+        {
+            "x": 4,
+            "y": 7,
+            "kills": 2,
+            "towerId": "wildfang",
+            "damage": 580
+        },
+        {
+            "x": 5,
+            "y": 6,
+            "kills": 2,
+            "towerId": "wildfang",
+            "damage": 564
+        },
+        {
+            "x": 9,
+            "y": 11,
+            "kills": 1,
+            "towerId": "fang_ballista",
+            "damage": 512
+        },
+        {
+            "x": 9,
+            "y": 12,
+            "kills": 2,
+            "towerId": "wildfang",
+            "damage": 504
+        },
+        {
+            "x": 9,
+            "y": 8,
+            "kills": 2,
+            "towerId": "wildfang",
+            "damage": 488
+        },
+        {
+            "x": 9,
+            "y": 7,
+            "kills": 3,
+            "towerId": "wildfang",
+            "damage": 472
+        },
+        {
+            "x": 9,
+            "y": 10,
+            "kills": 0,
+            "towerId": "wildfang",
+            "damage": 470
+        },
+        {
+            "x": 5,
+            "y": 5,
+            "kills": 1,
+            "towerId": "wildfang",
+            "damage": 462
+        },
+        {
+            "x": 9,
+            "y": 9,
+            "kills": 3,
+            "towerId": "wildfang",
+            "damage": 458
+        },
+        {
+            "x": 9,
+            "y": 6,
+            "kills": 3,
+            "towerId": "wildfang",
+            "damage": 446
+        },
+        {
+            "x": 11,
+            "y": 12,
+            "kills": 1,
+            "towerId": "wildfang",
+            "damage": 376
+        },
+        {
+            "x": 10,
+            "y": 10,
+            "kills": 2,
+            "towerId": "wildfang",
+            "damage": 370
+        },
+        {
+            "x": 12,
+            "y": 12,
+            "kills": 0,
+            "towerId": "wildfang",
+            "damage": 320
+        }
+    ]
+}

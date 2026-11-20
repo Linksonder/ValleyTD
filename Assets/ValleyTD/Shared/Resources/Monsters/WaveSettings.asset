@@ -1,0 +1,208 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: f18279af633aeade651a6e8139ba5189, type: 3}
+  m_Name: WaveSettings
+  m_EditorClassIdentifier: 
+  settings:
+    enabled: 1
+    baseBudget: 170
+    maxUnits: 4096
+    maxConsecutive: 1
+    budgetGrowth: 0.35
+    spawnJitter: 0.1
+    compositionVariation: 0.05
+    useProgression: 1
+    spawnWindowSeconds: 20
+    progressionPackSize: 12
+    progressionUnitCap: 192
+    healthGrowthPerWave: 0.08
+    speedGrowthPerWave: 0.005
+    packReleaseSeconds: 0.6
+    endlessCountGrowth: 0.12
+    progressionStatGrowthMultiplier: 0
+    progression:
+    - groups:
+      - monsterId: chicken
+        count: 12
+    - groups:
+      - monsterId: chicken
+        count: 16
+      - monsterId: penguin
+        count: 6
+    - groups:
+      - monsterId: chicken
+        count: 20
+      - monsterId: penguin
+        count: 10
+      - monsterId: cat
+        count: 6
+    - groups:
+      - monsterId: chicken
+        count: 20
+      - monsterId: cat
+        count: 12
+      - monsterId: dog
+        count: 12
+    - groups:
+      - monsterId: chicken
+        count: 24
+      - monsterId: dog
+        count: 16
+      - monsterId: deer
+        count: 12
+    - groups:
+      - monsterId: penguin
+        count: 20
+      - monsterId: cat
+        count: 20
+      - monsterId: deer
+        count: 16
+      - monsterId: horse
+        count: 8
+    - groups:
+      - monsterId: dog
+        count: 24
+      - monsterId: deer
+        count: 20
+      - monsterId: horse
+        count: 16
+      - monsterId: tiger
+        count: 12
+    - groups:
+      - monsterId: chicken
+        count: 24
+      - monsterId: deer
+        count: 20
+      - monsterId: tiger
+        count: 16
+      - monsterId: skeleton
+        count: 24
+    - groups:
+      - monsterId: dog
+        count: 24
+      - monsterId: tiger
+        count: 16
+      - monsterId: skeleton
+        count: 40
+      - monsterId: orc
+        count: 20
+    - groups:
+      - monsterId: chicken
+        count: 40
+      - monsterId: skeleton
+        count: 40
+      - monsterId: orc
+        count: 24
+      - monsterId: skeleton_warrior
+        count: 16
+    - groups:
+      - monsterId: skeleton
+        count: 40
+      - monsterId: orc
+        count: 36
+      - monsterId: skeleton_warrior
+        count: 32
+      - monsterId: alien_grunt
+        count: 32
+    - groups:
+      - monsterId: dog
+        count: 40
+      - monsterId: orc
+        count: 40
+      - monsterId: alien_grunt
+        count: 48
+      - monsterId: skeleton_mage
+        count: 32
+    - groups:
+      - monsterId: skeleton
+        count: 40
+      - monsterId: tiger
+        count: 40
+      - monsterId: skeleton_warrior
+        count: 56
+      - monsterId: alien_undercover
+        count: 44
+    - groups:
+      - monsterId: orc
+        count: 48
+      - monsterId: alien_grunt
+        count: 48
+      - monsterId: skeleton_mage
+        count: 64
+      - monsterId: werewolf
+        count: 60
+    - groups:
+      - monsterId: chicken
+        count: 60
+      - monsterId: skeleton_warrior
+        count: 60
+      - monsterId: werewolf
+        count: 60
+      - monsterId: alien_undercover
+        count: 44
+      - monsterId: minotaur
+        count: 16
+    - groups:
+      - monsterId: skeleton
+        count: 80
+      - monsterId: skeleton_warrior
+        count: 64
+      - monsterId: alien_undercover
+        count: 64
+      - monsterId: werewolf
+        count: 48
+      - monsterId: alien_leader
+        count: 24
+    - groups:
+      - monsterId: orc
+        count: 80
+      - monsterId: skeleton_mage
+        count: 80
+      - monsterId: werewolf
+        count: 80
+      - monsterId: alien_leader
+        count: 40
+      - monsterId: minotaur
+        count: 40
+    - groups:
+      - monsterId: skeleton
+        count: 100
+      - monsterId: alien_grunt
+        count: 80
+      - monsterId: skeleton_warrior
+        count: 80
+      - monsterId: alien_leader
+        count: 60
+      - monsterId: minotaur
+        count: 60
+    - groups:
+      - monsterId: dog
+        count: 100
+      - monsterId: werewolf
+        count: 100
+      - monsterId: alien_undercover
+        count: 100
+      - monsterId: skeleton_mage
+        count: 80
+      - monsterId: minotaur
+        count: 60
+    - groups:
+      - monsterId: skeleton
+        count: 120
+      - monsterId: skeleton_warrior
+        count: 100
+      - monsterId: werewolf
+        count: 100
+      - monsterId: alien_leader
+        count: 100
+      - monsterId: minotaur
+        count: 80

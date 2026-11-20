@@ -6,10 +6,10 @@ EditorBuildSettings:
   serializedVersion: 2
   m_Scenes:
   - enabled: 1
-    path: Assets/Scenes/Multiplayer.unity
+    path: Assets/ValleyTD/Multiplayer/Scenes/Multiplayer.unity
     guid: 3c10907a69217de488aefe1d0469f74e
   - enabled: 1
-    path: Assets/Scenes/TowerDefenseMap.unity
+    path: Assets/ValleyTD/Shared/Map/Scenes/TowerDefenseMap.unity
     guid: 913ecd47baa7a0c418c5b4a29c06e8b0
   m_configObjects:
     com.unity.input.settings.actions: {fileID: -944628639613478452, guid: 052faaac586de48259a63d0c4782560b, type: 3}

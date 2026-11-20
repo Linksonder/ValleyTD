@@ -1,0 +1,53 @@
+{
+  "id": "basis-01",
+  "version": 2,
+  "startWave": 1,
+  "rounds": 5,
+  "players": 1,
+  "maxTicks": 200000,
+  "width": 8,
+  "height": 6,
+  "stopOnDeath": true,
+  "spawnX": 0,
+  "spawnY": 0,
+  "goalX": 7,
+  "goalY": 5,
+  "rules": {
+    "seed": 1347,
+    "buildSeconds": 20,
+    "rotationSeconds": 3,
+    "combatSeconds": 25,
+    "restSeconds": 8,
+    "tickSeconds": 0.1,
+    "waveInterval": 1.5,
+    "summonInterval": 0.75,
+    "botThinkSeconds": 1,
+    "orcGrowthPerRound": 0.15,
+    "startingGold": 30,
+    "startingLives": 20,
+    "roundIncome": 5,
+    "towerPrice": 10,
+    "raisePrice": 5,
+    "refreshPrice": 5,
+    "summonPrice": 3,
+    "waves": {
+      "enabled": true,
+      "baseBudget": 170,
+      "maxUnits": 256,
+      "maxConsecutive": 1,
+      "budgetGrowth": 0.35,
+      "spawnJitter": 0.1,
+      "compositionVariation": 0.05
+    }
+  },
+  "towers": [
+    {
+      "x": 3,
+      "y": 2,
+      "height": 2,
+      "kind": 0
+    }
+  ],
+  "cells": [],
+  "actions": []
+}

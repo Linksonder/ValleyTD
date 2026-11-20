@@ -1,0 +1,64 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: a14004fd69c568d449b440366303854f, type: 3}
+  m_Name: 08 Stylized Explosion 1
+  m_EditorClassIdentifier: 
+  explosionFlash: 1
+  explosionShockwave: 1
+  explosionSmoke: 1
+  explosionSparkBurst: 1
+  explosionFlashDuration: 0.16
+  explosionShockwaveDuration: 0.55
+  explosionSmokeDelay: 0.04
+  explosionSparkSpeed: 5
+  explosionSparkLifetime: 0.9
+  impactStyle: 1
+  explosionHotColor: {r: 1, g: 0.5, b: 0.04, a: 1}
+  explosionSmokeColor: {r: 0.18, g: 0.15, b: 0.13, a: 1}
+  explosionDuration: 2.5
+  explosionPuffs: 18
+  explosionSparks: 32
+  explosionRise: 1.5
+  explosionErosion: 0.85
+  explosionNoiseScale: 3
+  explosionErosionSpeed: 2.5
+  explosionCoreLight: 1.4
+  shape: 2
+  visualPrefab: {fileID: 0}
+  color: {r: 1, g: 0.4, b: 0.05, a: 1}
+  size: 0.65
+  speed: 6
+  arcHeight: 2.4
+  trailTime: 0.18
+  trailOpacity: 0.45
+  impactOpacity: 0.85
+  flightParticleOpacity: 0.8
+  beamDuration: 0.15
+  fireInterval: 3.8
+  volleyCount: 1
+  spreadDegrees: 12
+  impactRadius: 1.9
+  impactDuration: 0.3
+  continueDistance: 0
+  satelliteCount: 9
+  cloudLobes: 22
+  cloudHeight: 1.5
+  cloudDuration: 2.8
+  groundImpact: 1
+  groundHeight: 0.03
+  flightParticles: 0
+  flightParticleRate: 24
+  flightParticleSize: 0.2
+  flightParticleLifetime: 0.65
+  flightParticleSpeed: 1.2
+  flightParticleSpread: 1
+  flightParticleInheritVelocity: 0.15

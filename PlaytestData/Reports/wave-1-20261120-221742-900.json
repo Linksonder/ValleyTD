@@ -1,0 +1,104 @@
+{
+    "scenario": {
+        "version": 1,
+        "map": "tower_defense_map",
+        "waveNumber": 1,
+        "seed": 1347,
+        "maxSeconds": 120.0,
+        "raisedHexes": [
+            {
+                "x": 0,
+                "y": 1,
+                "height": 2.0
+            }
+        ],
+        "towers": [
+            {
+                "x": 0,
+                "y": 1,
+                "towerId": "justicar_watchtower"
+            }
+        ],
+        "customWave": []
+    },
+    "scheduled": 12,
+    "spawned": 12,
+    "kills": 2,
+    "leaks": 10,
+    "stillActive": 0,
+    "ticks": 335,
+    "simulatedSeconds": 33.5,
+    "totalDamage": 88,
+    "result": "completed",
+    "plan": [
+        {
+            "monsterId": "chicken",
+            "at": 0.0,
+            "cost": 0
+        },
+        {
+            "monsterId": "chicken",
+            "at": 0.048572976142168048,
+            "cost": 0
+        },
+        {
+            "monsterId": "chicken",
+            "at": 0.0990023985505104,
+            "cost": 0
+        },
+        {
+            "monsterId": "chicken",
+            "at": 0.1504383683204651,
+            "cost": 0
+        },
+        {
+            "monsterId": "chicken",
+            "at": 0.20446915924549104,
+            "cost": 0
+        },
+        {
+            "monsterId": "chicken",
+            "at": 0.2487407922744751,
+            "cost": 0
+        },
+        {
+            "monsterId": "chicken",
+            "at": 0.30227893590927126,
+            "cost": 0
+        },
+        {
+            "monsterId": "chicken",
+            "at": 0.34736642241477969,
+            "cost": 0
+        },
+        {
+            "monsterId": "chicken",
+            "at": 0.3961990177631378,
+            "cost": 0
+        },
+        {
+            "monsterId": "chicken",
+            "at": 0.4511253535747528,
+            "cost": 0
+        },
+        {
+            "monsterId": "chicken",
+            "at": 0.5005204677581787,
+            "cost": 0
+        },
+        {
+            "monsterId": "chicken",
+            "at": 0.551435112953186,
+            "cost": 0
+        }
+    ],
+    "leaderboard": [
+        {
+            "x": 0,
+            "y": 1,
+            "kills": 2,
+            "towerId": "justicar_watchtower",
+            "damage": 88
+        }
+    ]
+}

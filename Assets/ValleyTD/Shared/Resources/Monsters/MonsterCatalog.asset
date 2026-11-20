@@ -1,0 +1,31 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 3693c9529aae123f804a9ae57e34bdff, type: 3}
+  m_Name: MonsterCatalog
+  m_EditorClassIdentifier: 
+  monsters:
+  - {fileID: 11400000, guid: 5d7a377861391324e431dc8a92f1f99b, type: 2}
+  - {fileID: 11400000, guid: b108728024ad75490e39d36c3803d848, type: 2}
+  - {fileID: 11400000, guid: 66df9f51f62c3584b8b4bde2669d2ec8, type: 2}
+  - {fileID: 11400000, guid: 835dcb9e73b66984290a7f340ea30564, type: 2}
+  - {fileID: 11400000, guid: b029c957ffaa77945b9cbad77086f21d, type: 2}
+  - {fileID: 11400000, guid: ed9db14bfcf828841b277544e6dade63, type: 2}
+  - {fileID: 11400000, guid: ad1f52d8a85393e4a9202d8b58a80016, type: 2}
+  - {fileID: 11400000, guid: 7316ab3dd578f1245aff8b28fc0aaff1, type: 2}
+  - {fileID: 11400000, guid: 08ff8bc4972ffea44af97ac78ad3714e, type: 2}
+  - {fileID: 11400000, guid: 0f3fb3c2149cdb549bcb44a2328aabb5, type: 2}
+  - {fileID: 11400000, guid: b0073b4ebb9f9694e8c28fce9bdfff3e, type: 2}
+  - {fileID: 11400000, guid: fa8d778a3c19dfa49b16b59677f7d51c, type: 2}
+  - {fileID: 11400000, guid: 917cedee4ae8c1441be8ca3318836bc3, type: 2}
+  - {fileID: 11400000, guid: 50651512f943e2f4db0b1bad8dcf31a1, type: 2}
+  - {fileID: 11400000, guid: 4ce89d516b68fe542b9552dc83066a30, type: 2}
+  - {fileID: 11400000, guid: 35f88637c4bbcb24884059b11a588737, type: 2}

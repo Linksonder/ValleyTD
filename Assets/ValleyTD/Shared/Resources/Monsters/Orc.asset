@@ -1,0 +1,55 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 592ce9310edaaa9584f2925ff7c07d80, type: 3}
+  m_Name: Orc
+  m_EditorClassIdentifier: 
+  definition:
+    id: orc
+    displayName: Orc
+    family: 0
+    role: Tank - Level 2
+    description: "Level 2 tank summon. Unlocks at wave 3. Attack only, no income gain. Purchases scale with the current wave."
+    stats:
+      health: 100
+      speed: 0.9
+      groundRadius: 0.075
+      killGold: 1
+      leakDamage: 1
+      healthGrowthPerWave: 0.15
+      speedGrowthPerWave: 0.15
+    solo:
+      enabled: 1
+      price: 30
+      totalKillGold: 1
+    multiplayer:
+      enabled: 1
+      price: 30
+      incomeGain: 0
+      tier: 2
+      role: 3
+      unlockWave: 3
+      useAttackStats: 1
+      attackHealth: 1800
+      attackLeakDamage: 2
+      attackSpeed: 0.65
+      attackKillGold: 2
+    wave:
+      enabled: 1
+      threatCost: 10
+      unlockWave: 1
+      weight: 1
+  prefab: {fileID: 3844637613510452335, guid: 21c30ddfc133432489f9b90c49d39a1d, type: 3}
+  presentation:
+    heightScale: 1.3
+    animationReferenceSpeed: 0.9
+    animationSpeed: 0.8667
+    preserveMaterials: 0

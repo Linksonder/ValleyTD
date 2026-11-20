@@ -1,0 +1,38 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 8c18f95ebed41b3f7d260da92eb547b5, type: 3}
+  m_Name: thorn_piercer
+  m_EditorClassIdentifier: 
+  definition:
+    id: thorn_piercer
+    name: Thorn Piercer
+    description: Slow, heavy thorns pierce every creature along the firing line.
+    prefabResource: Towers/Roster/ThornPiercer
+    kind: 12
+    trait: 1
+    tier: 1
+    attack: 1
+    splashRadius: 1.15
+    slowMultiplier: 1
+    slowDuration: 0
+    card: 13
+    price: 12
+    affinityRequired: 0
+    damage: 28
+    blessingDamage: 0
+    interval: 1.8
+    range: 5
+    blessingRange: 3.5
+    evolution: 0
+    sourceKind: 5
+    sourceLevel: 1
+  prefab: {fileID: 773717332230750611, guid: a18b66b392bed68418bd3886b3ccb2ec, type: 3}

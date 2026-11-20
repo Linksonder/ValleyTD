@@ -1,0 +1,21 @@
+{
+  "version": 1,
+  "map": "tower_defense_map",
+  "waveNumber": 2,
+  "seed": 1347,
+  "maxSeconds": 120,
+  "raisedHexes": [
+    { "x": 4, "y": 7, "height": 2 },
+    { "x": 7, "y": 7, "height": 2 }
+  ],
+  "towers": [
+    { "x": 4, "y": 7, "towerId": "sporeborn" },
+    { "x": 7, "y": 7, "towerId": "justicar_watchtower" },
+    { "x": 9, "y": 9, "towerId": "runekeeper" }
+  ],
+  "monsters": [
+    { "monsterId": "chicken", "hp": 52, "speed": 1.005 },
+    { "monsterId": "penguin", "hp": 104, "speed": 0.7035 }
+  ],
+  "customWave": []
+}

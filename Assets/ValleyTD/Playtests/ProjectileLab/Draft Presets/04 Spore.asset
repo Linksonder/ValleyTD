@@ -1,0 +1,34 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: a14004fd69c568d449b440366303854f, type: 3}
+  m_Name: 04 Spore
+  m_EditorClassIdentifier: 
+  shape: 2
+  visualPrefab: {fileID: 0}
+  color: {r: 0.5, g: 0.9, b: 0.2, a: 1}
+  size: 0.25
+  speed: 8
+  arcHeight: 0.5
+  trailTime: 0.15
+  beamDuration: 0.15
+  fireInterval: 1
+  volleyCount: 1
+  spreadDegrees: 12
+  impactRadius: 0.5
+  impactDuration: 0.3
+  continueDistance: 0
+  satelliteCount: 7
+  cloudLobes: 18
+  cloudHeight: 1
+  cloudDuration: 2.8
+  groundImpact: 0
+  groundHeight: 0.03
