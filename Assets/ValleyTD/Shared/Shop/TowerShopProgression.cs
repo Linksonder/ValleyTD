@@ -19,23 +19,19 @@ public sealed partial class TowerShop
     private readonly Text[] affinityLabels=new Text[5];
     private readonly System.Collections.Generic.List<(TowerKind kind,Image icon,GameObject locked)> treeNodes=new System.Collections.Generic.List<(TowerKind,Image,GameObject)>();
     private RectTransform treeBody;
-    private void LoadProgression()
-    {
-        var asset=Resources.Load<TowerProgressionAsset>("Towers/Justicars/Progression");if(asset!=null)progression=asset.CreateSettings();
-    }
     private int CellFor(HexTile tile)=>Array.IndexOf(tiles,tile);
     private bool CardReady(int index)
     {
         if(liveProgressionBoard!=null)return liveProgressionBoard.OfferUsable((OfferKind)offers[index]);
         if(progressionSnapshot?.offerUsable!=null)return progressionSnapshot.offerUsable[index];
-        var offer=(OfferKind)offers[index];if(BoardSimulation.IsShard(offer))return earnedAffinities[(int)offer-(int)OfferKind.JusticarShard]>=10;var form=progression.Card(offer);return TowerProgressionSettings.IsPlayableCard(offer)&&(form==null||earnedAffinities[form.trait]>=form.affinityRequired);
+        var offer=(OfferKind)offers[index];if(offer==OfferKind.HexBox||offer==OfferKind.RaiseHex)return true;if(BoardSimulation.IsShard(offer))return earnedAffinities[BoardSimulation.ShardTrait(offer)]>=10;var form=progression.Card(offer);return TowerProgressionSettings.IsPlayableCard(offer)&&(form==null||earnedAffinities[form.trait]>=form.affinityRequired);
     }
     private bool ValidTarget(HexTile tile)
     {
-        int cell=CellFor(tile);if(cell<0||!TowerProgressionSettings.IsPlayableCard((OfferKind)offers[selected]))return false;
+        int cell=CellFor(tile);if(cell<0||offers[selected]!=ShopItem.RaiseHex&&!TowerProgressionSettings.IsPlayableCard((OfferKind)offers[selected]))return false;
         if(liveProgressionBoard!=null)return liveProgressionBoard.CanApplyOffer(selected,cell);
         var form=progression.Card((OfferKind)offers[selected]);
-        if(form==null)return offers[selected]==ShopItem.RaiseHex?tile.CanRaise&&(OpeningRaisesRemaining==0||Mathf.Approximately(tile.SurfaceHeight,1)):tile.TowerSlot!=null&&tile.TowerSlot.CanBuild;
+        if(form==null)return offers[selected]==ShopItem.RaiseHex?tile.CanRaise&&Mathf.Approximately(tile.SurfaceHeight,1):tile.TowerSlot!=null&&tile.TowerSlot.CanBuild;
         if(progressionSnapshot==null)return !form.evolution&&tile.TowerSlot!=null&&tile.TowerSlot.CanBuild;
         var snapshot=progressionSnapshot;
         if(earnedAffinities[form.trait]<form.affinityRequired)return false;
@@ -60,21 +56,24 @@ public sealed partial class TowerShop
     }
     private string CardTitle(int index)
     {
-        var offer=(OfferKind)offers[index];if(BoardSimulation.IsShard(offer))return TowerPresentation.TraitName((int)offer-(int)OfferKind.JusticarShard)+" Shard\n10 gold";if(offer==OfferKind.RaiseHex)return OpeningRaisesRemaining>0?"Starter Hex\nFREE":$"Raise Hex\n{GetPrice(index)} gold";
+        if(offers[index]==ShopItem.HexBox)return "HEX LOOT BOX\n"+GetPrice(index)+" gold";
+        var offer=(OfferKind)offers[index];if(BoardSimulation.IsShard(offer))return TowerPresentation.TraitName(BoardSimulation.ShardTrait(offer))+" Shard\n10 gold";if(offer==OfferKind.RaiseHex)return OpeningRaisesRemaining>0?"Starter Hex\nFREE":$"Raise Hex\n{GetPrice(index)} gold";
         var kind=TowerPresentation.Kind(offer,progression);var form=progression.Card(offer);
         return $"{TowerPresentation.Name(kind,progression)}\n"+(CardReady(index)?$"{GetPrice(index)} gold":$"{form.affinityRequired} Affinity to unlock");
     }
     private string CardDetails(int index)
     {
         var offer=(OfferKind)offers[index];
-        if(BoardSimulation.IsShard(offer))return "Collect 1 "+TowerPresentation.TraitName((int)offer-(int)OfferKind.JusticarShard)+" shard. Click a tower of this trait to spend shards on upgrades.";
-        if(offer==OfferKind.RaiseHex)return $"Raise Hex · {GetPrice(index)} gold\n\nRaise terrain by one step. Towers need a raised hex. The creature route must remain open.";
+        if(BoardSimulation.IsShard(offer))return "Collect 1 "+TowerPresentation.TraitName(BoardSimulation.ShardTrait(offer))+" shard. Click a tower of this trait to spend shards on upgrades.";
+        if(offer==OfferKind.HexBox)return "Hex loot box · "+GetPrice(index)+" gold\nAdds one box to your inventory. Open it to choose a map piece.";
+        if(offer==OfferKind.RaiseHex)return $"Raise Hex · {GetPrice(index)} gold\n\nPlace one hex immediately on empty ground. Click a valid tile to buy and place; this piece never enters your inventory. The creature route must remain open.";
         var kind=TowerPresentation.Kind(offer,progression);var form=progression.Card(offer);
         string text=TowerPresentation.Details(kind,progression,price:GetPrice(index));
         
         if(form!=null)text+="\n\n"+EvolutionRequirements(form);
         if(sold[index])text+="\n\nSOLD — refresh to find more cards.";
         else if(Gold<GetPrice(index))text+=$"\n\nNeed {GetPrice(index)-Gold} more gold.";
+        if(MazeEnabled)text+="\n\nSelect this tower, then click a valid raised hex to buy and place it immediately. Gold is charged only on successful placement.";
         return text;
     }
     private bool HasSource(TowerFormDefinition form)
@@ -91,13 +90,23 @@ public sealed partial class TowerShop
     private void BuildProgressionUI()
     {
         var rail=Panel("Base Traits",uiRoot.transform,Color.clear);rail.GetComponent<Image>().raycastTarget=false;
-        Layout(rail,new Vector2(0,.5f),new Vector2(0,.5f),new Vector2(14,-65),new Vector2(174,205));
+        Layout(rail,new Vector2(0,.5f),new Vector2(0,.5f),new Vector2(16,-65),new Vector2(68,205));
         for(int i=0;i<TowerStats.TraitCount;i++)
         {
             var item=Panel("Trait "+TowerPresentation.TraitName(i),rail,new Color(.055f,.085f,.13f,.97f));
             Layout(item,new Vector2(0,1),Vector2.one,new Vector2(0,-42-i*46),new Vector2(0,-i*46));
             affinityLabels[i]=Label("Trait",item,14,TextAnchor.MiddleLeft);affinityLabels[i].color=TowerPresentation.TraitColour(i);
             Layout(affinityLabels[i].rectTransform,Vector2.zero,Vector2.one,new Vector2(12,2),new Vector2(-6,-2));
+            var traitArt=TowerPresentation.TraitIcon(i);
+            if(traitArt!=null)
+            {
+                // Keep supplied artwork colours: gold star on dark blue, charcoal paw on red.
+                item.GetComponent<Image>().color=i==0?new Color(.09f,.16f,.3f):TowerPresentation.TraitColour(i);
+                HudIcon.Portrait(item,traitArt,2);affinityLabels[i].color=Color.white;
+            }
+            else HudIcon.Add(item,(HudIconKind)((int)HudIconKind.Star+i),TowerPresentation.TraitColour(i),5);
+            affinityLabels[i].alignment=TextAnchor.LowerRight;affinityLabels[i].fontSize=11;affinityLabels[i].transform.SetAsLastSibling();
+            int index=i;item.gameObject.AddComponent<TowerHover>().Content=()=>TowerPresentation.TraitName(index)+"\n"+earnedAffinities[index]+" affinity · "+ShardBalance(index)+" shards\nClick to view the tower web";
             affinityEntries[i]=item.gameObject;
             int trait=i;item.gameObject.AddComponent<Button>().onClick.AddListener(()=>OpenTree(trait));
         }
@@ -110,7 +119,7 @@ public sealed partial class TowerShop
         {
             if(affinityEntries[i]==null)continue;bool show=i<TowerStats.TraitCount;affinityEntries[i].SetActive(show);if(!show)continue;
             var rect=(RectTransform)affinityEntries[i].transform;rect.offsetMin=new Vector2(0,-42-visible*46);rect.offsetMax=new Vector2(0,-visible*46);visible++;
-            affinityLabels[i].text=$"{TowerPresentation.TraitName(i)}\n{earnedAffinities[i]} Affinity / {ShardBalance(i)} shards · View web";
+            affinityLabels[i].text=earnedAffinities[i].ToString();
         }
     }
     public void OpenTree(int trait=0)

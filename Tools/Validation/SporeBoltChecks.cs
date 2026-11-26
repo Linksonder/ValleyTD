@@ -8,7 +8,7 @@ public static class SporeBoltChecks
     public static void Inspect()
     {
         SporebornWeaponSetup.Repair();
-        var prefab=AssetDatabase.LoadAssetAtPath<GameObject>("Assets/ValleyTD/Shared/Towers/Sporeborn/MushroomTower/SporebornTower.prefab");
+        var prefab=AssetDatabase.LoadAssetAtPath<GameObject>("Assets/ValleyTD/Shared/Towers/SB_Sporeborn/SB_T1_MushroomTower/SB_T1_MushroomTower.prefab");
         var tower=UnityEngine.Object.Instantiate(prefab);
         foreach(var t in tower.GetComponentsInChildren<Transform>(true))Debug.Log("SPORE_NODE "+t.name+" active="+t.gameObject.activeInHierarchy+" world="+t.position+" local="+t.localPosition+" scale="+t.lossyScale);
         foreach(var r in tower.GetComponentsInChildren<MeshRenderer>(true))Debug.Log("SPORE_RENDER "+r.name+" enabled="+r.enabled+" bounds="+r.bounds+" materials="+string.Join(",",r.sharedMaterials.Select(m=>m==null?"NULL":m.name+" shader="+m.shader.name)));

@@ -20,9 +20,9 @@ RenderSettings:
   m_FogDensity: 0.01
   m_LinearFogStart: 0
   m_LinearFogEnd: 300
-  m_AmbientSkyColor: {r: 0.44, g: 0.4, b: 0.32, a: 1}
-  m_AmbientEquatorColor: {r: 0.29, g: 0.26, b: 0.2, a: 1}
-  m_AmbientGroundColor: {r: 0.13, g: 0.12, b: 0.1, a: 1}
+  m_AmbientSkyColor: {r: 0.42, g: 0.48, b: 0.6, a: 1}
+  m_AmbientEquatorColor: {r: 0.28, g: 0.33, b: 0.42, a: 1}
+  m_AmbientGroundColor: {r: 0.16, g: 0.18, b: 0.24, a: 1}
   m_AmbientIntensity: 1
   m_AmbientMode: 1
   m_SubtractiveShadowColor: {r: 0.42, g: 0.478, b: 0.627, a: 1}
@@ -3251,17 +3251,17 @@ Light:
   m_Enabled: 1
   serializedVersion: 11
   m_Type: 1
-  m_Color: {r: 1, g: 0.76, b: 0.43, a: 1}
-  m_Intensity: 1.8
+  m_Color: {r: 1, g: 0.94509804, b: 0.8745098, a: 1}
+  m_Intensity: 1.1
   m_Range: 10
   m_SpotAngle: 30
   m_InnerSpotAngle: 21.80208
   m_CookieSize: 10
   m_Shadows:
-    m_Type: 1
+    m_Type: 2
     m_Resolution: -1
     m_CustomResolution: -1
-    m_Strength: 1
+    m_Strength: 0.8
     m_Bias: 0.01
     m_NormalBias: 0.025
     m_NearPlane: 0.2
@@ -3314,13 +3314,13 @@ Transform:
   m_PrefabAsset: {fileID: 0}
   m_GameObject: {fileID: 410087039}
   serializedVersion: 2
-  m_LocalRotation: {x: 0.38457704, y: -0.2974213, z: 0.1324205, w: 0.86377424}
+  m_LocalRotation: {x: 0.364971676, y: -0.277815933, z: 0.115075127, w: 0.881119571}
   m_LocalPosition: {x: -0.63, y: 4.28, z: 0.63}
   m_LocalScale: {x: 1, y: 1, z: 1}
   m_ConstrainProportionsScale: 0
   m_Children: []
   m_Father: {fileID: 0}
-  m_LocalEulerAnglesHint: {x: 35, y: -45, z: 0}
+  m_LocalEulerAnglesHint: {x: 45, y: -35, z: 0}
 --- !u!114 &410087042
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -3343,7 +3343,7 @@ MonoBehaviour:
   m_ShadowRenderingLayers: 1
   m_LightCookieSize: {x: 1, y: 1}
   m_LightCookieOffset: {x: 0, y: 0}
-  m_SoftShadowQuality: 3
+  m_SoftShadowQuality: 2
 --- !u!1 &411403992 stripped
 GameObject:
   m_CorrespondingSourceObject: {fileID: 605650925, guid: 943281d31a19450db8e84a37924e64c3, type: 3}
@@ -6498,7 +6498,7 @@ PrefabInstance:
     m_Modifications:
     - target: {fileID: 1369670191992598226, guid: 9f932e678372d9a4f8b2028121d79391, type: 3}
       propertyPath: m_LocalPosition.x
-      value: 0
+      value: 8
       objectReference: {fileID: 0}
     - target: {fileID: 1369670191992598226, guid: 9f932e678372d9a4f8b2028121d79391, type: 3}
       propertyPath: m_LocalPosition.y
@@ -6506,7 +6506,7 @@ PrefabInstance:
       objectReference: {fileID: 0}
     - target: {fileID: 1369670191992598226, guid: 9f932e678372d9a4f8b2028121d79391, type: 3}
       propertyPath: m_LocalPosition.z
-      value: 0
+      value: -4
       objectReference: {fileID: 0}
     - target: {fileID: 1369670191992598226, guid: 9f932e678372d9a4f8b2028121d79391, type: 3}
       propertyPath: m_LocalRotation.w
@@ -20007,6 +20007,7 @@ MonoBehaviour:
   tilePrefab: {fileID: 605650926, guid: 943281d31a19450db8e84a37924e64c3, type: 3}
   scenerySeed: 1347
   generatedGrid: {fileID: 581340461}
+  tileMonsters: []
 --- !u!4 &2103298070
 Transform:
   m_ObjectHideFlags: 0

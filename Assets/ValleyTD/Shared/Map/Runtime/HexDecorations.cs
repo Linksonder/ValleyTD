@@ -17,6 +17,21 @@ public sealed class HexDecorations : MonoBehaviour
     [SerializeField, HideInInspector] private List<GameObject> treeInstances = new List<GameObject>();
     [SerializeField, HideInInspector] private List<GameObject> towerHiddenTrees = new List<GameObject>();
     private bool? appliedTowerOccupancy;
+    private bool towerOccupied;
+    private bool pathOccupied;
+
+    public void ApplyPathOccupancy(bool occupied)
+    {
+        if (pathOccupied == occupied) return;
+        pathOccupied = occupied;
+        ApplyTowerOccupancy(towerOccupied);
+    }
+
+    [SerializeField, Range(0,1)] private float emptyHexChance = .45f;
+    [SerializeField, Range(0,1), Tooltip("Chance of a second decoration on a non-empty hex.")]
+    private float secondDecorationChance = .25f;
+    [SerializeField, Range(0,1), Tooltip("Chance of one tree on a non-empty hex, within the two-decoration limit.")]
+    private float treeChance = .08f;
     private readonly List<GameObject> runtimeHiddenDecorations = new List<GameObject>();
 
     private void OnTransformChildrenChanged()
@@ -26,6 +41,8 @@ public sealed class HexDecorations : MonoBehaviour
 
     internal void ApplyTowerOccupancy(bool occupied, bool recordUndo = false)
     {
+        towerOccupied = occupied;
+        occupied |= pathOccupied;
         if (appliedTowerOccupancy == occupied)
             return;
 #if UNITY_EDITOR
@@ -167,9 +184,8 @@ public sealed class HexDecorations : MonoBehaviour
         }
 
         var random = new System.Random(nextSeed);
-        int rockCount = random.NextDouble()<.25?1:0;
-        int flowerCount = random.NextDouble()<.15?1:0;
-        int grassCount = random.Next(0, 2);
+        int budget = random.NextDouble() < emptyHexChance ? 0 : (random.NextDouble() < secondDecorationChance ? 2 : 1);
+        int rockCount = 0, flowerCount = 0, grassCount = 0;
         Transform tileTransform = tile.transform;
         var occupied = new List<Footprint>();
         Footprint towerFootprint = default;
@@ -190,7 +206,22 @@ public sealed class HexDecorations : MonoBehaviour
             if (Array.IndexOf(rockChoices, source) >= 0)
                 existingRocks++;
         }
-        rockCount = Mathf.Min(rockCount, MaxRocks - existingRocks);
+        // Existing manually placed decorations also consume the shared two-item limit.
+        budget = Mathf.Max(0, budget - occupied.Count);
+        bool addTree = budget > 0 && !hasTree && treeChoices.Length > 0 && random.NextDouble() < treeChance;
+        if (addTree) budget--;
+        for (int i = 0; i < budget; i++)
+        {
+            int rockWeight = rockChoices.Length > 0 && existingRocks + rockCount < MaxRocks ? 3 : 0;
+            int flowerWeight = flowerChoices.Length > 0 ? 2 : 0;
+            int grassWeight = grassChoices.Length > 0 ? 5 : 0;
+            int total = rockWeight + flowerWeight + grassWeight;
+            if (total == 0) break;
+            int pick = random.Next(total);
+            if (pick < rockWeight) rockCount++;
+            else if (pick < rockWeight + flowerWeight) flowerCount++;
+            else grassCount++;
+        }
 
         Undo.IncrementCurrentGroup();
         int undoGroup = Undo.GetCurrentGroup();
@@ -204,7 +235,7 @@ public sealed class HexDecorations : MonoBehaviour
 
             Transform parent = generated.transform;
             int footprintsBeforeTree = occupied.Count;
-            if (!hasTree && treeChoices.Length > 0 && random.NextDouble()<.25)
+            if (addTree)
             {
                 bool largeTree = random.Next(2) == 0;
                 float treeRadius = largeTree ? Sample(random, 0.29f, 0.46f) : Sample(random, 0.16f, 0.25f);

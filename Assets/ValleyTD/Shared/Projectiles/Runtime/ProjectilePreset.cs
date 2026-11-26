@@ -42,6 +42,8 @@ namespace ValleyTD.ProjectileLab
         [Min(0f)] public float javelinWakeFadeInDistance = 1.35f;
         [Tooltip("Optional visual prefab, facing local +Z. Keep gameplay scripts off this prefab.")]
         public GameObject visualPrefab;
+        [Tooltip("Spin a custom visual around its forward axis during flight, in degrees per second.")]
+        public float visualSpinSpeed;
         [ColorUsage(false, true)] public Color color = new Color(.2f, .8f, 1f);
         [Min(.01f)] public float size = .2f;
         [Min(0f)] public float orbFlareIntensity;

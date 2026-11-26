@@ -276,8 +276,8 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: efbac878a9634ff5aedfaddbed869207, type: 3}
   m_Name: 
   m_EditorClassIdentifier: 
-  boardScene: TowerDefenseMap
-  boardRevision: cd887207e004344ce5e13bbddd2e4faa
+  boardScene: TowerDefenseV2
+  boardRevision: six-ring-default-v1
   defaultPort: 7777
   rules:
     seed: 1347
@@ -496,7 +496,7 @@ MonoBehaviour:
         damage: 30
         blessingDamage: 0
         interval: 1.8
-        range: 4.5
+        range: 4
         blessingRange: 3.5
         upgrades:
         - name: Empower
@@ -678,7 +678,7 @@ MonoBehaviour:
         damage: 60
         blessingDamage: 0
         interval: 0.75
-        range: 4.5
+        range: 4
         blessingRange: 3.5
         upgrades:
         - name: Empower
@@ -704,7 +704,7 @@ MonoBehaviour:
         damage: 22
         blessingDamage: 0
         interval: 1.4
-        range: 4.5
+        range: 4
         blessingRange: 3.5
         upgrades:
         - name: Empower
@@ -860,7 +860,7 @@ MonoBehaviour:
         damage: 18
         blessingDamage: 0
         interval: 0.25
-        range: 4.5
+        range: 4
         blessingRange: 3.5
         upgrades:
         - name: Empower
@@ -886,7 +886,7 @@ MonoBehaviour:
         damage: 22
         blessingDamage: 0
         interval: 1.5
-        range: 4.5
+        range: 4
         blessingRange: 3.5
         upgrades:
         - name: Empower

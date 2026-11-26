@@ -1,0 +1,38 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 8c18f95ebed41b3f7d260da92eb547b5, type: 3}
+  m_Name: SL_T3_Sawspitter
+  m_EditorClassIdentifier:
+  definition:
+    id: scrapling_sawspitter
+    name: Scrapling Sawspitter
+    description: Spinning scrap saws pierce every creature along a fixed firing lane.
+    prefabResource: Towers/Scraplings/Sawspitter
+    kind: 33
+    trait: 4
+    tier: 3
+    attack: 1
+    splashRadius: 1.15
+    slowMultiplier: 1
+    slowDuration: 0
+    card: 40
+    price: 18
+    affinityRequired: 20
+    damage: 30
+    blessingDamage: 0
+    interval: 1.05
+    range: 5
+    blessingRange: 3.5
+    evolution: 0
+    sourceKind: 5
+    sourceLevel: 1
+  prefab: {fileID: 1000, guid: 7b642d8f6802fb633597811891ccef01, type: 3}

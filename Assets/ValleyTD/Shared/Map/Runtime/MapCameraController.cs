@@ -22,7 +22,79 @@ public sealed class MapCameraController : MonoBehaviour
     [SerializeField, Range(1f, 3f)] private float furthestZoom = 1.4f;
     [SerializeField, Min(.01f)] private float zoomPerNotch = .12f;
     private float zoom=1f,targetZoom=1f,initialSize;
+    private bool threeLevelZoom,presetFocusMoving;
+    private bool sceneZoomMode;
+    [SerializeField, Tooltip("Use perspective at the closest V2 gameplay zoom; wider views stay orthographic.")]
+    private bool perspectiveAtCloseZoom=true;
+    [SerializeField, Range(15f,60f)] private float closePerspectiveFieldOfView=28f;
+    private float sceneOrthoDistance=50f;
+    private float sceneCloseSize,sceneBoardSize;
+    private System.Action sceneOverview;
+    private Vector2[] focusHull;
+    public bool UsesSceneZoom=>sceneZoomMode;
+    public void ConfigureSceneZoom(float closeSize,float boardSize,Vector3 focus,System.Action overview,int level=0)
+    {
+        sceneZoomMode=threeLevelZoom=true;sceneCloseSize=closeSize;sceneBoardSize=boardSize;boardFocus=focus;sceneOverview=overview;
+        if(view==null)view=GetComponent<Camera>();
+        if(view.orthographic)
+        {
+            var plane=new Plane(Vector3.up,new Vector3(0,hasBounds?mapBounds.center.y:focus.y,0));var ray=view.ViewportPointToRay(new Vector3(.5f,.5f,0));
+            if(plane.Raycast(ray,out float distance))sceneOrthoDistance=Vector3.Distance(transform.position,ray.GetPoint(distance));
+        }
+        SetZoomLevel(level);
+    }
+    private int zoomLevel=1;
+    private float nextZoomStep;
+    private Vector3 boardFocus,ringFocus,presetFocus;
+    public int ZoomLevel=>zoomLevel;
+    public bool UsesThreeLevelZoom=>threeLevelZoom;
+    public void ConfigureThreeLevelZoom(Vector3 boardCentre,Vector3 ringCentre)
+    {
+        threeLevelZoom=true;boardFocus=boardCentre;ringFocus=ringCentre;
+        closestZoom=8f/initialSize;furthestZoom=46f/initialSize;SetZoomLevel(1);
+    }
+    public void SetRingOverview(Vector3 boardCentre,Vector3 ringCentre)
+    {
+        boardFocus=boardCentre;ringFocus=ringCentre;
+        if(threeLevelZoom&&zoomLevel==2){presetFocus=ringFocus;presetFocusMoving=true;}
+    }
+    public void SetZoomLevel(int level)
+    {
+        if(!threeLevelZoom)return;
+        if(sceneZoomMode)
+        {
+            dragging=false;nextZoomStep=Time.unscaledTime+.18f;
+            if(level>=2){sceneOverview?.Invoke();return;}
+            zoomLevel=Mathf.Clamp(level,0,1);SetSceneProjection(zoomLevel==0&&perspectiveAtCloseZoom);targetZoom=(zoomLevel==0?sceneCloseSize:sceneBoardSize)/initialSize;
+            presetFocus=boardFocus-(zoomLevel==1?Vector3.ProjectOnPlane(transform.forward,Vector3.up).normalized*4f:Vector3.zero);presetFocusMoving=true;zoomAtPointer=false;return;
+        }
+        zoomLevel=Mathf.Clamp(level,0,2);
+        targetZoom=(zoomLevel==0?8f:zoomLevel==1?19f:46f)/initialSize;
+        presetFocus=zoomLevel==2?ringFocus:boardFocus-(zoomLevel==1?Vector3.ProjectOnPlane(transform.forward,Vector3.up).normalized*4f:Vector3.zero);presetFocusMoving=true;zoomAtPointer=false;
+    }
 
+    private void SetSceneProjection(bool perspective)
+    {
+        if(view==null)view=GetComponent<Camera>();
+        if(view.orthographic==!perspective)return;
+        var plane=new Plane(Vector3.up,new Vector3(0,hasBounds?mapBounds.center.y:boardFocus.y,0));
+        var ray=view.ViewportPointToRay(new Vector3(.5f,.5f,0));
+        if(!plane.Raycast(ray,out float distance))return;
+        Vector3 focus=ray.GetPoint(distance);
+        if(perspective)
+        {
+            // Match the orthographic vertical span at the focus before continuing the zoom.
+            float halfHeight=view.orthographicSize;view.fieldOfView=closePerspectiveFieldOfView;view.orthographic=false;
+            float cameraDistance=halfHeight/Mathf.Tan(view.fieldOfView*.5f*Mathf.Deg2Rad);
+            transform.position=focus-transform.forward*cameraDistance;
+        }
+        else
+        {
+            view.orthographic=true;view.orthographicSize=initialSize*zoom;
+            transform.position=focus-transform.forward*sceneOrthoDistance;
+        }
+        dragging=false;zoomAtPointer=false;
+    }
     private Camera view;
     private Bounds mapBounds;
     private bool hasBounds;
@@ -69,6 +141,7 @@ public sealed class MapCameraController : MonoBehaviour
     {
         if (map == null) map = FindFirstObjectByType<HexMap>();
         hasBounds = map != null && map.TryGetWorldBounds(out mapBounds);
+        if(sceneZoomMode&&map!=null)BuildFocusHull();
         nextBoundsRefresh = Time.unscaledTime + 0.5f;
     }
 
@@ -117,16 +190,24 @@ public sealed class MapCameraController : MonoBehaviour
             (EventSystem.current == null || !EventSystem.current.IsPointerOverGameObject()))
             input += GetEdgeInput(Input.mousePosition, view.pixelRect, edgeSize);
 #endif
-        if(resetZoom && !typing){targetZoom=1f;zoomAtPointer=false;}
+        if(resetZoom && !typing){if(threeLevelZoom)SetZoomLevel(2);else{targetZoom=1f;zoomAtPointer=false;}}
         else if(Mathf.Abs(scroll)>.0001f)
         {
-            targetZoom=Mathf.Clamp(targetZoom*Mathf.Exp(-Mathf.Clamp(scroll,-4f,4f)*zoomPerNotch),closestZoom,furthestZoom);
-            zoomPointer=pointer;zoomAtPointer=true;
+            if(threeLevelZoom)
+            {
+                if(Time.unscaledTime>=nextZoomStep){SetZoomLevel(zoomLevel-(scroll>0?1:-1));nextZoomStep=Time.unscaledTime+.16f;}
+            }
+            else
+            {
+                targetZoom=Mathf.Clamp(targetZoom*Mathf.Exp(-Mathf.Clamp(scroll,-4f,4f)*zoomPerNotch),closestZoom,furthestZoom);
+                zoomPointer=pointer;zoomAtPointer=true;
+            }
         }
-        if(middleDown&&!overUI&&view.pixelRect.Contains(pointer))
+        if(middleDown&&!overUI&&view.pixelRect.Contains(pointer)&&(!threeLevelZoom||zoomLevel==0))
         {
             dragging=true;previousPointer=pointer;zoomAtPointer=false;
-            targetZoom=zoom; // Grabbing the map cancels any unfinished scroll motion.
+            if(!threeLevelZoom)targetZoom=zoom; // Discrete zoom always finishes at a preset.
+            presetFocusMoving=false;
         }
         if(!middleHeld||!view.pixelRect.Contains(pointer))dragging=false;
         if(dragging)
@@ -137,7 +218,8 @@ public sealed class MapCameraController : MonoBehaviour
         // Editor focus changes and slow frames must not turn one input into a large jump.
         float dt=Mathf.Min(Time.unscaledDeltaTime,.05f);
         ApplyZoom(dt);
-        if(!dragging)Pan(input, dt);
+        if(threeLevelZoom&&input.sqrMagnitude>.001f&&zoomLevel==0)presetFocusMoving=false;
+        if(!dragging&&(!threeLevelZoom||zoomLevel==0))Pan(input, dt);
     }
 
     internal static Vector2 GetEdgeInput(Vector2 pointer, Rect viewport, float border)
@@ -153,6 +235,7 @@ public sealed class MapCameraController : MonoBehaviour
 
     internal void Pan(Vector2 input, float deltaTime)
     {
+        if(sceneZoomMode&&zoomLevel!=0)return;
         if ((confineToMap && !hasBounds) || input.sqrMagnitude < 0.0001f || deltaTime <= 0f) return;
         Vector3 right = Vector3.ProjectOnPlane(transform.right, Vector3.up).normalized;
         Vector3 forward = Vector3.ProjectOnPlane(transform.forward, Vector3.up).normalized;
@@ -183,9 +266,36 @@ public sealed class MapCameraController : MonoBehaviour
             // snapping the other axis back to the map on the first input/zoom frame.
             destination.x = ClampMovement(focus.x,destination.x,mapBounds.min.x+insetX,mapBounds.max.x-insetX);
             destination.z = ClampMovement(focus.z,destination.z,mapBounds.min.z+insetZ,mapBounds.max.z-insetZ);
+            if(sceneZoomMode&&focusHull!=null)
+            {
+                Vector2 clipped=ClipToHull(new Vector2(destination.x,destination.z));destination.x=clipped.x;destination.z=clipped.y;
+            }
             movement = new Vector3(destination.x - focus.x, 0f, destination.z - focus.z);
         }
         transform.position += movement;
+    }
+    private static float Cross(Vector2 a,Vector2 b,Vector2 c)=>(b.x-a.x)*(c.y-a.y)-(b.y-a.y)*(c.x-a.x);
+    private void BuildFocusHull()
+    {
+        var points=new System.Collections.Generic.List<Vector2>();
+        foreach(var tile in map.GetComponentsInChildren<HexTile>())points.Add(new Vector2(tile.transform.position.x,tile.transform.position.z));
+        points.Sort((a,b)=>a.x!=b.x?a.x.CompareTo(b.x):a.y.CompareTo(b.y));
+        var hull=new System.Collections.Generic.List<Vector2>();
+        foreach(var point in points){while(hull.Count>=2&&Cross(hull[hull.Count-2],hull[hull.Count-1],point)<=0)hull.RemoveAt(hull.Count-1);hull.Add(point);}
+        int lower=hull.Count;
+        for(int i=points.Count-2;i>=0;i--){while(hull.Count>lower&&Cross(hull[hull.Count-2],hull[hull.Count-1],points[i])<=0)hull.RemoveAt(hull.Count-1);hull.Add(points[i]);}
+        if(hull.Count>1)hull.RemoveAt(hull.Count-1);focusHull=hull.ToArray();
+    }
+    private Vector2 ClipToHull(Vector2 point)
+    {
+        if(focusHull.Length<3)return point;bool inside=true;float nearest=float.MaxValue;Vector2 best=point;
+        for(int i=0;i<focusHull.Length;i++)
+        {
+            Vector2 a=focusHull[i],b=focusHull[(i+1)%focusHull.Length];if(Cross(a,b,point)<-.001f)inside=false;
+            Vector2 edge=b-a;float t=Mathf.Clamp01(Vector2.Dot(point-a,edge)/Mathf.Max(.00001f,edge.sqrMagnitude));Vector2 candidate=a+edge*t;float distance=(candidate-point).sqrMagnitude;
+            if(distance<nearest){nearest=distance;best=candidate;}
+        }
+        return inside?point:best;
     }
     private static float ClampMovement(float current,float desired,float min,float max)
     {
@@ -193,6 +303,17 @@ public sealed class MapCameraController : MonoBehaviour
     }
     private void ApplyZoom(float dt)
     {
+        if(threeLevelZoom&&presetFocusMoving)
+        {
+            var ground=new Plane(Vector3.up,new Vector3(0,mapBounds.center.y,0));
+            var ray=view.ViewportPointToRay(new Vector3(.5f,.5f,0));
+            if(ground.Raycast(ray,out float distance))
+            {
+                Vector3 delta=presetFocus-ray.GetPoint(distance);delta.y=0;
+                transform.position+=delta*(1-Mathf.Exp(-12f*dt));
+                if(delta.sqrMagnitude<.0001f)presetFocusMoving=false;
+            }
+        }
         float next=Mathf.Lerp(zoom,targetZoom,1-Mathf.Exp(-12f*dt));
         if(Mathf.Abs(next-zoom)<.000001f)return;
         Vector3 anchor=default;

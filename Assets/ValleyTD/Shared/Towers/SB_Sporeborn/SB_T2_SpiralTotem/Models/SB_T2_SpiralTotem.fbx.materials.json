@@ -1,0 +1,161 @@
+{
+  "schemaVersion": 1,
+  "sourceBlend": "Assets/ValleyTD/Shared/Towers/SB_Sporeborn/SB_T2_SpiralTotem/Source~/SB_T2_SpiralTotem.blend",
+  "sourceSha256": "1c43405a5a186911822b84ed4b4c275b92aae165c6bcd78f2032b3871da6e588",
+  "modelSha256": "234285e1da1e775cbf5f8f57595411421f3cee20da0840598b618917109f21f3",
+  "solidPanels": [],
+  "materials": [
+    {
+      "name": "Moss \u00b7 Muted",
+      "baseColorLinear": [
+        0.3799999952316284,
+        0.44999998807907104,
+        0.1599999964237213,
+        1.0
+      ],
+      "metallic": 0.0,
+      "roughness": 0.8199999928474426,
+      "alpha": 1.0,
+      "emissionLinear": [
+        0.0,
+        0.0,
+        0.0,
+        1
+      ],
+      "doubleSided": true
+    },
+    {
+      "name": "Mushroom \u00b7 Ivory Stem",
+      "baseColorLinear": [
+        0.9100000262260437,
+        0.800000011920929,
+        0.6899999976158142,
+        1.0
+      ],
+      "metallic": 0.0,
+      "roughness": 0.8199999928474426,
+      "alpha": 1.0,
+      "emissionLinear": [
+        0.0,
+        0.0,
+        0.0,
+        1
+      ],
+      "doubleSided": true
+    },
+    {
+      "name": "Mushroom \u00b7 Orchid Rim",
+      "baseColorLinear": [
+        0.6899999976158142,
+        0.3199999928474426,
+        0.6700000166893005,
+        1.0
+      ],
+      "metallic": 0.0,
+      "roughness": 0.8199999928474426,
+      "alpha": 1.0,
+      "emissionLinear": [
+        0.0,
+        0.0,
+        0.0,
+        1
+      ],
+      "doubleSided": true
+    },
+    {
+      "name": "Mushroom \u00b7 Violet",
+      "baseColorLinear": [
+        0.550000011920929,
+        0.20000000298023224,
+        0.550000011920929,
+        1.0
+      ],
+      "metallic": 0.0,
+      "roughness": 0.8199999928474426,
+      "alpha": 1.0,
+      "emissionLinear": [
+        0.0,
+        0.0,
+        0.0,
+        1
+      ],
+      "doubleSided": true
+    },
+    {
+      "name": "Stone \u00b7 Slate",
+      "baseColorLinear": [
+        0.3499999940395355,
+        0.36000001430511475,
+        0.3799999952316284,
+        1.0
+      ],
+      "metallic": 0.0,
+      "roughness": 0.8199999928474426,
+      "alpha": 1.0,
+      "emissionLinear": [
+        0.0,
+        0.0,
+        0.0,
+        1
+      ],
+      "doubleSided": true
+    },
+    {
+      "name": "Vine \u00b7 Olive",
+      "baseColorLinear": [
+        0.47999998927116394,
+        0.5099999904632568,
+        0.1899999976158142,
+        1.0
+      ],
+      "metallic": 0.0,
+      "roughness": 0.8199999928474426,
+      "alpha": 1.0,
+      "emissionLinear": [
+        0.0,
+        0.0,
+        0.0,
+        1
+      ],
+      "doubleSided": true
+    },
+    {
+      "name": "Wood \u00b7 Heartwood",
+      "baseColorLinear": [
+        0.41999998688697815,
+        0.20999999344348907,
+        0.0949999988079071,
+        1.0
+      ],
+      "metallic": 0.0,
+      "roughness": 0.8199999928474426,
+      "alpha": 1.0,
+      "emissionLinear": [
+        0.0,
+        0.0,
+        0.0,
+        1
+      ],
+      "doubleSided": true
+    },
+    {
+      "name": "Wood \u00b7 Light Edge",
+      "baseColorLinear": [
+        0.6399999856948853,
+        0.36000001430511475,
+        0.18000000715255737,
+        1.0
+      ],
+      "metallic": 0.0,
+      "roughness": 0.8199999928474426,
+      "alpha": 1.0,
+      "emissionLinear": [
+        0.0,
+        0.0,
+        0.0,
+        1
+      ],
+      "doubleSided": true
+    }
+  ]
+}

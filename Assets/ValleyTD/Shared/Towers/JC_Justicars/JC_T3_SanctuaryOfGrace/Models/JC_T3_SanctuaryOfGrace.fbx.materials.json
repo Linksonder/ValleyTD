@@ -1,0 +1,190 @@
+{
+  "schemaVersion": 1,
+  "sourceBlend": "Assets/ValleyTD/Shared/Towers/JC_Justicars/JC_T3_SanctuaryOfGrace/Source~/JC_T3_SanctuaryOfGrace.blend",
+  "sourceSha256": "66be7534df0f4f0f6d42d032e1ec92ccae62a6ed1f9ce58c28b281197df7f703",
+  "modelSha256": "76db3a828b61422d883a25c3cfe7efa6711c0686527caeb49107a79eab8748e4",
+  "solidPanels": [
+    "Royal blue cloth",
+    "Banner gold hem",
+    "Eight-ray guiding star",
+    "Royal blue cloth.001",
+    "Banner gold hem.001",
+    "Eight-ray guiding star.001",
+    "Royal blue cloth.002",
+    "Banner gold hem.002",
+    "Eight-ray guiding star.002"
+  ],
+  "materials": [
+    {
+      "name": "Justicar Amber Glass",
+      "baseColorLinear": [
+        1.0,
+        0.47999998927116394,
+        0.054999999701976776,
+        1.0
+      ],
+      "metallic": 0.0,
+      "roughness": 0.800000011920929,
+      "alpha": 1.0,
+      "emissionLinear": [
+        1.600000023841858,
+        0.7679999942779538,
+        0.08800000083446502,
+        1
+      ],
+      "doubleSided": true
+    },
+    {
+      "name": "Justicar Gold",
+      "baseColorLinear": [
+        0.949999988079071,
+        0.5799999833106995,
+        0.0949999988079071,
+        1.0
+      ],
+      "metallic": 0.3499999940395355,
+      "roughness": 0.41999998688697815,
+      "alpha": 1.0,
+      "emissionLinear": [
+        0.0,
+        0.0,
+        0.0,
+        1
+      ],
+      "doubleSided": true
+    },
+    {
+      "name": "Justicar Gold Highlight",
+      "baseColorLinear": [
+        1.0,
+        0.7900000214576721,
+        0.30000001192092896,
+        1.0
+      ],
+      "metallic": 0.3499999940395355,
+      "roughness": 0.41999998688697815,
+      "alpha": 1.0,
+      "emissionLinear": [
+        0.0,
+        0.0,
+        0.0,
+        1
+      ],
+      "doubleSided": true
+    },
+    {
+      "name": "Justicar Limestone",
+      "baseColorLinear": [
+        0.6000000238418579,
+        0.5400000214576721,
+        0.4399999976158142,
+        1.0
+      ],
+      "metallic": 0.0,
+      "roughness": 0.800000011920929,
+      "alpha": 1.0,
+      "emissionLinear": [
+        0.0,
+        0.0,
+        0.0,
+        1
+      ],
+      "doubleSided": true
+    },
+    {
+      "name": "Justicar Limestone Edge",
+      "baseColorLinear": [
+        0.75,
+        0.6800000071525574,
+        0.550000011920929,
+        1.0
+      ],
+      "metallic": 0.0,
+      "roughness": 0.800000011920929,
+      "alpha": 1.0,
+      "emissionLinear": [
+        0.0,
+        0.0,
+        0.0,
+        1
+      ],
+      "doubleSided": true
+    },
+    {
+      "name": "Justicar Limestone Shade",
+      "baseColorLinear": [
+        0.49000000953674316,
+        0.4399999976158142,
+        0.36000001430511475,
+        1.0
+      ],
+      "metallic": 0.0,
+      "roughness": 0.800000011920929,
+      "alpha": 1.0,
+      "emissionLinear": [
+        0.0,
+        0.0,
+        0.0,
+        1
+      ],
+      "doubleSided": true
+    },
+    {
+      "name": "Justicar Mortar",
+      "baseColorLinear": [
+        0.2199999988079071,
+        0.20499999821186066,
+        0.18000000715255737,
+        1.0
+      ],
+      "metallic": 0.0,
+      "roughness": 0.800000011920929,
+      "alpha": 1.0,
+      "emissionLinear": [
+        0.0,
+        0.0,
+        0.0,
+        1
+      ],
+      "doubleSided": true
+    },
+    {
+      "name": "Justicar Oak",
+      "baseColorLinear": [
+        0.25,
+        0.11999999731779099,
+        0.04500000178813934,
+        1.0
+      ],
+      "metallic": 0.0,
+      "roughness": 0.800000011920929,
+      "alpha": 1.0,
+      "emissionLinear": [
+        0.0,
+        0.0,
+        0.0,
+        1
+      ],
+      "doubleSided": true
+    },
+    {
+      "name": "Justicar Royal Blue",
+      "baseColorLinear": [
+        0.03500000014901161,
+        0.14000000059604645,
+        0.6100000143051147,
+        1.0
+      ],
+      "metallic": 0.0,
+      "roughness": 0.800000011920929,
+      "alpha": 1.0,
+      "emissionLinear": [
+        0.0,
+        0.0,
+        0.0,
+        1
+      ],
+      "doubleSided": true
+    }
+  ]
+}

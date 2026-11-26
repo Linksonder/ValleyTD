@@ -18,6 +18,15 @@ public sealed class MatchBoardView : MonoBehaviour
     private MapCameraController.ViewState[] cameraViews;
     private int viewed=-1,requestedSequence,shopSequence;
     private bool mixedTypesReported,wasEliminated;
+    private bool presentationActive=true;
+    public void SetPresentationActive(bool value)
+    {
+        presentationActive=value;visual?.SetVisible(value);hud?.SetVisible(value);
+        if(!value)shop.SetSpectating(true);
+    }
+    public void InvalidateVisual(){visual?.Invalidate();}
+    public void RefreshPresentation(){ApplyCurrent();}
+    public bool SendingPanelOpen { get; set; }
     public int ViewedPlayer=>viewed;
     public bool IsOffense { get; private set; }
     public bool CanUseOffense=>runtime.LocalCanSummon;
@@ -41,11 +50,12 @@ public sealed class MatchBoardView : MonoBehaviour
         if(pan==null)pan=camera.gameObject.AddComponent<MapCameraController>();
         pan.SetMap(map);pan.EnableMatchControls();
         cameraViews=Enumerable.Repeat(pan.CaptureView(),runtime.Session.PlayerCount).ToArray();viewed=runtime.Session.LocalBoard;
-        visual=new BoardVisual(map,shop.ArrowTowerPrefab,scene);hud=gameObject.AddComponent<MatchHud>();hud.Initialize(runtime,this);
+        visual=new BoardVisual(map,shop.ArrowTowerPrefab,scene);hud=gameObject.AddComponent<MatchHud>();hud.Initialize(runtime,this);visual.GoldEarned=(position,amount)=>{if(viewed==runtime.Session.LocalBoard)hud.ShowKillGold(position,amount,camera);};
+        if(map.TryGetComponent<SixPortalMap>(out var portals))map.gameObject.AddComponent<SixPortalPresentation>().Initialize(runtime,this,portals,camera);
     }
     private void Update()
     {
-        if(runtime.Session.Phase!=MatchSession.SessionPhase.Playing)return;
+        if(!presentationActive||runtime.Session.Phase!=MatchSession.SessionPhase.Playing)return;
         #if ENABLE_INPUT_SYSTEM
         if(Keyboard.current!=null&&Keyboard.current.lKey.wasPressedThisFrame)visual.ShowTowerLabels=!visual.ShowTowerLabels;
 #else
@@ -67,9 +77,11 @@ public sealed class MatchBoardView : MonoBehaviour
         long started=System.Diagnostics.Stopwatch.GetTimestamp();
         ApplyCurrent();
         if(!mixedTypesReported&&visual.VisibleMonsterTypes.Length>1){mixedTypesReported=true;Debug.Log("MATCH_MIXED_TYPES_VISIBLE board="+viewed+" types="+string.Join(",",visual.VisibleMonsterTypes));}
-        visual.Update(Time.unscaledDeltaTime,camera);
+        bool overview=map.GetComponent<SixPortalMap>()!=null&&pan.ZoomLevel==2;
+        visual.SetVisible(!overview);
+        visual.Update(Time.unscaledDeltaTime*runtime.SimulationSpeed,camera);
         LastViewMilliseconds=(System.Diagnostics.Stopwatch.GetTimestamp()-started)*1000.0/System.Diagnostics.Stopwatch.Frequency;
-        bool readOnly=IsOffense||!IsReady||viewed!=runtime.Session.LocalBoard||runtime.Session.State.players[runtime.Session.LocalBoard].bot||runtime.Summary!=null&&(runtime.Summary.finished||runtime.Summary.players[runtime.Session.LocalBoard].eliminated);
+        bool readOnly=overview||SendingPanelOpen||IsOffense||!IsReady||viewed!=runtime.Session.LocalBoard||runtime.Session.State.players[runtime.Session.LocalBoard].bot||runtime.Summary!=null&&(runtime.Summary.finished||runtime.Summary.players[runtime.Session.LocalBoard].eliminated);
         if(shop.IsSpectating!=readOnly)shop.SetSpectating(readOnly);
     }
     private void ApplyCurrent()
@@ -84,7 +96,7 @@ public sealed class MatchBoardView : MonoBehaviour
         var snapshot=runtime.GetBoard(viewed);IsReady=snapshot!=null&&snapshot.sequence>=requestedSequence;
         if(IsReady)
         {
-            visual.Apply(snapshot,runtime.Engine!=null?runtime.Engine.Rules.tickSeconds:.2f);
+            visual.Apply(snapshot,runtime.Engine!=null?runtime.Engine.Rules.tickSeconds:.2f*runtime.SimulationSpeed);
             if(viewed==runtime.Session.LocalBoard&&snapshot.sequence!=shopSequence){shopSequence=snapshot.sequence;shop.ApplyMatchState(snapshot);}
         }
     }
@@ -94,12 +106,13 @@ public sealed class MatchBoardView : MonoBehaviour
         if(player<0||player>=runtime.Session.PlayerCount||runtime.Session.Phase!=MatchSession.SessionPhase.Playing)return false;
         if(viewed>=0)cameraViews[viewed]=pan.CaptureView();
         viewed=player;requestedSequence=runtime.Summary?.sequence??0;runtime.Watch(player);
-        pan.RestoreView(cameraViews[player]);
+        if(map.GetComponent<SixPortalMap>()==null&&map.GetComponent<V2DetailScene>()==null)pan.RestoreView(cameraViews[player]);
+        else if(pan.ZoomLevel==2)pan.SetZoomLevel(1);
         ApplyCurrent();if(IsReady)pan.RefreshBounds();
         shop.SetSpectating(IsOffense||!IsReady||player!=runtime.Session.LocalBoard||runtime.Session.State.players[runtime.Session.LocalBoard].bot||runtime.Summary!=null&&(runtime.Summary.finished||runtime.Summary.players[runtime.Session.LocalBoard].eliminated));
         Debug.Log("MATCH_VIEW_CHANGED player="+player);return true;
     }
-    private void OnGUI(){if(camera!=null)visual?.DrawBars(camera);}
+    private void OnGUI(){if(presentationActive&&camera!=null)visual?.DrawBars(camera);}
     private void OnDestroy(){if(shop!=null)shop.SetSpectating(false);visual?.Dispose();if(hud!=null)Destroy(hud);}
 }
 

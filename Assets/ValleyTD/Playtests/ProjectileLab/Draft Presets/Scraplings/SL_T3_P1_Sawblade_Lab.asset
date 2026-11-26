@@ -1,0 +1,35 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: a14004fd69c568d449b440366303854f, type: 3}
+  m_Name: ScraplingSawspitter Lab
+  m_EditorClassIdentifier: 
+  shape: 0
+  visualPrefab: {fileID: 1000, guid: 77c4c02cb9739d3b694ee884002f3491, type: 3}
+  color: {r: .75, g: .6, b: .3, a: 1}
+  size: 0.45
+  speed: 14
+  arcHeight: 0
+  trailTime: 0.12
+  beamDuration: 0.15
+  fireInterval: 1.05
+  volleyCount: 1
+  spreadDegrees: 0
+  impactRadius: 0.3
+  impactDuration: 0.3
+  continueDistance: 3.0
+  satelliteCount: 7
+  cloudLobes: 18
+  cloudHeight: 1
+  cloudDuration: 2.8
+  groundImpact: 0
+  groundHeight: 0.03
+  visualSpinSpeed: 1100

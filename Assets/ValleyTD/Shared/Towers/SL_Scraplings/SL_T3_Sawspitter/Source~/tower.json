@@ -1,0 +1,39 @@
+{
+  "folder": "T3_Sawspitter",
+  "slug": "ScraplingSawspitter",
+  "name": "Scrapling Sawspitter",
+  "id": "scrapling_sawspitter",
+  "resource": "Towers/Scraplings/Sawspitter",
+  "kind": 33,
+  "card": 40,
+  "tier": 3,
+  "attack": 1,
+  "price": 18,
+  "affinity": 20,
+  "damage": 30,
+  "interval": 1.05,
+  "range": 4.8,
+  "splash": 1.15,
+  "pivot": [
+    0,
+    0.78,
+    0
+  ],
+  "occupant": [
+    -0.18,
+    1.2,
+    -0.12
+  ],
+  "muzzle": [
+    0.17,
+    0.06,
+    0.63
+  ],
+  "rotor": [
+    0.21,
+    1.1,
+    0.185
+  ],
+  "height": 1.6,
+  "description": "Spinning scrap saws pierce every creature along a fixed firing lane."
+}

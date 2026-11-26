@@ -93,7 +93,7 @@ namespace ValleyTD.ProjectileLab
             }
             else
             {
-                if (weapon != null && recoveryAge < .22f)
+                if (weapon != null && recoveryAge < weapon.RecoveryDuration)
                 {
                     recoveryAge += Time.deltaTime;
                     weapon.Recover(recoveryAge);

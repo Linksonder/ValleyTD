@@ -48,6 +48,13 @@ public sealed class WaveBalanceWindow : EditorWindow
         EditorGUILayout.LabelField("Wave Balance", EditorStyles.boldLabel);
         EditorGUILayout.HelpBox("Edit the authored wave recipes and review their total creatures, HP, and potential kill gold. Summaries use base monster stats.", MessageType.Info);
 
+        EditorGUILayout.PropertyField(settings.FindPropertyRelative("useStages"), new GUIContent("Use five-stage match"));
+        if(settings.FindPropertyRelative("useStages").boolValue)
+        {
+            EditorGUILayout.HelpBox("Each stage: 3 attacks, gift, 2 attacks, boss, portal. Wave is a 1-based recipe number from the table below. Seconds sets the attack duration, followed by Preparation. Enemies keep moving and later waves start on schedule. Gift rewards are configurable. Stage 5 is the final stage.", MessageType.Info);
+            EditorGUILayout.PropertyField(settings.FindPropertyRelative("stages"), new GUIContent("Stages and rounds"), true);
+        }
+        EditorGUILayout.PropertyField(serializedWave.FindProperty("maze"),new GUIContent("Maze, inventory and empowerment"),true);
         showSettings = EditorGUILayout.Foldout(showSettings, "Wave settings", true);
         if (showSettings)
         {

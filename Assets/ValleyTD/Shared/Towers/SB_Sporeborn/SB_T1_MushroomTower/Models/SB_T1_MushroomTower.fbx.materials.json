@@ -1,0 +1,256 @@
+{
+  "schemaVersion": 1,
+  "sourceBlend": "Assets/ValleyTD/Shared/Towers/SB_Sporeborn/SB_T1_MushroomTower/Source~/SB_T1_MushroomTower.blend",
+  "sourceSha256": "5480e50b551d1c8c0c559f8da014fccc39a9752e8912605e7ab8147b6689a8c6",
+  "modelSha256": "285b5e3e25e3d8dfeee3e5e95709f03dd94b4f891c38b9116dea7b51ead794a8",
+  "solidPanels": [],
+  "materials": [
+    {
+      "name": "Banner \u00b7 Plum",
+      "baseColorLinear": [
+        0.4399999976158142,
+        0.10000000149011612,
+        0.4300000071525574,
+        1.0
+      ],
+      "metallic": 0.0,
+      "roughness": 0.7200000286102295,
+      "alpha": 1.0,
+      "emissionLinear": [
+        0.0,
+        0.0,
+        0.0,
+        1
+      ],
+      "doubleSided": true
+    },
+    {
+      "name": "Cap \u00b7 Plum Shadow",
+      "baseColorLinear": [
+        0.25,
+        0.04500000178813934,
+        0.30000001192092896,
+        1.0
+      ],
+      "metallic": 0.0,
+      "roughness": 0.7200000286102295,
+      "alpha": 1.0,
+      "emissionLinear": [
+        0.0,
+        0.0,
+        0.0,
+        1
+      ],
+      "doubleSided": true
+    },
+    {
+      "name": "Cap \u00b7 Royal Violet",
+      "baseColorLinear": [
+        0.44999998807907104,
+        0.10999999940395355,
+        0.5,
+        1.0
+      ],
+      "metallic": 0.0,
+      "roughness": 0.7200000286102295,
+      "alpha": 1.0,
+      "emissionLinear": [
+        0.0,
+        0.0,
+        0.0,
+        1
+      ],
+      "doubleSided": true
+    },
+    {
+      "name": "Gills \u00b7 Amber Glow",
+      "baseColorLinear": [
+        1.0,
+        0.4699999988079071,
+        0.07500000298023224,
+        1.0
+      ],
+      "metallic": 0.0,
+      "roughness": 0.7200000286102295,
+      "alpha": 1.0,
+      "emissionLinear": [
+        0.3499999940395355,
+        0.1644999967813492,
+        0.02625000059604643,
+        1
+      ],
+      "doubleSided": true
+    },
+    {
+      "name": "Moss \u00b7 Fern",
+      "baseColorLinear": [
+        0.3100000023841858,
+        0.36000001430511475,
+        0.10999999940395355,
+        1.0
+      ],
+      "metallic": 0.0,
+      "roughness": 0.7200000286102295,
+      "alpha": 1.0,
+      "emissionLinear": [
+        0.0,
+        0.0,
+        0.0,
+        1
+      ],
+      "doubleSided": true
+    },
+    {
+      "name": "Nozzle \u00b7 Dark Interior",
+      "baseColorLinear": [
+        0.17000000178813934,
+        0.10000000149011612,
+        0.11999999731779099,
+        1.0
+      ],
+      "metallic": 0.0,
+      "roughness": 0.7200000286102295,
+      "alpha": 1.0,
+      "emissionLinear": [
+        0.0,
+        0.0,
+        0.0,
+        1
+      ],
+      "doubleSided": true
+    },
+    {
+      "name": "Rim \u00b7 Orchid",
+      "baseColorLinear": [
+        0.6499999761581421,
+        0.23999999463558197,
+        0.6600000262260437,
+        1.0
+      ],
+      "metallic": 0.0,
+      "roughness": 0.7200000286102295,
+      "alpha": 1.0,
+      "emissionLinear": [
+        0.0,
+        0.0,
+        0.0,
+        1
+      ],
+      "doubleSided": true
+    },
+    {
+      "name": "Spots \u00b7 Soft Ivory",
+      "baseColorLinear": [
+        0.9399999976158142,
+        0.8700000047683716,
+        0.7799999713897705,
+        1.0
+      ],
+      "metallic": 0.0,
+      "roughness": 0.7200000286102295,
+      "alpha": 1.0,
+      "emissionLinear": [
+        0.0,
+        0.0,
+        0.0,
+        1
+      ],
+      "doubleSided": true
+    },
+    {
+      "name": "Stem \u00b7 Golden Highlight",
+      "baseColorLinear": [
+        0.949999988079071,
+        0.8100000023841858,
+        0.6299999952316284,
+        1.0
+      ],
+      "metallic": 0.0,
+      "roughness": 0.7200000286102295,
+      "alpha": 1.0,
+      "emissionLinear": [
+        0.0,
+        0.0,
+        0.0,
+        1
+      ],
+      "doubleSided": true
+    },
+    {
+      "name": "Stem \u00b7 Warm Cream",
+      "baseColorLinear": [
+        0.949999988079071,
+        0.8600000143051147,
+        0.7799999713897705,
+        1.0
+      ],
+      "metallic": 0.0,
+      "roughness": 0.7200000286102295,
+      "alpha": 1.0,
+      "emissionLinear": [
+        0.0,
+        0.0,
+        0.0,
+        1
+      ],
+      "doubleSided": true
+    },
+    {
+      "name": "Stone \u00b7 Warm Slate",
+      "baseColorLinear": [
+        0.27000001072883606,
+        0.28999999165534973,
+        0.27000001072883606,
+        1.0
+      ],
+      "metallic": 0.0,
+      "roughness": 0.7200000286102295,
+      "alpha": 1.0,
+      "emissionLinear": [
+        0.0,
+        0.0,
+        0.0,
+        1
+      ],
+      "doubleSided": true
+    },
+    {
+      "name": "Timber \u00b7 Bark",
+      "baseColorLinear": [
+        0.4000000059604645,
+        0.1899999976158142,
+        0.07500000298023224,
+        1.0
+      ],
+      "metallic": 0.0,
+      "roughness": 0.7200000286102295,
+      "alpha": 1.0,
+      "emissionLinear": [
+        0.0,
+        0.0,
+        0.0,
+        1
+      ],
+      "doubleSided": true
+    },
+    {
+      "name": "Timber \u00b7 Golden Edge",
+      "baseColorLinear": [
+        0.6600000262260437,
+        0.36000001430511475,
+        0.14000000059604645,
+        1.0
+      ],
+      "metallic": 0.0,
+      "roughness": 0.7200000286102295,
+      "alpha": 1.0,
+      "emissionLinear": [
+        0.0,
+        0.0,
+        0.0,
+        1
+      ],
+      "doubleSided": true
+    }
+  ]
+}

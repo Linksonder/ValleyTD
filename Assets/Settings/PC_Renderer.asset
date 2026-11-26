@@ -27,7 +27,8 @@ MonoBehaviour:
   m_RendererFeatures:
   - {fileID: 7833122117494664109}
   - {fileID: 8800925685482395014}
-  m_RendererFeatureMap: ad6b866f10d7b46c
+  - {fileID: 8800925685482395015}
+  m_RendererFeatureMap: ad6b866f10d7b46c8615ca19482b237a8715ca19482b237a
   m_UseNativeRenderPass: 1
   postProcessData: {fileID: 11400000, guid: 41439944d30ece34e96484bdb6645b55, type: 2}
   m_AssetVersion: 2
@@ -66,15 +67,15 @@ MonoBehaviour:
   m_EditorClassIdentifier: 
   m_Active: 1
   m_Settings:
-    AOMethod: 0
+    AOMethod: 1
     Downsample: 0
     AfterOpaque: 0
     Source: 1
     NormalSamples: 1
-    Intensity: 1.6
-    DirectLightingStrength: 0.85
-    Radius: 0.09
-    Samples: 0
+    Intensity: 0.4
+    DirectLightingStrength: 0.1
+    Radius: 0.16
+    Samples: 1
     BlurQuality: 0
     Falloff: 100
     SampleCount: -1
@@ -106,4 +107,24 @@ MonoBehaviour:
   passMaterial: {fileID: 2100000, guid: 493c0d8d6111c2b469c0cee0c8735941, type: 2}
   passIndex: 0
   bindDepthStencilAttachment: 0
+  m_Version: 1
+--- !u!114 &8800925685482395015
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 422fcb30e9854393bf70e5cb45980012, type: 3}
+  m_Name: Atmospheric Background
+  m_EditorClassIdentifier:
+  m_Active: 1
+  injectionPoint: 450
+  fetchColorBuffer: 0
+  requirements: 0
+  passMaterial: {fileID: 2100000, guid: 216c8dbb643f4f1dbeffe3a64e380c9b, type: 2}
+  passIndex: 0
+  bindDepthStencilAttachment: 1
   m_Version: 1

@@ -24,6 +24,8 @@ public sealed class ProjectilePresetEditor : Editor
         {
             Field("shape", "Type");
             Field("visualPrefab", "Visual Prefab");
+            if(serializedObject.FindProperty("visualPrefab").objectReferenceValue!=null)
+                Field("visualSpinSpeed", "Visual Spin (degrees/s)");
             if (shape.enumValueIndex == (int)ProjectilePreset.Shape.Arrow || mixed)
                 Field("heavyArrow", "Ballista Javelin");
             Field("color", "Color");

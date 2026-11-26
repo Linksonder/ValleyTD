@@ -4,81 +4,35 @@ using UnityEngine;
 [RequireComponent(typeof(ModularTower))]
 public sealed class ArrowTower : MonoBehaviour
 {
-    private const int RangeCircleSegments = 64;
     [SerializeField, Min(1)] private int damage = 20;
-    [SerializeField, Min(0.1f)] private float range = 4f;
+    [SerializeField, Min(0)] private int range = 4;
     [SerializeField, Min(0.1f)] private float shotsPerSecond = 1f;
     [SerializeField, Min(0.1f)] private float arrowSpeed = 10f;
-    private static ArrowTower selectedForRange;
     private ModularTower tower;
+    private TowerWeaponView weapon;
+    private ValleyTD.Match.TowerFormDefinition scraplingAttack;
+    [SerializeField, Min(0), Tooltip("Number of inner hex rings excluded from targeting.")] private int minimumRange;
+    private ValleyTD.Match.TowerFormDefinition Definition=>(tower!=null?tower:GetComponent<ModularTower>()).Stats;
+    public int MaximumRange=>Definition?.range??range;
+    public int MinimumRange=>Mathf.Clamp(Definition?.minimumRange??minimumRange,0,MaximumRange);
     private EnemyHealth target;
     private float nextShot;
-    private LineRenderer rangeCircle;
-    private Material rangeMaterial;
+    private TowerBuffReceiver buffs;
+    public float EffectiveShotsPerSecond=>(Definition!=null?1f/Mathf.Max(.01f,Definition.interval):shotsPerSecond)*(1+(buffs!=null?buffs.AttackSpeedBonus:0));
+    public int EffectiveDamage=>Mathf.RoundToInt((Definition?.damage??damage)*(1+(buffs!=null?buffs.DamageBonus:0)));
 
-    private void Awake() => tower = GetComponent<ModularTower>();
-
-    public static void SetRangeSelected(ArrowTower selected)
+    private void Awake()
     {
-        if (selectedForRange == selected) return;
-        if (selectedForRange != null) selectedForRange.ShowRange(false);
-        selectedForRange = selected;
-        if (selectedForRange != null) selectedForRange.ShowRange(true);
-    }
-
-    private void LateUpdate()
-    {
-        if (rangeCircle == null || !rangeCircle.enabled) return;
-        Vector3 center = transform.position + Vector3.up * 0.06f;
-        for (int i = 0; i < RangeCircleSegments; i++)
-        {
-            float angle = i * Mathf.PI * 2f / RangeCircleSegments;
-            rangeCircle.SetPosition(i, center + new Vector3(Mathf.Cos(angle) * range, 0f, Mathf.Sin(angle) * range));
-        }
-    }
-
-    private void ShowRange(bool visible)
-    {
-        if (visible && rangeCircle == null)
-        {
-            Material template = Resources.Load<Material>("GameplayUnlit");
-            if (template == null)
-            {
-                Debug.LogWarning("The GameplayUnlit material is required to show tower range.", this);
-                return;
-            }
-
-            var indicator = new GameObject("Tower Range Indicator");
-            indicator.transform.SetParent(transform, false);
-            rangeCircle = indicator.AddComponent<LineRenderer>();
-            rangeCircle.useWorldSpace = true;
-            rangeCircle.loop = true;
-            rangeCircle.positionCount = RangeCircleSegments;
-            rangeCircle.startWidth = rangeCircle.endWidth = 0.035f;
-            rangeMaterial = new Material(template) { color = new Color(1f, 0.72f, 0.22f, 0.9f) };
-            rangeCircle.sharedMaterial = rangeMaterial;
-            rangeCircle.enabled = false;
-        }
-
-        if (rangeCircle != null) rangeCircle.enabled = visible;
-    }
-
-    private void OnDisable()
-    {
-        if (selectedForRange == this) SetRangeSelected(null);
-    }
-
-    private void OnDestroy()
-    {
-        if (rangeMaterial != null) Destroy(rangeMaterial);
+        tower=GetComponent<ModularTower>();weapon=GetComponent<TowerWeaponView>();buffs=TowerBuffReceiver.Ensure(gameObject);
+        var kind=TowerIdentity.Read(tower);
+        if(kind==ValleyTD.Match.TowerKind.ScraplingBoomcannon||kind==ValleyTD.Match.TowerKind.ScraplingSawspitter)
+            scraplingAttack=new ValleyTD.Match.TowerProgressionSettings().Find(kind);
     }
 
     private bool InRange(EnemyHealth enemy)
     {
         if (enemy == null || !enemy.IsAlive) return false;
-        Vector3 offset = enemy.transform.position - transform.position;
-        offset.y = 0f;
-        return offset.sqrMagnitude <= range * range;
+        return TowerRange.Contains(transform,enemy.transform.position,MaximumRange,MinimumRange);
     }
 
     private void Update()
@@ -96,15 +50,21 @@ public sealed class ArrowTower : MonoBehaviour
                 target = enemy;
             }
         }
-        if (target == null || Time.time < nextShot) return;
-        Vector3 origin = tower.OccupantSocket != null ? tower.OccupantSocket.position : transform.position + Vector3.up;
-        ArrowProjectile.Launch(origin + Vector3.up * 0.15f, target, damage, arrowSpeed, transform);
-        nextShot = Time.time + 1f / Mathf.Max(0.1f, shotsPerSecond);
+        if (weapon != null) weapon.Step(Time.deltaTime);
+        if(target==null){nextShot=Time.time;return;}
+        if (weapon != null)
+        {
+            weapon.Aim(target.transform.position);
+        }
+        if(Time.time<nextShot)return;
+        if(weapon!=null&&weapon.UsesSmoothAim&&!weapon.IsAimed)return;
+        Vector3 origin = weapon != null && weapon.Muzzle != null ? weapon.Muzzle.position :
+            tower.OccupantSocket != null ? tower.OccupantSocket.position + Vector3.up * .15f : transform.position + Vector3.up * 1.15f;
+        ArrowProjectile.Launch(origin, target, EffectiveDamage, arrowSpeed, transform, Definition??scraplingAttack);
+        weapon?.PlayShot();
+        float interval=1f/Mathf.Max(.1f,EffectiveShotsPerSecond);
+        nextShot=nextShot>Time.time-interval?nextShot+interval:Time.time+interval;
     }
 
-    private void OnDrawGizmosSelected()
-    {
-        Gizmos.color = new Color(1f, 0.75f, 0.2f, 0.6f);
-        Gizmos.DrawWireSphere(transform.position, range);
-    }
+
 }

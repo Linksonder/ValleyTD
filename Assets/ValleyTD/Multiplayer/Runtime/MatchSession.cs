@@ -23,7 +23,7 @@ public sealed class MatchSession : MonoBehaviour
     [Serializable] private sealed class ReadyCommand { public bool ready; }
     private const string StateMessage="match.lobby.v25",ReadyMessage="match.ready.v25",Protocol="valley-match/25:";
     private string compatibilityToken;
-    [SerializeField] private string boardScene="TowerDefenseMap",boardRevision="development";
+    [SerializeField] private string boardScene="TowerDefenseV2",boardRevision="development";
     [SerializeField] private ushort defaultPort=7777;
     [SerializeField] private MatchRules rules=new MatchRules();
     [SerializeField,Tooltip("New seed for each normal match. Disable to replay Rules.seed.")] private bool randomizeSeed=true;
@@ -40,6 +40,7 @@ public sealed class MatchSession : MonoBehaviour
     private GUIStyle titleStyle,bodyStyle,buttonStyle,fieldStyle,menuStyle;
     public SessionPhase Phase=>state.phase;
     public int PlayerCount=>state.players.Length;
+    private int Capacity=>6;
     public int LocalBoard=>localSimulation?0:network!=null&&network.IsConnectedClient?state.players.FirstOrDefault(p=>!p.bot&&p.clientId==network.LocalClientId)?.board??-1:-1;
     public bool IsAuthority=>localSimulation||(network!=null&&network.IsServer);
     public NetworkManager Net=>network;
@@ -48,7 +49,7 @@ public sealed class MatchSession : MonoBehaviour
     public MatchRuntime Runtime=>runtime;
     internal void StartDirectSolo(Scene scene)
     {
-        localSimulation=true;directSoloScene=true;ChooseSeed();
+        localSimulation=true;directSoloScene=true;boardScene=scene.name;ChooseSeed();
         state=new LobbyState{phase=SessionPhase.Playing,matchId=Guid.NewGuid().ToString("N"),players=new[]{new Player{board=0,ready=true}}};
         runtime=gameObject.AddComponent<MatchRuntime>();
         try{runtime.Initialize(this,scene);}catch(Exception e){Debug.LogException(e);Failure("Solo could not initialize: "+e.Message);}
@@ -67,7 +68,7 @@ public sealed class MatchSession : MonoBehaviour
         string port=Argument(args,"--td-port");if(port!=null)portText=port;
         if(float.TryParse(Argument(args,"--td-exit-after"),NumberStyles.Float,CultureInfo.InvariantCulture,out float seconds))exitAt=Time.unscaledTime+seconds;
         if(args.Contains("--td-host"))StartHost();string join=Argument(args,"--td-join");if(join!=null){address=join;Join();}
-        if(args.Contains("--td-bots"))StartSimulation(8,args.Contains("--td-all-bots"));
+        if(args.Contains("--td-bots"))StartSimulation(Capacity,args.Contains("--td-all-bots"));
         if(args.Contains("--td-solo"))StartSimulation(1);
     }
     private static string Argument(string[] args,string key){int i=Array.IndexOf(args,key);return i>=0&&i+1<args.Length?args[i+1]:null;}
@@ -78,7 +79,7 @@ public sealed class MatchSession : MonoBehaviour
         if(!ushort.TryParse(portText,out ushort port)||port==0){status="Enter a port from 1 to 65535.";return false;}
         address=address.Trim();if(address.Length==0){status="Enter the host address.";return false;}
         localSimulation=false;pending.Clear();registered=false;
-        try{var catalog=Resources.Load<MonsterCatalogAsset>("Monsters/MonsterCatalog");if(catalog==null)throw new InvalidOperationException("Monster catalog is missing.");compatibilityToken=Protocol+boardRevision+":"+catalog.CompatibilityHash()+":"+BalanceSimulation.Hash(JsonUtility.ToJson(WaveSettingsAsset.LoadSettings()))+":"+TowerProgressionAsset.Load().CompatibilityHash();}
+        try{var catalog=Resources.Load<MonsterCatalogAsset>("Monsters/MonsterCatalog");if(catalog==null)throw new InvalidOperationException("Monster catalog is missing.");compatibilityToken=Protocol+boardRevision+":six-ring-v1"+":"+catalog.CompatibilityHash()+":"+BalanceSimulation.Hash(JsonUtility.ToJson(WaveSettingsAsset.LoadSettings()))+":"+TowerProgressionAsset.Load().CompatibilityHash();}
         catch(Exception e){status=e.Message;return false;}
         network.NetworkConfig.ConnectionData=Encoding.UTF8.GetBytes(compatibilityToken);transport.SetConnectionData(address,port,"0.0.0.0");
         state=new LobbyState{phase=SessionPhase.Connecting};status="Connecting…";deadline=Time.unscaledTime+12;return true;
@@ -95,19 +96,19 @@ public sealed class MatchSession : MonoBehaviour
     }
     public bool StartSimulation(int count,bool allBots=false)
     {
-        if(count<1||count>8||network.IsListening||boardLoading||returnPending||closing||state.phase!=SessionPhase.Menu)return false;
+        if(count<1||count>Capacity||network.IsListening||boardLoading||returnPending||closing||state.phase!=SessionPhase.Menu)return false;
         ChooseSeed();
         localSimulation=true;state=new LobbyState{phase=SessionPhase.Lobby,matchId=Guid.NewGuid().ToString("N"),players=Enumerable.Range(0,count).Select(i=>new Player{board=i,bot=allBots||i>0,ready=true,clientId=(ulong)i}).ToArray()};
         return StartMatch();
     }
     public bool AddBot()
     {
-        if(!network.IsServer||state.phase!=SessionPhase.Lobby||PlayerCount+pending.Count>=8)return false;
+        if(!network.IsServer||state.phase!=SessionPhase.Lobby||PlayerCount+pending.Count>=Capacity)return false;
         var list=state.players.ToList();list.Add(new Player{board=list.Count,bot=true,ready=true,clientId=ulong.MaxValue-(ulong)list.Count});state.players=list.ToArray();Broadcast();return true;
     }
     public bool StartMatch()
     {
-        if(!IsAuthority||state.phase!=SessionPhase.Lobby||pending.Count>0||PlayerCount<(localSimulation?1:2)||PlayerCount>8||!state.players.All(p=>p.ready))return false;
+        if(!IsAuthority||state.phase!=SessionPhase.Lobby||pending.Count>0||PlayerCount<(localSimulation?1:2)||PlayerCount>Capacity||!state.players.All(p=>p.ready))return false;
         state.phase=SessionPhase.Playing;Broadcast();Debug.Log("MATCH_STARTED players="+PlayerCount+" seed="+rules.seed);return true;
     }
     private void Register()
@@ -118,7 +119,7 @@ public sealed class MatchSession : MonoBehaviour
     private void Approve(NetworkManager.ConnectionApprovalRequest request,NetworkManager.ConnectionApprovalResponse response)
     {
         bool host=request.ClientNetworkId==0,compatible=Encoding.UTF8.GetString(request.Payload??Array.Empty<byte>())==compatibilityToken;
-        response.Approved=compatible&&(host||(state.phase==SessionPhase.Lobby&&PlayerCount+pending.Count<8));response.CreatePlayerObject=false;response.Pending=false;
+        response.Approved=compatible&&(host||(state.phase==SessionPhase.Lobby&&PlayerCount+pending.Count<Capacity));response.CreatePlayerObject=false;response.Pending=false;
         response.Reason=compatible?"Match full or already started.":"Different game version or map. Use the same version.";
         if(response.Approved&&!host)pending.Add(request.ClientNetworkId);
     }
@@ -154,14 +155,14 @@ public sealed class MatchSession : MonoBehaviour
         try
         {
             reader.ReadValueSafe(out string json);var update=JsonUtility.FromJson<LobbyState>(json);
-            if(update==null||update.players==null||update.players.Length>8||update.players.Where((p,i)=>p==null||p.board!=i).Any())return;ApplyState(update);
+            if(update==null||update.players==null||update.players.Length>Capacity||update.players.Where((p,i)=>p==null||p.board!=i).Any())return;ApplyState(update);
         }
         catch(Exception e){Debug.LogWarning(e.Message);}
     }
     private void ApplyState(LobbyState update)
     {
         state=update;
-        if(state.phase==SessionPhase.Lobby)status=PlayerCount+" / 8 spelers verbonden";
+        if(state.phase==SessionPhase.Lobby)status=PlayerCount+" / "+Capacity+" spelers verbonden";
         if(state.phase==SessionPhase.Playing&&runtime==null&&!boardLoading)StartCoroutine(LoadBoard());
         if(state.phase==SessionPhase.Ended){status=state.reason;StopBoard();}
     }
@@ -238,12 +239,13 @@ public sealed class MatchSession : MonoBehaviour
         }
         var old=GUI.color;GUI.color=new Color(.025f,.045f,.05f);GUI.DrawTexture(new Rect(0,0,Screen.width,Screen.height),Texture2D.whiteTexture);GUI.color=old;
         float width=Mathf.Min(460,Screen.width-24),height=Mathf.Min(640,Screen.height-24);GUILayout.BeginArea(new Rect((Screen.width-width)/2,(Screen.height-height)/2,width,height),menuStyle);
-        GUILayout.Label("VALLEY BATTLES",titleStyle);GUILayout.Label("BUILD YOUR DEFENSE. BREAK THEIR LINE.",bodyStyle);GUILayout.Space(12);GUILayout.Label("Playtest 23 · 14 Nov · "+rules.startingGold+" start gold · "+rules.buildSeconds+"s build",bodyStyle);GUI.enabled=!returnPending;
+        GUILayout.Label("VALLEY BATTLES",titleStyle);GUILayout.Label("BUILD YOUR DEFENSE. BREAK THEIR LINE.",bodyStyle);GUILayout.Space(12);GUILayout.Label("Up to 6 players · "+rules.startingGold+" start gold · "+rules.buildSeconds+"s build",bodyStyle);GUI.enabled=!returnPending;
         if(state.phase==SessionPhase.Menu)
         {
             GUILayout.Label("Host address",bodyStyle);address=GUILayout.TextField(address,64,fieldStyle);GUILayout.Label("Port",bodyStyle);portText=GUILayout.TextField(portText,5,fieldStyle);
             if(GUILayout.Button("Host LAN match",buttonStyle))StartHost();if(GUILayout.Button("Join match",buttonStyle))Join();
-            if(GUILayout.Button("You + 7 bots",buttonStyle))StartSimulation(8);if(GUILayout.Button("Watch 8 bots",buttonStyle))StartSimulation(8,true);
+            int practiceCount=Capacity;
+            if(GUILayout.Button("You + "+(practiceCount-1)+" bots",buttonStyle))StartSimulation(practiceCount);if(GUILayout.Button("Watch "+practiceCount+" bots",buttonStyle))StartSimulation(practiceCount,true);
             if(GUILayout.Button("Solo",buttonStyle))StartSimulation(1);
             GUILayout.Space(10);GUILayout.Label("Host a LAN match, join your friends, or practice with bots.",bodyStyle);
             GUILayout.Space(8);if(GUILayout.Button("Quit Game",buttonStyle))QuitGame();
@@ -258,7 +260,7 @@ public sealed class MatchSession : MonoBehaviour
                 var me=state.players.FirstOrDefault(p=>!p.bot&&p.clientId==network.LocalClientId);if(me!=null&&GUILayout.Button(me.ready?"Niet ready":"Ready",buttonStyle))SetReady(!me.ready);
                 if(network.IsServer)
                 {
-                    GUI.enabled=PlayerCount+pending.Count<8;if(GUILayout.Button("+ Bot",buttonStyle))AddBot();
+                    GUI.enabled=PlayerCount+pending.Count<Capacity;if(GUILayout.Button("+ Bot",buttonStyle))AddBot();
                     GUI.enabled=PlayerCount>=2&&state.players.All(p=>p.ready);if(GUILayout.Button("Start match",buttonStyle))StartMatch();GUI.enabled=true;
                 }
             }
@@ -267,7 +269,3 @@ public sealed class MatchSession : MonoBehaviour
         GUI.enabled=true;GUILayout.EndArea();
     }
 }
-
-
-
-

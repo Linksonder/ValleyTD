@@ -9,8 +9,11 @@ EditorBuildSettings:
     path: Assets/ValleyTD/Multiplayer/Scenes/Multiplayer.unity
     guid: 3c10907a69217de488aefe1d0469f74e
   - enabled: 1
-    path: Assets/ValleyTD/Shared/Map/Scenes/TowerDefenseMap.unity
-    guid: 913ecd47baa7a0c418c5b4a29c06e8b0
+    path: Assets/ValleyTD/Multiplayer/V2/Scenes/TowerDefenseV2.unity
+    guid: da0f8308cd0e7464294f4e53819f6746
+  - enabled: 1
+    path: Assets/ValleyTD/Multiplayer/V2/Scenes/TowerDefenseV2Overview.unity
+    guid: 08bb9a50a2b86254ba95f4e263744ea1
   m_configObjects:
     com.unity.input.settings.actions: {fileID: -944628639613478452, guid: 052faaac586de48259a63d0c4782560b, type: 3}
   m_UseUCBPForAssetBundles: 0

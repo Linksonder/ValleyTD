@@ -18,7 +18,7 @@ namespace ValleyTD.Match.Tests
         {
             int available=Enumerable.Range(0,b.Heights.Length).Where(b.CanBuild).DefaultIfEmpty(-1).First();
             if(available>=0)return available;
-            Assert.That(b.OpenHexBox(),Is.True);
+            b.ClaimGift();Assert.That(b.OpenHexBox(),Is.True);
             Assert.That(b.ChooseHexPiece(b.HexBoxChoices.First(b.HasHexPiecePlacement)),Is.True);
             Assert.That(b.PlaceHexPiece(Enumerable.Range(0,b.Heights.Length).First(b.CanPlaceHexPiece)),Is.True);
             return Enumerable.Range(0,b.Heights.Length).First(b.CanBuild);
@@ -65,8 +65,8 @@ namespace ValleyTD.Match.Tests
         [Test]
         public void RosterContainsTheTwoAdditionalJusticarForms()
         {
-            var settings=TowerProgressionAsset.Load().CreateSettings();settings.Validate();Assert.That(settings.forms.Length,Is.EqualTo(28));
-            for(int trait=0;trait<4;trait++)
+            var settings=TowerProgressionAsset.Load().CreateSettings();settings.Validate();Assert.That(settings.forms.Length,Is.EqualTo(31));
+            for(int trait=0;trait<TowerStats.TraitCount;trait++)
             {
                 var forms=settings.forms.Where(f=>f.trait==trait&&TowerProgressionSettings.IsPlayableCard(f.card)).OrderBy(f=>f.affinityRequired).ToArray();
                 Assert.That(forms.Select(f=>f.affinityRequired),Is.EqualTo(trait==2?new[]{0}:new[]{0,10,20}));
@@ -74,6 +74,20 @@ namespace ValleyTD.Match.Tests
             }
             foreach(var f in TowerProgressionAsset.Load().Forms){Assert.That(f.Prefab,Is.Not.Null);Assert.That(f.Prefab.GetComponentsInChildren<Renderer>(),Is.Not.Empty);}
             var copy=settings.Copy();copy.forms[0].damage=999;Assert.That(settings.forms[0].damage,Is.Not.EqualTo(999));
+        }
+        [Test]
+        public void ScraplingsUsesItsOwnAffinityAndShards()
+        {
+            var b=Board();int cell=Build(b,OfferKind.ScraplingBoltwatch);
+            Assert.That(b.TowerKinds[cell],Is.EqualTo(TowerKind.ScraplingBoltwatch));
+            Assert.That(b.TraitAffinities[4],Is.EqualTo(1));
+            Assert.That(b.OfferUsable(OfferKind.ScraplingsShard),Is.False);
+            Assert.That(BoardSimulation.IsShard(OfferKind.HexBox),Is.False);
+            Assert.That(BoardSimulation.ShardCard(4),Is.EqualTo(OfferKind.ScraplingsShard));
+            b.TraitShards[3]=100;Assert.That(b.Upgrade(cell),Is.False);
+            b.TraitShards[4]=1;Assert.That(b.Upgrade(cell),Is.True);
+            Assert.That(b.TraitShards[3],Is.EqualTo(100));
+            Assert.That(b.TraitShards[4],Is.Zero);
         }
         [Test]
         public void SporebornIsAStarterWithoutUpgrades()

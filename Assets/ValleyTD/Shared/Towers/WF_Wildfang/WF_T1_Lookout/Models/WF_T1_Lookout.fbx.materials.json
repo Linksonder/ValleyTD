@@ -1,0 +1,161 @@
+{
+  "schemaVersion": 1,
+  "sourceBlend": "Assets/ValleyTD/Shared/Towers/WF_Wildfang/WF_T1_Lookout/Source~/WF_T1_Lookout.blend",
+  "sourceSha256": "185c2f08f29da24db42078a48507669ec09079b0280f57bffe950c3fe08f4408",
+  "modelSha256": "8c6a6c8caaa6d5fa583f7fc1ca2e5b40abc2f663b68924f3e5dbfba49a973491",
+  "solidPanels": [],
+  "materials": [
+    {
+      "name": "Bark",
+      "baseColorLinear": [
+        0.20000000298023224,
+        0.08500000089406967,
+        0.02500000037252903,
+        1.0
+      ],
+      "metallic": 0.0,
+      "roughness": 0.8500000238418579,
+      "alpha": 1.0,
+      "emissionLinear": [
+        0.0,
+        0.0,
+        0.0,
+        1
+      ],
+      "doubleSided": true
+    },
+    {
+      "name": "Bone",
+      "baseColorLinear": [
+        0.8799999952316284,
+        0.7400000095367432,
+        0.4300000071525574,
+        1.0
+      ],
+      "metallic": 0.0,
+      "roughness": 0.8500000238418579,
+      "alpha": 1.0,
+      "emissionLinear": [
+        0.0,
+        0.0,
+        0.0,
+        1
+      ],
+      "doubleSided": true
+    },
+    {
+      "name": "Cloth",
+      "baseColorLinear": [
+        0.550000011920929,
+        0.07500000298023224,
+        0.03500000014901161,
+        1.0
+      ],
+      "metallic": 0.0,
+      "roughness": 0.8500000238418579,
+      "alpha": 1.0,
+      "emissionLinear": [
+        0.0,
+        0.0,
+        0.0,
+        1
+      ],
+      "doubleSided": true
+    },
+    {
+      "name": "Endgrain",
+      "baseColorLinear": [
+        0.6800000071525574,
+        0.38999998569488525,
+        0.11999999731779099,
+        1.0
+      ],
+      "metallic": 0.0,
+      "roughness": 0.8500000238418579,
+      "alpha": 1.0,
+      "emissionLinear": [
+        0.0,
+        0.0,
+        0.0,
+        1
+      ],
+      "doubleSided": true
+    },
+    {
+      "name": "Leaf",
+      "baseColorLinear": [
+        0.23999999463558197,
+        0.4000000059604645,
+        0.054999999701976776,
+        1.0
+      ],
+      "metallic": 0.0,
+      "roughness": 0.8500000238418579,
+      "alpha": 1.0,
+      "emissionLinear": [
+        0.0,
+        0.0,
+        0.0,
+        1
+      ],
+      "doubleSided": true
+    },
+    {
+      "name": "Rope",
+      "baseColorLinear": [
+        0.7200000286102295,
+        0.4699999988079071,
+        0.12999999523162842,
+        1.0
+      ],
+      "metallic": 0.0,
+      "roughness": 0.8500000238418579,
+      "alpha": 1.0,
+      "emissionLinear": [
+        0.0,
+        0.0,
+        0.0,
+        1
+      ],
+      "doubleSided": true
+    },
+    {
+      "name": "Stone",
+      "baseColorLinear": [
+        0.25,
+        0.28999999165534973,
+        0.25,
+        1.0
+      ],
+      "metallic": 0.0,
+      "roughness": 0.8500000238418579,
+      "alpha": 1.0,
+      "emissionLinear": [
+        0.0,
+        0.0,
+        0.0,
+        1
+      ],
+      "doubleSided": true
+    },
+    {
+      "name": "Wood",
+      "baseColorLinear": [
+        0.47999998927116394,
+        0.23499999940395355,
+        0.06499999761581421,
+        1.0
+      ],
+      "metallic": 0.0,
+      "roughness": 0.8500000238418579,
+      "alpha": 1.0,
+      "emissionLinear": [
+        0.0,
+        0.0,
+        0.0,
+        1
+      ],
+      "doubleSided": true
+    }
+  ]
+}

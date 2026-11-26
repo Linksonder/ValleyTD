@@ -26,6 +26,7 @@ public sealed class EnemyHealth : MonoBehaviour
     public void TakeDamage(int damage, Transform source)
     {
         if (!IsAlive || damage <= 0) return;
+        damage=Mathf.RoundToInt(damage*SunspireBeaconTower.DamageMultiplierFor(this,source));
         int applied = Mathf.Min(CurrentHealth, damage);
         CurrentHealth = Mathf.Max(0, CurrentHealth - damage);
         if (source != null) TowerHit?.Invoke(source, applied, CurrentHealth == 0);

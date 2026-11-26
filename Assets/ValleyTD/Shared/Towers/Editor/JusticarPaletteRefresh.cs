@@ -21,7 +21,7 @@ public static class JusticarPaletteRefresh
 
     public static void Refresh()
     {
-        const string folder = "Assets/ValleyTD/Shared/Towers/Justicars/Shared/Materials/Palette/";
+        const string folder = "Assets/ValleyTD/Shared/Towers/JC_Justicars/Shared/Materials/Palette/";
         foreach (var name in new[] { "Justicar Limestone", "Justicar Limestone Shade", "Justicar Limestone Edge", "Justicar Gold", "Justicar Gold Highlight" })
         {
             var material = AssetDatabase.LoadAssetAtPath<Material>(folder + name + ".mat");
@@ -29,8 +29,8 @@ public static class JusticarPaletteRefresh
             JusticarWatchtowerAssets.ResolveMaterial(material);
         }
         AssetDatabase.SaveAssets();
-        JusticarWatchtowerAssets.CapturePreview("Assets/ValleyTD/Shared/Towers/Justicars/Watchtower/JusticarWatchtower.prefab", "artifacts/JusticarStoneCheck.png");
-        JusticarWatchtowerAssets.CapturePreview("Assets/ValleyTD/Shared/Towers/Justicars/SunspireBeacon/SunspireBeacon.prefab", "artifacts/SunspireStoneCheck.png");
-        JusticarWatchtowerAssets.CapturePreview("Assets/ValleyTD/Shared/Towers/Justicars/SanctuaryOfGrace/SanctuaryOfGrace.prefab", "artifacts/SanctuaryStoneCheck.png");
+        JusticarWatchtowerAssets.CapturePreview("Assets/ValleyTD/Shared/Towers/JC_Justicars/JC_T1_Watchtower/JC_T1_Watchtower.prefab", "artifacts/JusticarStoneCheck.png");
+        JusticarWatchtowerAssets.CapturePreview("Assets/ValleyTD/Shared/Towers/JC_Justicars/JC_T2_SunspireBeacon/JC_T2_SunspireBeacon.prefab", "artifacts/SunspireStoneCheck.png");
+        JusticarWatchtowerAssets.CapturePreview("Assets/ValleyTD/Shared/Towers/JC_Justicars/JC_T3_SanctuaryOfGrace/JC_T3_SanctuaryOfGrace.prefab", "artifacts/SanctuaryStoneCheck.png");
     }
 }

@@ -41,6 +41,9 @@ MonoBehaviour:
   - {fileID: 11400000, guid: 077b4b6ed886a594a91be637fa7519c1, type: 2}
   - {fileID: 11400000, guid: 3538c5875a054c7479289e154ef30859, type: 2}
   - {fileID: 11400000, guid: 876becff20fdeaf4a916e771403d14a0, type: 2}
+  - {fileID: 11400000, guid: 01917cb8ece4fe9cf7a9fe44ee92b00e, type: 2}
+  - {fileID: 11400000, guid: af9b1051b1053e3752a37d47bc9168d2, type: 2}
+  - {fileID: 11400000, guid: 07cc1e5c4cdd660e534665479fd5874d, type: 2}
   shardsPerLevel: 0200000005000000
   damageByLevel:
   - 1

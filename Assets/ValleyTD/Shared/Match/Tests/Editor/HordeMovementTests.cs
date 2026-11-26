@@ -22,6 +22,39 @@ namespace ValleyTD.Match.Tests
             }
         }
         [Test]
+        public void ClearRoadPullsAnOffCentreUnitBackToTheMiddle()
+        {
+            var board=new BoardSimulation(Map(1,20),new MatchRules(),1);
+            board.Spawn(1,-1);var unit=board.Minions[0];
+            unit.position=board.Definition.Ground(unit.cell)+Vector3.right*.3f;
+            unit.lane=.8f;
+            for(int tick=0;tick<100;tick++)board.Tick(.05f);
+            Assert.That(Mathf.Abs(unit.position.x),Is.LessThan(.08f));
+        }
+        [Test]
+        public void EqualSpeedUnitsWithRoomStayInTheCentreQueue()
+        {
+            var board=new BoardSimulation(Map(1,20),new MatchRules(),1);
+            board.Spawn(1,-1);board.Spawn(2,-1);
+            var back=board.Minions[0];var front=board.Minions[1];
+            back.position=board.Definition.Ground(0);back.cell=0;
+            front.cell=1;front.position=board.Definition.Ground(1);
+            for(int tick=0;tick<80;tick++){board.Tick(.05f);Separated(board);}
+            Assert.That(Mathf.Abs(back.position.x),Is.LessThan(.08f));
+            Assert.That(Mathf.Abs(front.position.x),Is.LessThan(.08f));
+        }
+        [Test]
+        public void FasterUnitPassesASlowerLeaderWithoutOverlap()
+        {
+            var board=new BoardSimulation(Map(1,30),new MatchRules(),1);
+            board.Spawn(1,-1);board.Spawn(2,-1);
+            var slow=board.Minions[0];var fast=board.Minions[1];
+            slow.cell=2;slow.position=board.Definition.Ground(2);slow.speed=.5f;
+            fast.cell=1;fast.position=board.Definition.Ground(1);fast.speed=1.4f;
+            for(int tick=0;tick<240;tick++){board.Tick(.05f);Separated(board);}
+            Assert.That(fast.position.z,Is.GreaterThan(slow.position.z+.5f));
+        }
+        [Test]
         public void BurstQueuesWithoutOverlapAndPreservesSpawnTimeStats()
         {
             var board=Board();for(int id=1;id<=500;id++)board.Spawn(id,2,1,"orc",3);
@@ -127,7 +160,7 @@ namespace ValleyTD.Match.Tests
             Assert.That(route[0],Is.EqualTo(board.Definition.Spawn));Assert.That(route[route.Count-1],Is.EqualTo(board.Definition.Goal));
             for(int i=1;i<route.Count;i++)Assert.That(board.Definition.Neighbours[route[i-1]],Does.Contain(route[i]));
             board.Tick(.1f);Assert.That(ReferenceEquals(route,board.PreferredHordePath),Is.True);
-            Assert.That(board.OpenHexBox(),Is.True);
+            board.ClaimGift();Assert.That(board.OpenHexBox(),Is.True);
             Assert.That(board.ChooseHexPiece(board.HexBoxChoices.First(board.HasHexPiecePlacement)),Is.True);
             Assert.That(board.PlaceHexPiece(Enumerable.Range(0,board.Heights.Length).First(board.CanPlaceHexPiece)),Is.True);
             Assert.That(ReferenceEquals(route,board.PreferredHordePath),Is.False);

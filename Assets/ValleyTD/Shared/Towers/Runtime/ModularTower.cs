@@ -8,6 +8,11 @@ using UnityEditor;
 [DisallowMultipleComponent]
 public sealed class ModularTower : MonoBehaviour
 {
+    [SerializeField, Tooltip("Optional shared tower definition. When assigned, its gameplay stats override the weapon component values. Leave empty to use local fallback values.")]
+    private ValleyTD.Towers.TowerFormAsset definition;
+    public ValleyTD.Towers.TowerFormAsset Definition=>definition;
+    public ValleyTD.Match.TowerFormDefinition Stats=>definition!=null?definition.Stats:null;
+
     [SerializeField] private TowerModule foundationPrefab;
     [SerializeField] private TowerModule wallsPrefab;
     [SerializeField] private TowerModule topPrefab;
@@ -18,6 +23,8 @@ public sealed class ModularTower : MonoBehaviour
     [SerializeField] private Vector3 occupantRotation;
     [Tooltip("Drag a projectile prefab exported from Projectile Lab here.")]
     [SerializeField] private ProjectileLauncher projectilePrefab;
+    [Tooltip("Optional preset used directly by the tower and Projectile Lab. Takes priority over the launcher's preset.")]
+    [SerializeField] private ProjectilePreset projectilePreset;
     [Tooltip("Optional shot origin. Otherwise use the weapon muzzle or occupant socket.")]
     [SerializeField] private Transform projectileMuzzle;
 
@@ -27,7 +34,7 @@ public sealed class ModularTower : MonoBehaviour
 
     public Transform OccupantSocket => occupantSocket;
     public GameObject OccupantInstance => occupantInstance;
-    public ProjectilePreset ProjectilePreset => projectilePrefab != null ? projectilePrefab.preset : null;
+    public ProjectilePreset ProjectilePreset => projectilePreset != null ? projectilePreset : projectilePrefab != null ? projectilePrefab.preset : null;
     public Transform ProjectileMuzzle
     {
         get
@@ -40,6 +47,7 @@ public sealed class ModularTower : MonoBehaviour
 
     private void Awake()
     {
+        TowerBuffReceiver.Ensure(gameObject);
         if (generatedRoot == null)
             Rebuild();
     }

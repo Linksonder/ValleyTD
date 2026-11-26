@@ -33,7 +33,7 @@ public static class WildfangPlayableAssets
         foreach (var kind in new[] { TowerKind.FangBallista, TowerKind.FalconRoost })
         {
             string name = kind.ToString();
-            string folder = "Assets/ValleyTD/Shared/Towers/Wildfang/" + name;
+            string folder = "Assets/ValleyTD/Shared/Towers/WF_Wildfang/" + name;
             string modelPath = folder + "/Models/" + name + ".fbx";
             string prefabPath = folder + "/" + name + ".prefab";
             GameObject source = AssetDatabase.LoadAssetAtPath<GameObject>(modelPath);
@@ -116,7 +116,7 @@ public static class WildfangPlayableAssets
             serialized = new SerializedObject(attack);
             serialized.FindProperty("damage").intValue = data.damage;
             serialized.FindProperty("shotsPerSecond").floatValue = 1f / data.interval;
-            serialized.FindProperty("range").floatValue = data.range;
+            serialized.FindProperty("range").intValue = data.range;
             serialized.FindProperty("arrowSpeed").floatValue = data.kind == TowerKind.FangBallista ? 14f : 12f;
             serialized.ApplyModifiedPropertiesWithoutUndo();
             var collider = root.AddComponent<CapsuleCollider>();

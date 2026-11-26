@@ -117,7 +117,7 @@ public static class ProjectileLabPreview
             return;
         }
         elapsed += dt;
-        if (weapon != null && elapsed <= .27f) weapon.Recover(elapsed);
+        if (weapon != null && elapsed <= weapon.RecoveryDuration + .05f) weapon.Recover(elapsed);
         ProjectileLabLifetime.TickPreview(root.transform, dt);
         HideTemporaryObjects();
         Repaint();

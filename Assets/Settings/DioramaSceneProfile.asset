@@ -21,7 +21,7 @@ MonoBehaviour:
     m_Value: {x: 0.5, y: 0.5}
   intensity:
     m_OverrideState: 1
-    m_Value: 0.2
+    m_Value: .06
   smoothness:
     m_OverrideState: 1
     m_Value: 0.75
@@ -43,7 +43,7 @@ MonoBehaviour:
   active: 1
   temperature:
     m_OverrideState: 1
-    m_Value: 25
+    m_Value: 8
   tint:
     m_OverrideState: 1
     m_Value: 0
@@ -66,6 +66,7 @@ MonoBehaviour:
   - {fileID: 7936375306415951691}
   - {fileID: -4815168409822257717}
   - {fileID: 404921699333664229}
+  - {fileID: 701142857100001}
 --- !u!114 &404921699333664229
 MonoBehaviour:
   m_ObjectHideFlags: 3
@@ -127,10 +128,10 @@ MonoBehaviour:
   active: 1
   postExposure:
     m_OverrideState: 1
-    m_Value: 0.2
+    m_Value: .05
   contrast:
     m_OverrideState: 1
-    m_Value: 8
+    m_Value: 10
   colorFilter:
     m_OverrideState: 1
     m_Value: {r: 1, g: 1, b: 1, a: 1}
@@ -139,7 +140,7 @@ MonoBehaviour:
     m_Value: 0
   saturation:
     m_OverrideState: 1
-    m_Value: -6
+    m_Value: 6
 --- !u!114 &6910883202735148177
 MonoBehaviour:
   m_ObjectHideFlags: 3
@@ -155,7 +156,7 @@ MonoBehaviour:
   active: 1
   mode:
     m_OverrideState: 1
-    m_Value: 2
+    m_Value: 1
   neutralHDRRangeReductionMode:
     m_OverrideState: 1
     m_Value: 2
@@ -198,13 +199,13 @@ MonoBehaviour:
     m_Value: 1
   threshold:
     m_OverrideState: 1
-    m_Value: 1
+    m_Value: 1.15
   intensity:
     m_OverrideState: 1
-    m_Value: 0.22
+    m_Value: .16
   scatter:
     m_OverrideState: 1
-    m_Value: 0.7
+    m_Value: .55
   clamp:
     m_OverrideState: 1
     m_Value: 65472
@@ -213,7 +214,7 @@ MonoBehaviour:
     m_Value: {r: 1, g: 1, b: 1, a: 1}
   highQualityFiltering:
     m_OverrideState: 1
-    m_Value: 0
+    m_Value: 1
   downscale:
     m_OverrideState: 1
     m_Value: 0
@@ -225,5 +226,27 @@ MonoBehaviour:
     m_Value: {fileID: 0}
     dimension: 1
   dirtIntensity:
+    m_OverrideState: 1
+    m_Value: 0
+--- !u!114 &701142857100001
+MonoBehaviour:
+  m_ObjectHideFlags: 3
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 70afe9e12c7a7ed47911bb608a23a8ff, type: 3}
+  m_Name: SplitToning
+  m_EditorClassIdentifier:
+  active: 1
+  shadows:
+    m_OverrideState: 1
+    m_Value: {r: 0.48, g: 0.5, b: 0.52, a: 1}
+  highlights:
+    m_OverrideState: 1
+    m_Value: {r: 0.52, g: 0.505, b: 0.48, a: 1}
+  balance:
     m_OverrideState: 1
     m_Value: 0

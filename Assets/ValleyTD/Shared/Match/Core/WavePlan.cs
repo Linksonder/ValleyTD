@@ -5,6 +5,26 @@ using UnityEngine;
 
 namespace ValleyTD.Match
 {
+    public enum StageRoundKind { Attack, Gift, Boss, Portal }
+    public enum StageReward { None, HexBox }
+    [Serializable] public sealed class StageRound
+    {
+        public StageRoundKind kind;
+        [Min(1)] public int wave=1;
+        [Min(1)] public float seconds=30;
+        [Tooltip("Preparation time between rounds.")] [Min(1)] public float buildSeconds=8;
+        public StageReward reward;
+        [Min(0)] public int rewardCount=1;
+        [Min(1)] public float healthMultiplier=1;
+        [Min(1)] public float visualScale=1;
+        public StageRound Copy()=>(StageRound)MemberwiseClone();
+    }
+    [Serializable] public sealed class MatchStage
+    {
+        public string name;
+        public StageRound[] rounds=Array.Empty<StageRound>();
+        public MatchStage Copy()=>new MatchStage{name=name,rounds=rounds.Select(r=>r.Copy()).ToArray()};
+    }
     [Serializable] public sealed class WaveGroup
     {
         public string monsterId;
@@ -19,6 +39,18 @@ namespace ValleyTD.Match
     [Serializable] public sealed class WaveSettings
     {
         public bool enabled;
+        public bool useStages;
+        public MatchStage[] stages=Array.Empty<MatchStage>();
+        public StageRound RoundAt(int round)
+        {
+            if(!useStages||round<1)return null;
+            foreach(var stage in stages){if(round<=stage.rounds.Length)return stage.rounds[round-1];round-=stage.rounds.Length;}
+            return null;
+        }
+        public int TotalRounds=>stages.Sum(s=>s.rounds.Length);
+        public int StageNumber(int round){int n=1;foreach(var stage in stages){if(round<=stage.rounds.Length)return n;round-=stage.rounds.Length;n++;}return stages.Length;}
+        public int StageSlot(int round){foreach(var stage in stages){if(round<=stage.rounds.Length)return Math.Max(1,round);round-=stage.rounds.Length;}return 1;}
+
         public int baseBudget=170,maxUnits=256,maxConsecutive=1;
         public float budgetGrowth=.35f,spawnJitter=.1f,compositionVariation=.05f;
         public bool useProgression;
@@ -29,9 +61,12 @@ namespace ValleyTD.Match
         public float packReleaseSeconds=.6f;
         public float progressionStatGrowthMultiplier;
         public WaveRecipe[] progression=Array.Empty<WaveRecipe>();
-        public WaveSettings Copy(){var copy=(WaveSettings)MemberwiseClone();copy.progression=progression?.Select(r=>r.Copy()).ToArray();return copy;}
+        public WaveSettings Copy(){var copy=(WaveSettings)MemberwiseClone();copy.progression=progression?.Select(r=>r.Copy()).ToArray();copy.stages=stages?.Select(s=>s.Copy()).ToArray();return copy;}
+        static bool FinitePositive(float v)=>!float.IsNaN(v)&&!float.IsInfinity(v)&&v>0;
         public void Validate()
         {
+            if(useStages&&(stages==null||stages.Length!=5||stages.Any(s=>s==null||s.rounds==null||s.rounds.Length==0||s.rounds.Any(r=>r==null||!Enum.IsDefined(typeof(StageRoundKind),r.kind)||!Enum.IsDefined(typeof(StageReward),r.reward)||r.rewardCount<0||r.rewardCount>100||!FinitePositive(r.seconds)||!FinitePositive(r.buildSeconds)||!FinitePositive(r.healthMultiplier)||!FinitePositive(r.visualScale)||r.visualScale>100||r.healthMultiplier>1000000||r.seconds>3600||r.buildSeconds>3600||r.wave<1||r.wave>(progression?.Length??0)))))
+                throw new ArgumentException("Configure five stages with valid rounds, recipe numbers, timings and multipliers.");
             if(baseBudget<1||baseBudget>1000000||maxUnits<1||maxUnits>4096||maxConsecutive<1||maxConsecutive>100||
                 float.IsNaN(budgetGrowth)||float.IsInfinity(budgetGrowth)||budgetGrowth<0||budgetGrowth>2||
                 float.IsNaN(spawnJitter)||spawnJitter<0||spawnJitter>.45f||float.IsNaN(compositionVariation)||compositionVariation<0||compositionVariation>1)

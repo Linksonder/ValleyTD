@@ -206,3 +206,345 @@ MonoBehaviour:
         count: 100
       - monsterId: minotaur
         count: 80
+    useStages: 1
+    stages:
+    - name: Stage 1
+      rounds:
+      - kind: 0
+        wave: 1
+        seconds: 25
+        buildSeconds: 8
+        reward: 0
+        rewardCount: 1
+        healthMultiplier: 1
+        visualScale: 1
+      - kind: 0
+        wave: 2
+        seconds: 30
+        buildSeconds: 8
+        reward: 0
+        rewardCount: 1
+        healthMultiplier: 1
+        visualScale: 1
+      - kind: 0
+        wave: 3
+        seconds: 35
+        buildSeconds: 8
+        reward: 0
+        rewardCount: 1
+        healthMultiplier: 1
+        visualScale: 1
+      - kind: 1
+        wave: 3
+        seconds: 12
+        buildSeconds: 8
+        reward: 1
+        rewardCount: 1
+        healthMultiplier: 1
+        visualScale: 1
+      - kind: 0
+        wave: 4
+        seconds: 30
+        buildSeconds: 8
+        reward: 0
+        rewardCount: 1
+        healthMultiplier: 1
+        visualScale: 1
+      - kind: 0
+        wave: 5
+        seconds: 35
+        buildSeconds: 8
+        reward: 0
+        rewardCount: 1
+        healthMultiplier: 1
+        visualScale: 1
+      - kind: 2
+        wave: 5
+        seconds: 50
+        buildSeconds: 8
+        reward: 0
+        rewardCount: 1
+        healthMultiplier: 20
+        visualScale: 10
+      - kind: 3
+        wave: 5
+        seconds: 10
+        buildSeconds: 8
+        reward: 0
+        rewardCount: 1
+        healthMultiplier: 1
+        visualScale: 1
+    - name: Stage 2
+      rounds:
+      - kind: 0
+        wave: 6
+        seconds: 25
+        buildSeconds: 8
+        reward: 0
+        rewardCount: 1
+        healthMultiplier: 1
+        visualScale: 1
+      - kind: 0
+        wave: 7
+        seconds: 30
+        buildSeconds: 8
+        reward: 0
+        rewardCount: 1
+        healthMultiplier: 1
+        visualScale: 1
+      - kind: 0
+        wave: 8
+        seconds: 35
+        buildSeconds: 8
+        reward: 0
+        rewardCount: 1
+        healthMultiplier: 1
+        visualScale: 1
+      - kind: 1
+        wave: 8
+        seconds: 12
+        buildSeconds: 8
+        reward: 1
+        rewardCount: 1
+        healthMultiplier: 1
+        visualScale: 1
+      - kind: 0
+        wave: 9
+        seconds: 30
+        buildSeconds: 8
+        reward: 0
+        rewardCount: 1
+        healthMultiplier: 1
+        visualScale: 1
+      - kind: 0
+        wave: 10
+        seconds: 35
+        buildSeconds: 8
+        reward: 0
+        rewardCount: 1
+        healthMultiplier: 1
+        visualScale: 1
+      - kind: 2
+        wave: 10
+        seconds: 50
+        buildSeconds: 8
+        reward: 0
+        rewardCount: 1
+        healthMultiplier: 20
+        visualScale: 10
+      - kind: 3
+        wave: 10
+        seconds: 10
+        buildSeconds: 8
+        reward: 0
+        rewardCount: 1
+        healthMultiplier: 1
+        visualScale: 1
+    - name: Stage 3
+      rounds:
+      - kind: 0
+        wave: 11
+        seconds: 25
+        buildSeconds: 8
+        reward: 0
+        rewardCount: 1
+        healthMultiplier: 1
+        visualScale: 1
+      - kind: 0
+        wave: 12
+        seconds: 30
+        buildSeconds: 8
+        reward: 0
+        rewardCount: 1
+        healthMultiplier: 1
+        visualScale: 1
+      - kind: 0
+        wave: 13
+        seconds: 35
+        buildSeconds: 8
+        reward: 0
+        rewardCount: 1
+        healthMultiplier: 1
+        visualScale: 1
+      - kind: 1
+        wave: 13
+        seconds: 12
+        buildSeconds: 8
+        reward: 1
+        rewardCount: 1
+        healthMultiplier: 1
+        visualScale: 1
+      - kind: 0
+        wave: 14
+        seconds: 30
+        buildSeconds: 8
+        reward: 0
+        rewardCount: 1
+        healthMultiplier: 1
+        visualScale: 1
+      - kind: 0
+        wave: 15
+        seconds: 35
+        buildSeconds: 8
+        reward: 0
+        rewardCount: 1
+        healthMultiplier: 1
+        visualScale: 1
+      - kind: 2
+        wave: 15
+        seconds: 50
+        buildSeconds: 8
+        reward: 0
+        rewardCount: 1
+        healthMultiplier: 20
+        visualScale: 10
+      - kind: 3
+        wave: 15
+        seconds: 10
+        buildSeconds: 8
+        reward: 0
+        rewardCount: 1
+        healthMultiplier: 1
+        visualScale: 1
+    - name: Stage 4
+      rounds:
+      - kind: 0
+        wave: 16
+        seconds: 25
+        buildSeconds: 8
+        reward: 0
+        rewardCount: 1
+        healthMultiplier: 1
+        visualScale: 1
+      - kind: 0
+        wave: 17
+        seconds: 30
+        buildSeconds: 8
+        reward: 0
+        rewardCount: 1
+        healthMultiplier: 1
+        visualScale: 1
+      - kind: 0
+        wave: 18
+        seconds: 35
+        buildSeconds: 8
+        reward: 0
+        rewardCount: 1
+        healthMultiplier: 1
+        visualScale: 1
+      - kind: 1
+        wave: 18
+        seconds: 12
+        buildSeconds: 8
+        reward: 1
+        rewardCount: 1
+        healthMultiplier: 1
+        visualScale: 1
+      - kind: 0
+        wave: 19
+        seconds: 30
+        buildSeconds: 8
+        reward: 0
+        rewardCount: 1
+        healthMultiplier: 1
+        visualScale: 1
+      - kind: 0
+        wave: 20
+        seconds: 35
+        buildSeconds: 8
+        reward: 0
+        rewardCount: 1
+        healthMultiplier: 1
+        visualScale: 1
+      - kind: 2
+        wave: 20
+        seconds: 50
+        buildSeconds: 8
+        reward: 0
+        rewardCount: 1
+        healthMultiplier: 20
+        visualScale: 10
+      - kind: 3
+        wave: 20
+        seconds: 10
+        buildSeconds: 8
+        reward: 0
+        rewardCount: 1
+        healthMultiplier: 1
+        visualScale: 1
+    - name: Stage 5 - Final Onslaught
+      rounds:
+      - kind: 0
+        wave: 20
+        seconds: 25
+        buildSeconds: 8
+        reward: 0
+        rewardCount: 1
+        healthMultiplier: 3
+        visualScale: 1
+      - kind: 0
+        wave: 20
+        seconds: 30
+        buildSeconds: 8
+        reward: 0
+        rewardCount: 1
+        healthMultiplier: 3
+        visualScale: 1
+      - kind: 0
+        wave: 20
+        seconds: 35
+        buildSeconds: 8
+        reward: 0
+        rewardCount: 1
+        healthMultiplier: 3
+        visualScale: 1
+      - kind: 1
+        wave: 20
+        seconds: 12
+        buildSeconds: 8
+        reward: 1
+        rewardCount: 1
+        healthMultiplier: 3
+        visualScale: 1
+      - kind: 0
+        wave: 20
+        seconds: 30
+        buildSeconds: 8
+        reward: 0
+        rewardCount: 1
+        healthMultiplier: 3
+        visualScale: 1
+      - kind: 0
+        wave: 20
+        seconds: 35
+        buildSeconds: 8
+        reward: 0
+        rewardCount: 1
+        healthMultiplier: 3
+        visualScale: 1
+      - kind: 2
+        wave: 20
+        seconds: 50
+        buildSeconds: 8
+        reward: 0
+        rewardCount: 1
+        healthMultiplier: 60
+        visualScale: 10
+      - kind: 3
+        wave: 20
+        seconds: 10
+        buildSeconds: 8
+        reward: 0
+        rewardCount: 1
+        healthMultiplier: 3
+        visualScale: 1
+  maze:
+    enabled: 1
+    inventoryVisible: 0
+    capacity: 9
+    stackLimit: 20
+    normalHexPrice: 5
+    powerBonus: 0.25
+    reachBonus: 0.2
+    hasteBonus: 0.2
+    noFitGold: 10

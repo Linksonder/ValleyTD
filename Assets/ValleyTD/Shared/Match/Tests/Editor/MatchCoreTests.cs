@@ -71,7 +71,7 @@ namespace ValleyTD.Match.Tests
         public void InvalidFreePlacementDoesNotConsumeCardOrGold()
         {
             var b=new BoardSimulation(Board(),Fast(),1);int gold=b.Gold;
-            b.OpenHexBox();b.ChooseHexPiece(b.HexBoxChoices.First(b.HasHexPiecePlacement));
+            b.ClaimGift();b.OpenHexBox();b.ChooseHexPiece(b.HexBoxChoices.First(b.HasHexPiecePlacement));
             Assert.That(b.PlaceHexPiece(b.Definition.Spawn),Is.False);Assert.That(b.PlaceHexPiece(b.Definition.Goal),Is.False);
             Assert.That(b.HexBoxPending,Is.True);Assert.That(b.Gold,Is.EqualTo(gold));
         }

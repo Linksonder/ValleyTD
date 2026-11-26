@@ -7,6 +7,7 @@ public sealed class TowerIdleMotion : MonoBehaviour
 {
     [SerializeField] string[] rotatingParts = Array.Empty<string>();
     [SerializeField] float degreesPerSecond = 24f;
+    [SerializeField] Vector3 rotationAxis = Vector3.up;
     [SerializeField] string[] risingRings = Array.Empty<string>();
     [SerializeField, Min(.1f)] float ringPeriod = 2.6f;
     [SerializeField, Min(0f)] float ringRise = .76f;
@@ -43,7 +44,8 @@ public sealed class TowerIdleMotion : MonoBehaviour
 
     public void Sample(float seconds)
     {
-        if (spin == null) Capture();
+        if(spin==null||NeedsRebind(spin)||NeedsRebind(rings)||spin.Length==0&&rotatingParts.Length>0||rings.Length==0&&risingRings.Length>0)
+        {Restore();Capture();}
         float angle = Mathf.Repeat(seconds * degreesPerSecond, 360f);
         foreach (var pose in spin)
         {
@@ -84,7 +86,7 @@ public sealed class TowerIdleMotion : MonoBehaviour
             foreach (var pose in spin)
             {
                 pose.pivot = pose.part.parent.InverseTransformPoint(center);
-                pose.axis = pose.part.parent.InverseTransformDirection(transform.up);
+                pose.axis = pose.part.parent.InverseTransformDirection(transform.TransformDirection(rotationAxis.normalized));
             }
         }
         if (rings.Length == 0) return;
@@ -106,9 +108,15 @@ public sealed class TowerIdleMotion : MonoBehaviour
         var poses = new System.Collections.Generic.List<Pose>(names.Length);
         foreach (string name in names)
         {
-            var part = Array.Find(parts, candidate => candidate.parent != null && candidate.name == name);
+            // Artists can use either the FBX's batched motion meshes or the
+            // original Blender hierarchy. Never animate a hidden duplicate.
+            var part = Array.Find(parts, candidate => candidate.parent != null && candidate.gameObject.activeInHierarchy && candidate.name == name);
+            if(part==null)
+                part=Array.Find(parts,candidate=>candidate.parent!=null&&candidate.gameObject.activeInHierarchy&&PartName(candidate.name)==PartName(name));
             if (part != null) poses.Add(new Pose(part));
         }
         return poses.ToArray();
     }
+    static string PartName(string name)=>name.Replace("SunspireMotion_","").Replace('_',' ').Trim();
+    static bool NeedsRebind(Pose[] poses)=>poses!=null&&Array.Exists(poses,p=>p.part==null||!p.part.gameObject.activeInHierarchy);
 }

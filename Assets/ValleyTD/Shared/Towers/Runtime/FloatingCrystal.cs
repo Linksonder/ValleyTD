@@ -16,6 +16,13 @@ public sealed class FloatingCrystal : MonoBehaviour
     private void OnEnable(){Capture();Sample(Time.unscaledTime);}
     private void Capture()
     {
+        if(crystal==null||!crystal.gameObject.activeInHierarchy)
+        {
+            if(captured&&crystal!=null){crystal.localPosition=home;crystal.localRotation=homeRotation;}
+            var parts=GetComponentsInChildren<Transform>(true);
+            crystal=System.Array.Find(parts,p=>p.gameObject.activeInHierarchy&&p.name=="FloatingCrystal");
+            captured=false;
+        }
         if(captured||crystal==null||crystal.parent==null)return;
         home=crystal.localPosition;homeRotation=crystal.localRotation;
         bobAxis=crystal.parent.InverseTransformVector(transform.up);spinAxis=crystal.parent.InverseTransformDirection(transform.up);

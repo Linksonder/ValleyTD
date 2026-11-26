@@ -31,6 +31,7 @@ MonoBehaviour:
     blessingDamage: 0
     interval: 2.2
     range: 4
+    minimumRange: 1
     blessingRange: 3.5
     evolution: 0
     sourceKind: 5

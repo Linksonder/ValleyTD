@@ -1,0 +1,104 @@
+{
+  "schemaVersion": 1,
+  "sourceBlend": "Assets/ValleyTD/Shared/Towers/RK_Runekeepers/RK_T1_Runekeeper/Source~/RK_T1_Runekeeper.blend",
+  "sourceSha256": "6c1b1302b4eb75c044f3c730b46cb1dc795f7d37a69a7c004c4f9d9a28654fc5",
+  "modelSha256": "e7f85a5fb6e32d4594b20bb6fed184b29630ebc703bcce102e68e16544564c0b",
+  "solidPanels": [],
+  "materials": [
+    {
+      "name": "Bone",
+      "baseColorLinear": [
+        0.8799999952316284,
+        0.7400000095367432,
+        0.4300000071525574,
+        1.0
+      ],
+      "metallic": 0.0,
+      "roughness": 0.8500000238418579,
+      "alpha": 1.0,
+      "emissionLinear": [
+        0.0,
+        0.0,
+        0.0,
+        1
+      ],
+      "doubleSided": true
+    },
+    {
+      "name": "Cloth",
+      "baseColorLinear": [
+        0.04500000178813934,
+        0.1599999964237213,
+        0.5400000214576721,
+        1.0
+      ],
+      "metallic": 0.0,
+      "roughness": 0.8500000238418579,
+      "alpha": 1.0,
+      "emissionLinear": [
+        0.0,
+        0.0,
+        0.0,
+        1
+      ],
+      "doubleSided": true
+    },
+    {
+      "name": "Crystal",
+      "baseColorLinear": [
+        0.05999999865889549,
+        0.6000000238418579,
+        0.949999988079071,
+        1.0
+      ],
+      "metallic": 0.0,
+      "roughness": 0.8500000238418579,
+      "alpha": 1.0,
+      "emissionLinear": [
+        0.0,
+        0.0,
+        0.0,
+        1
+      ],
+      "doubleSided": true
+    },
+    {
+      "name": "Rope",
+      "baseColorLinear": [
+        0.7200000286102295,
+        0.4699999988079071,
+        0.12999999523162842,
+        1.0
+      ],
+      "metallic": 0.0,
+      "roughness": 0.8500000238418579,
+      "alpha": 1.0,
+      "emissionLinear": [
+        0.0,
+        0.0,
+        0.0,
+        1
+      ],
+      "doubleSided": true
+    },
+    {
+      "name": "Stone",
+      "baseColorLinear": [
+        0.3100000023841858,
+        0.3400000035762787,
+        0.38999998569488525,
+        1.0
+      ],
+      "metallic": 0.0,
+      "roughness": 0.8500000238418579,
+      "alpha": 1.0,
+      "emissionLinear": [
+        0.0,
+        0.0,
+        0.0,
+        1
+      ],
+      "doubleSided": true
+    }
+  ]
+}

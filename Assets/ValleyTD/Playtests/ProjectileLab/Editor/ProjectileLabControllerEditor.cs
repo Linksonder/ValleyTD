@@ -54,7 +54,17 @@ public sealed class ProjectileLabControllerEditor : Editor
             !EditorUtility.IsPersistent(lab.sceneTower) && lab.sceneTower.gameObject.scene == lab.gameObject.scene)
         {
             var tower = new SerializedObject(lab.sceneTower);
+            EditorGUI.BeginChangeCheck();
             EditorGUILayout.PropertyField(tower.FindProperty("projectilePrefab"));
+            if(EditorGUI.EndChangeCheck())
+            {
+                // Choosing a new launcher should use that launcher's preset.
+                tower.FindProperty("projectilePreset").objectReferenceValue=null;
+                if(tower.ApplyModifiedProperties())RefreshPreview(lab);
+            }
+            EditorGUI.BeginChangeCheck();
+            var preset=(ProjectilePreset)EditorGUILayout.ObjectField(new GUIContent("Projectile Preset", "The asset whose flight and impact settings are edited below."),lab.CurrentPreset,typeof(ProjectilePreset),false);
+            if(EditorGUI.EndChangeCheck())tower.FindProperty("projectilePreset").objectReferenceValue=preset;
             if (tower.ApplyModifiedProperties()) RefreshPreview(lab);
         }
         else if (IsSceneTurret(lab, lab.SelectedTurret))
@@ -111,7 +121,7 @@ public sealed class ProjectileLabControllerEditor : Editor
         DrawCamera(lab);
         EditorGUILayout.LabelField("Preview", EditorStyles.boldLabel);
         if (lab.UsesSceneTower && lab.sceneTower != null && lab.CurrentPreset == null)
-            EditorGUILayout.HelpBox("This tower has no projectile assigned.", MessageType.Info);
+            EditorGUILayout.HelpBox("Assign a Projectile Preset above to preview this tower's shots.", MessageType.Info);
         if (!Application.isPlaying)
         {
             using (new EditorGUI.DisabledScope(!lab.CanPreview || lab.CurrentPreset == null || lab.target == null))

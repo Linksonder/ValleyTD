@@ -1,0 +1,39 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: a14004fd69c568d449b440366303854f, type: 3}
+  m_Name: ScraplingBoomcannon Lab
+  m_EditorClassIdentifier: 
+  shape: 2
+  visualPrefab: {fileID: 0}
+  color: {r: .75, g: .6, b: .3, a: 1}
+  size: 0.24
+  speed: 10
+  arcHeight: 0.65
+  trailTime: 0.12
+  beamDuration: 0.15
+  fireInterval: 2.3
+  volleyCount: 1
+  spreadDegrees: 0
+  impactRadius: 1.3
+  impactDuration: 0.3
+  continueDistance: 0
+  satelliteCount: 7
+  cloudLobes: 18
+  cloudHeight: 1
+  cloudDuration: 2.8
+  groundImpact: 0
+  groundHeight: 0.03
+  impactStyle: 1
+  explosionDuration: 1.2
+  explosionPuffs: 12
+  explosionSparks: 16
+  explosionGroundFlash: .5

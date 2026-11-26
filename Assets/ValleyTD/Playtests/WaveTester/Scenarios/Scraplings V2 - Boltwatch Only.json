@@ -1,0 +1,62 @@
+{
+  "version": 1,
+  "map": "tower_defense_v2",
+  "waveNumber": 1,
+  "seed": 1347,
+  "maxSeconds": 180,
+  "raisedHexes": [
+    {
+      "x": 9,
+      "y": 14,
+      "height": 2
+    },
+    {
+      "x": 11,
+      "y": 9,
+      "height": 2
+    },
+    {
+      "x": 14,
+      "y": 12,
+      "height": 2
+    }
+  ],
+  "towers": [
+    {
+      "x": 9,
+      "y": 14,
+      "towerId": "scrapling_boltwatch"
+    },
+    {
+      "x": 11,
+      "y": 9,
+      "towerId": "scrapling_boltwatch"
+    },
+    {
+      "x": 14,
+      "y": 12,
+      "towerId": "scrapling_boltwatch"
+    }
+  ],
+  "monsters": [
+    {
+      "monsterId": "orc",
+      "hp": 180,
+      "speed": 0.65
+    }
+  ],
+  "customWave": [
+    {
+      "monsterId": "orc",
+      "count": 8,
+      "startSeconds": 0,
+      "intervalSeconds": 1.4
+    },
+    {
+      "monsterId": "orc",
+      "count": 16,
+      "startSeconds": 18,
+      "intervalSeconds": 0.25
+    }
+  ]
+}

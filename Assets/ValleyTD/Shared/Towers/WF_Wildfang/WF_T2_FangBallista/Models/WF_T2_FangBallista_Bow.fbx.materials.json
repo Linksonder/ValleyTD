@@ -1,0 +1,104 @@
+{
+  "schemaVersion": 1,
+  "sourceBlend": "Assets/ValleyTD/Shared/Towers/WF_Wildfang/WF_T2_FangBallista/Source~/WF_T2_FangBallista.blend",
+  "sourceSha256": "f4d1d045800d4b344196f59a1f6ad742bf8f99006543aba66715f4024b49853c",
+  "modelSha256": "647050a6b7449b978b0a03c31da507e18914d5843389454590ce91445a10a16e",
+  "solidPanels": [],
+  "materials": [
+    {
+      "name": "Bone",
+      "baseColorLinear": [
+        0.9399999976158142,
+        0.7900000214576721,
+        0.5299999713897705,
+        1.0
+      ],
+      "metallic": 0.0,
+      "roughness": 0.7799999713897705,
+      "alpha": 1.0,
+      "emissionLinear": [
+        0.0,
+        0.0,
+        0.0,
+        1
+      ],
+      "doubleSided": true
+    },
+    {
+      "name": "Endgrain",
+      "baseColorLinear": [
+        0.7599999904632568,
+        0.4699999988079071,
+        0.20000000298023224,
+        1.0
+      ],
+      "metallic": 0.0,
+      "roughness": 0.7799999713897705,
+      "alpha": 1.0,
+      "emissionLinear": [
+        0.0,
+        0.0,
+        0.0,
+        1
+      ],
+      "doubleSided": true
+    },
+    {
+      "name": "Rope",
+      "baseColorLinear": [
+        0.7699999809265137,
+        0.550000011920929,
+        0.23999999463558197,
+        1.0
+      ],
+      "metallic": 0.0,
+      "roughness": 0.7799999713897705,
+      "alpha": 1.0,
+      "emissionLinear": [
+        0.0,
+        0.0,
+        0.0,
+        1
+      ],
+      "doubleSided": true
+    },
+    {
+      "name": "Wood",
+      "baseColorLinear": [
+        0.41999998688697815,
+        0.20000000298023224,
+        0.07500000298023224,
+        1.0
+      ],
+      "metallic": 0.0,
+      "roughness": 0.7799999713897705,
+      "alpha": 1.0,
+      "emissionLinear": [
+        0.0,
+        0.0,
+        0.0,
+        1
+      ],
+      "doubleSided": true
+    },
+    {
+      "name": "WoodLight",
+      "baseColorLinear": [
+        0.6600000262260437,
+        0.36000001430511475,
+        0.11999999731779099,
+        1.0
+      ],
+      "metallic": 0.0,
+      "roughness": 0.7799999713897705,
+      "alpha": 1.0,
+      "emissionLinear": [
+        0.0,
+        0.0,
+        0.0,
+        1
+      ],
+      "doubleSided": true
+    }
+  ]
+}

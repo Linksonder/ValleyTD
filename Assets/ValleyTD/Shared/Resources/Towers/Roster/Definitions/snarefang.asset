@@ -30,7 +30,7 @@ MonoBehaviour:
     damage: 60
     blessingDamage: 0
     interval: 0.75
-    range: 4.5
+    range: 4
     blessingRange: 3.5
     evolution: 0
     sourceKind: 5

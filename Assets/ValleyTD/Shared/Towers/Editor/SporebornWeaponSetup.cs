@@ -5,7 +5,7 @@ using UnityEngine;
 
 public static class SporebornWeaponSetup
 {
-    public const string PrefabPath="Assets/ValleyTD/Shared/Towers/Sporeborn/MushroomTower/SporebornTower.prefab";
+    public const string PrefabPath="Assets/ValleyTD/Shared/Towers/SB_Sporeborn/SB_T1_MushroomTower/SB_T1_MushroomTower.prefab";
     public static void Configure(GameObject tower)
     {
         var nodes=tower.GetComponentsInChildren<Transform>(true);

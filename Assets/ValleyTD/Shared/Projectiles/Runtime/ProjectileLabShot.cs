@@ -17,6 +17,7 @@ namespace ValleyTD.ProjectileLab
         LineRenderer beam;
         TowerLaserBeam arcBeam;
         Transform beamSource;
+        Transform customVisual;
         ProjectileOrbFlare orbFlare;
         ProjectileFlightParticles flightParticles;
         TrailRenderer trail;
@@ -187,6 +188,7 @@ namespace ValleyTD.ProjectileLab
             else if (preset.visualPrefab != null)
             {
                 var visual = Instantiate(preset.visualPrefab, root.transform);
+                shot.customVisual = visual.transform;
                 visual.transform.localPosition = Vector3.zero;
                 visual.transform.localRotation = Quaternion.identity;
                 visual.transform.localScale *= preset.size;
@@ -341,6 +343,7 @@ namespace ValleyTD.ProjectileLab
         {
             Vector3 direction = destination - start + Vector3.up * (ArcCoefficient * (1f - 2f * t));
             if (direction.sqrMagnitude > .00001f) transform.rotation = Quaternion.LookRotation(direction);
+            if(customVisual!=null)customVisual.localRotation=Quaternion.AngleAxis(elapsed*preset.visualSpinSpeed,Vector3.forward);
         }
 
         void Update() { Tick(Time.deltaTime); }

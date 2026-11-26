@@ -1,0 +1,34 @@
+{
+  "folder": "T2_Boomcannon",
+  "slug": "ScraplingBoomcannon",
+  "name": "Scrapling Boomcannon",
+  "id": "scrapling_boomcannon",
+  "resource": "Towers/Scraplings/Boomcannon",
+  "kind": 32,
+  "card": 39,
+  "tier": 2,
+  "attack": 2,
+  "price": 16,
+  "affinity": 10,
+  "damage": 32,
+  "interval": 2.3,
+  "range": 4.6,
+  "splash": 1.3,
+  "pivot": [
+    0,
+    0.78,
+    0
+  ],
+  "occupant": [
+    -0.23,
+    0.56,
+    -0.19
+  ],
+  "muzzle": [
+    0,
+    0.346,
+    0.824
+  ],
+  "height": 1.5,
+  "description": "Oversized scrap shells explode among clustered creatures."
+}

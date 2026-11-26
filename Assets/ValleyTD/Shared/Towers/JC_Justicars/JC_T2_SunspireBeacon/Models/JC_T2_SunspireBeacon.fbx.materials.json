@@ -1,0 +1,222 @@
+{
+  "schemaVersion": 1,
+  "sourceBlend": "Assets/ValleyTD/Shared/Towers/JC_Justicars/JC_T2_SunspireBeacon/Source~/JC_T2_SunspireBeacon.blend",
+  "sourceSha256": "6a1672de3f698968fb931635464e227d0d5e632b461f95d37cf67e693261bc51",
+  "modelSha256": "425e8b90c04b45c3e319fee3690668d3535e8df2eac0322ef5d70ce5672de6ce",
+  "solidPanels": [
+    "Royal blue cloth",
+    "Banner gold hem",
+    "Eight-ray guiding star"
+  ],
+  "materials": [
+    {
+      "name": "Justicar Amber Glass",
+      "baseColorLinear": [
+        1.0,
+        0.47999998927116394,
+        0.054999999701976776,
+        1.0
+      ],
+      "metallic": 0.0,
+      "roughness": 0.800000011920929,
+      "alpha": 1.0,
+      "emissionLinear": [
+        1.600000023841858,
+        0.7679999942779538,
+        0.08800000083446502,
+        1
+      ],
+      "doubleSided": true
+    },
+    {
+      "name": "Justicar Gold",
+      "baseColorLinear": [
+        0.949999988079071,
+        0.5799999833106995,
+        0.0949999988079071,
+        1.0
+      ],
+      "metallic": 0.3499999940395355,
+      "roughness": 0.41999998688697815,
+      "alpha": 1.0,
+      "emissionLinear": [
+        0.0,
+        0.0,
+        0.0,
+        1
+      ],
+      "doubleSided": true
+    },
+    {
+      "name": "Justicar Gold Highlight",
+      "baseColorLinear": [
+        1.0,
+        0.7900000214576721,
+        0.30000001192092896,
+        1.0
+      ],
+      "metallic": 0.3499999940395355,
+      "roughness": 0.41999998688697815,
+      "alpha": 1.0,
+      "emissionLinear": [
+        0.0,
+        0.0,
+        0.0,
+        1
+      ],
+      "doubleSided": true
+    },
+    {
+      "name": "Justicar Iron",
+      "baseColorLinear": [
+        0.1599999964237213,
+        0.18000000715255737,
+        0.20999999344348907,
+        1.0
+      ],
+      "metallic": 0.0,
+      "roughness": 0.800000011920929,
+      "alpha": 1.0,
+      "emissionLinear": [
+        0.0,
+        0.0,
+        0.0,
+        1
+      ],
+      "doubleSided": true
+    },
+    {
+      "name": "Justicar Limestone",
+      "baseColorLinear": [
+        0.6000000238418579,
+        0.5400000214576721,
+        0.4399999976158142,
+        1.0
+      ],
+      "metallic": 0.0,
+      "roughness": 0.800000011920929,
+      "alpha": 1.0,
+      "emissionLinear": [
+        0.0,
+        0.0,
+        0.0,
+        1
+      ],
+      "doubleSided": true
+    },
+    {
+      "name": "Justicar Limestone Edge",
+      "baseColorLinear": [
+        0.75,
+        0.6800000071525574,
+        0.550000011920929,
+        1.0
+      ],
+      "metallic": 0.0,
+      "roughness": 0.800000011920929,
+      "alpha": 1.0,
+      "emissionLinear": [
+        0.0,
+        0.0,
+        0.0,
+        1
+      ],
+      "doubleSided": true
+    },
+    {
+      "name": "Justicar Limestone Shade",
+      "baseColorLinear": [
+        0.49000000953674316,
+        0.4399999976158142,
+        0.36000001430511475,
+        1.0
+      ],
+      "metallic": 0.0,
+      "roughness": 0.800000011920929,
+      "alpha": 1.0,
+      "emissionLinear": [
+        0.0,
+        0.0,
+        0.0,
+        1
+      ],
+      "doubleSided": true
+    },
+    {
+      "name": "Justicar Mortar",
+      "baseColorLinear": [
+        0.2199999988079071,
+        0.20499999821186066,
+        0.18000000715255737,
+        1.0
+      ],
+      "metallic": 0.0,
+      "roughness": 0.800000011920929,
+      "alpha": 1.0,
+      "emissionLinear": [
+        0.0,
+        0.0,
+        0.0,
+        1
+      ],
+      "doubleSided": true
+    },
+    {
+      "name": "Justicar Royal Blue",
+      "baseColorLinear": [
+        0.03500000014901161,
+        0.14000000059604645,
+        0.6100000143051147,
+        1.0
+      ],
+      "metallic": 0.0,
+      "roughness": 0.800000011920929,
+      "alpha": 1.0,
+      "emissionLinear": [
+        0.0,
+        0.0,
+        0.0,
+        1
+      ],
+      "doubleSided": true
+    },
+    {
+      "name": "Justicar Sun Crystal",
+      "baseColorLinear": [
+        1.0,
+        0.6200000047683716,
+        0.014999999664723873,
+        1.0
+      ],
+      "metallic": 0.0,
+      "roughness": 0.800000011920929,
+      "alpha": 1.0,
+      "emissionLinear": [
+        0.800000011920929,
+        0.4960000112056733,
+        0.011999999910593029,
+        1
+      ],
+      "doubleSided": true
+    },
+    {
+      "name": "Justicar Sun Crystal Highlight",
+      "baseColorLinear": [
+        1.0,
+        0.8299999833106995,
+        0.1599999964237213,
+        1.0
+      ],
+      "metallic": 0.0,
+      "roughness": 0.800000011920929,
+      "alpha": 1.0,
+      "emissionLinear": [
+        0.800000011920929,
+        0.6639999965429304,
+        0.12799999904632564,
+        1
+      ],
+      "doubleSided": true
+    }
+  ]
+}

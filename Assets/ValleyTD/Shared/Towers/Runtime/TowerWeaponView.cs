@@ -14,12 +14,23 @@ public sealed class TowerWeaponView : MonoBehaviour
     [SerializeField] private Vector3 recoilAxis = Vector3.forward;
     [SerializeField, Min(0f)] private float recoilDistance = .055f;
     [SerializeField, Min(0f)] private float chargeDistance;
+    [SerializeField, Min(0f)] private float aimSmoothTime;
+    [SerializeField, Min(1f)] private float turnSpeed = 240f;
+    [SerializeField, Min(.1f)] private float aimTolerance = .5f;
+    [SerializeField] private bool heavyRecoil;
+    [SerializeField, Min(.05f)] private float recoveryDuration = .22f;
+    [SerializeField, Min(0f)] private float recoilPitch;
     public Transform Pivot => weaponPivot;
     public Transform Muzzle => muzzle;
     public float DrawDuration => drawDuration;
-    public bool IsAimed => !TryGetYawError(out float yaw) || Mathf.Abs(yaw) <= .5f;
+    public float RecoveryDuration => heavyRecoil ? recoveryDuration : .22f;
+    public bool UsesSmoothAim => aimSmoothTime > 0f;
+    public bool IsAimed => !TryGetYawError(out float yaw) || Mathf.Abs(yaw) <= aimTolerance;
     private Vector3 aimTarget;
     private bool hasTarget;
+    private float yawVelocity, shotAge = -1f;
+    private Quaternion recoilRestRotation;
+    private bool capturedRecoilRotation;
     public void Configure(Transform pivot, Transform barrelMuzzle)
     {
         weaponPivot=pivot;muzzle=barrelMuzzle;
@@ -50,12 +61,32 @@ public sealed class TowerWeaponView : MonoBehaviour
 
     public void Recover(float elapsed)
     {
+        if (heavyRecoil)
+        {
+            const float kickTime = .035f;
+            float kick = elapsed < kickTime ? Mathf.SmoothStep(0f, 1f, elapsed / kickTime) :
+                1f - Mathf.SmoothStep(0f, 1f, (elapsed - kickTime) / Mathf.Max(.01f, recoveryDuration - kickTime));
+            SetShotPose(0f, kick);
+            return;
+        }
         float settle = Mathf.Clamp01(elapsed / .22f);
         float spring = Mathf.Cos(settle * Mathf.PI * 4f) * Mathf.Pow(1f - settle, 3f);
         SetShotPose(0f, spring);
     }
 
-    public void ResetShotPose() => SetShotPose(0f, 0f);
+    public void PlayShot(float elapsed = 0f)
+    {
+        shotAge = Mathf.Max(0f, elapsed);
+        Recover(shotAge);
+    }
+
+    public void ResetShotPose()
+    {
+        shotAge = -1f;
+        yawVelocity = 0f;
+        hasTarget = false;
+        SetShotPose(0f, 0f);
+    }
 
     void SetShotPose(float tension, float recoil)
     {
@@ -63,8 +94,10 @@ public sealed class TowerWeaponView : MonoBehaviour
             bowstring.SetPosition(1, stringRest - Vector3.forward * (drawDistance * tension - .075f * recoil));
         if (recoilBody != null)
         {
-            Vector3 axis = recoilBody.localRotation * recoilAxis;
+            if (!capturedRecoilRotation) { recoilRestRotation = recoilBody.localRotation; capturedRecoilRotation = true; }
+            Vector3 axis = recoilRestRotation * recoilAxis;
             recoilBody.localPosition = recoilOrigin + axis * (chargeDistance * tension - recoilDistance * recoil);
+            if (heavyRecoil) recoilBody.localRotation = recoilRestRotation * Quaternion.Euler(-recoilPitch * recoil, 0f, 0f);
         }
     }
     public void Aim(Vector3 target)
@@ -73,10 +106,21 @@ public sealed class TowerWeaponView : MonoBehaviour
     }
     public void Step(float dt)
     {
+        dt = Mathf.Max(0f, dt);
+        if (shotAge >= 0f)
+        {
+            shotAge += dt;
+            Recover(shotAge);
+            if (shotAge >= RecoveryDuration) shotAge = -1f;
+        }
         if (!TryGetYawError(out float yaw)) return;
-        float limit = 240f * Mathf.Max(0f, dt);
-        weaponPivot.rotation = Quaternion.AngleAxis(Mathf.Clamp(yaw, -limit, limit), Vector3.up) * weaponPivot.rotation;
+        float turn = aimSmoothTime > 0f
+            ? Mathf.SmoothDampAngle(0f, yaw, ref yawVelocity, aimSmoothTime, turnSpeed, dt)
+            : Mathf.Clamp(yaw, -turnSpeed * dt, turnSpeed * dt);
+        weaponPivot.rotation = Quaternion.AngleAxis(turn, Vector3.up) * weaponPivot.rotation;
     }
+
+    private void OnDisable() => ResetShotPose();
 
     bool TryGetYawError(out float yaw)
     {
