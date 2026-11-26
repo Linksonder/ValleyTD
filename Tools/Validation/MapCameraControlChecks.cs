@@ -11,7 +11,7 @@ public static class MapCameraControlChecks
     static void Check(bool pass,string message){if(!pass)throw new Exception(message);}
     public static void SceneStart()
     {
-        UnityEditor.SceneManagement.EditorSceneManager.OpenScene("Assets/ValleyTD/Shared/Map/Scenes/TowerDefenseMap.unity");
+        UnityEditor.SceneManagement.EditorSceneManager.OpenScene("Assets/ValleyTD/Multiplayer/Board/Scenes/TowerDefense.unity");
         var map=UnityEngine.Object.FindFirstObjectByType<HexMap>();var camera=Camera.main;
         Check(map!=null&&camera!=null,"Missing scene map or Main Camera");
         Check(map.GetComponent<Camera>()==null&&map.GetComponent<MapCameraController>()==null,"Map still owns camera components");

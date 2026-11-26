@@ -28,6 +28,61 @@ namespace ValleyTD.Match
     }
     public sealed partial class BoardSimulation
     {
+        // Bot-only terrain reserve. One single hex per cell in the original gift shape.
+        private readonly System.Collections.Generic.Queue<HexEmpowerment> botGiftHexes = new System.Collections.Generic.Queue<HexEmpowerment>();
+        internal int BotGiftHexes => botGiftHexes.Count;
+
+        internal bool ClaimBotGift()
+        {
+            if (Eliminated || HexBoxPending || GiftsClaimed >= GiftsGranted) return false;
+            if (!MazeRules.enabled) return ClaimGift();
+            int variant = random.Next(HexPieces.VariantCount);
+            int empowerment = random.Next(3);
+            int empoweredCell = random.Next(HexPieces.Offsets(variant).Length);
+            GiftsClaimed++;
+            giftRewards.Dequeue();
+            HexBoxesOpened++;
+            AddBotGiftHexes(variant, (HexEmpowerment)(empowerment + 1), empoweredCell);
+            Emit("gift", "bot-single-hexes", 0, null, HexPieces.Offsets(variant).Length);
+            return true;
+        }
+
+        internal bool SplitBotGiftPiece()
+        {
+            if (Eliminated || !HexBoxPending) return false;
+            int option = PendingGiftChoice >= 0 ? PendingGiftChoice : 0;
+            int variant = PendingHexPiece >= 0 ? PendingHexPiece : HexBoxChoices[option];
+            AddBotGiftHexes(variant, MazeRules.enabled ? (HexEmpowerment)(option + 1) : HexEmpowerment.None,
+                MazeRules.enabled ? GiftEmpoweredCells[option] : -1);
+            if (EquippedHexIndex >= 0) { StoredHexPieces.RemoveAt(EquippedHexIndex); EquippedHexIndex = -1; }
+            PendingGiftChoice = -1;
+            PendingHexPiece = -1;
+            HexBoxPending = false;
+            HexBoxChoices = Array.Empty<int>();
+            return true;
+        }
+
+        private void AddBotGiftHexes(int variant, HexEmpowerment empowerment, int empoweredCell)
+        {
+            for (int i = 0; i < HexPieces.Offsets(variant).Length; i++)
+                botGiftHexes.Enqueue(i == empoweredCell ? empowerment : HexEmpowerment.None);
+        }
+
+        internal bool CanPlaceBotGiftHex(int cell) => !Eliminated && !GiftBlocking && botGiftHexes.Count > 0 &&
+            cell >= 0 && cell < Heights.Length && !Towers[cell] && Mathf.Approximately(Heights[cell], 1) && CanRaise(cell);
+
+        internal bool PlaceBotGiftHex(int cell)
+        {
+            if (!CanPlaceBotGiftHex(cell)) return false;
+            Heights[cell] += RaiseHeightIncrement;
+            var empowerment = botGiftHexes.Dequeue();
+            if (MazeRules.enabled) EmpoweredHexes[cell] = empowerment;
+            Distances = Flow(-1);
+            RebuildHordeRoute();
+            RouteRevision++;
+            Emit("terrain", "bot-gift-hex", 0, null, 1);
+            return true;
+        }
         public const int InventorySlotCount=9;
         public const int InventoryPieceCapacity=InventorySlotCount-5; // Boxes, four shard stacks, then four map pieces.
         public readonly System.Collections.Generic.List<int> StoredHexPieces=new System.Collections.Generic.List<int>();

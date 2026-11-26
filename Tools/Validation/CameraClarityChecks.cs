@@ -20,7 +20,7 @@ public static class CameraClarityChecks
         if(pipeline.msaaSampleCount!=4||pipeline.renderScale!=1)throw new Exception("Expected full-resolution 4x MSAA.");
         var renderer=AssetDatabase.LoadAssetAtPath<UniversalRendererData>("Assets/Settings/PC_Renderer.asset");
         foreach(var feature in renderer.rendererFeatures)if(feature!=null&&feature.name=="Diorama Tilt Shift"&&feature.isActive)throw new Exception("Tilt shift still enabled.");
-        EditorSceneManager.OpenScene("Assets/ValleyTD/Shared/Map/Scenes/TowerDefenseMap.unity");
+        EditorSceneManager.OpenScene("Assets/ValleyTD/Multiplayer/Board/Scenes/TowerDefense.unity");
         var camera=Camera.main;if(camera==null)throw new Exception("No main camera");
         Capture(camera,"CameraClarity-overview.png");
         var controller=camera.GetComponent<MapCameraController>();var flags=BindingFlags.Instance|BindingFlags.NonPublic;

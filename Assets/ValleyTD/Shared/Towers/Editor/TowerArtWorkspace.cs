@@ -185,8 +185,6 @@ public static class TowerArtWorkspace
     }
     static void Configure(HexMap map,bool newMap)
     {
-        var settings=new SerializedObject(map);settings.FindProperty("tilePrefab").objectReferenceValue=AssetDatabase.LoadAssetAtPath<HexTile>("Assets/ValleyTD/Shared/Map/Prefabs/HexTile.prefab");
-        if(newMap||map.GetComponentsInChildren<HexTile>().Length==0){settings.FindProperty("columns").intValue=6;settings.FindProperty("rows").intValue=5;}
-        settings.ApplyModifiedProperties();map.BuildGrid();
+        TowerArtGridBuilder.Build(map);
     }
 }

@@ -276,7 +276,7 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: efbac878a9634ff5aedfaddbed869207, type: 3}
   m_Name: 
   m_EditorClassIdentifier: 
-  boardScene: TowerDefenseV2
+  boardScene: TowerDefense
   boardRevision: six-ring-default-v1
   defaultPort: 7777
   rules:

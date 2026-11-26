@@ -11,7 +11,7 @@ MonoBehaviour:
   m_EditorHideFlags: 0
   m_Script: {fileID: 11500000, guid: 8c18f95ebed41b3f7d260da92eb547b5, type: 3}
   m_Name: SL_T3_Sawspitter
-  m_EditorClassIdentifier:
+  m_EditorClassIdentifier: 
   definition:
     id: scrapling_sawspitter
     name: Scrapling Sawspitter
@@ -30,8 +30,13 @@ MonoBehaviour:
     damage: 30
     blessingDamage: 0
     interval: 1.05
-    range: 5
     blessingRange: 3.5
+    range: 1
+    minimumRange: 0
+    upgrades:
+    - name: Empower
+      damageBonus: 0.1
+      attackSpeedBonus: 0.1
     evolution: 0
     sourceKind: 5
     sourceLevel: 1

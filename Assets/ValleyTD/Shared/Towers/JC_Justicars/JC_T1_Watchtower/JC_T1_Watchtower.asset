@@ -21,7 +21,7 @@ MonoBehaviour:
     trait: 0
     tier: 1
     attack: 0
-    splashRadius: 1.15
+    splashRadius: 1
     slowMultiplier: 1
     slowDuration: 0
     card: 6
@@ -30,8 +30,13 @@ MonoBehaviour:
     damage: 20
     blessingDamage: 0
     interval: 1
-    range: 4
     blessingRange: 3.5
+    range: 2
+    minimumRange: 0
+    upgrades:
+    - name: Empower
+      damageBonus: 0.1
+      attackSpeedBonus: 0.1
     evolution: 0
     sourceKind: 5
     sourceLevel: 1

@@ -15,7 +15,8 @@ MonoBehaviour:
   definition:
     id: sunspire_beacon
     name: Sunspire Beacon
-    description: Focuses on one crowded hex at a time. Enemies inside take light damage and 40% more damage from towers.
+    description: Focuses on one crowded hex at a time. Enemies inside take light
+      damage and 40% more damage from towers.
     prefabResource: Towers/Justicars/SunspireBeacon
     kind: 25
     trait: 0
@@ -30,8 +31,13 @@ MonoBehaviour:
     damage: 4
     blessingDamage: 0
     interval: 1
-    range: 4
     blessingRange: 3.5
+    range: 1
+    minimumRange: 0
+    upgrades:
+    - name: Empower
+      damageBonus: 0.1
+      attackSpeedBonus: 0.1
     evolution: 0
     sourceKind: 5
     sourceLevel: 1

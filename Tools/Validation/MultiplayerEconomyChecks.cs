@@ -342,7 +342,7 @@ public sealed class MultiplayerEconomyChecks : MonoBehaviour
     public static void Build()
     {
         var target=Path.Combine(Path.GetDirectoryName(Application.dataPath),"Build/MultiplayerCheck.exe");
-        var report=BuildPipeline.BuildPlayer(new BuildPlayerOptions{scenes=new[]{"Assets/ValleyTD/Multiplayer/Scenes/Multiplayer.unity","Assets/ValleyTD/Shared/Map/Scenes/TowerDefenseMap.unity"},locationPathName=target,target=BuildTarget.StandaloneWindows64,options=BuildOptions.Development});
+        var report=BuildPipeline.BuildPlayer(new BuildPlayerOptions{scenes=new[]{"Assets/ValleyTD/Multiplayer/Scenes/Multiplayer.unity","Assets/ValleyTD/Multiplayer/Board/Scenes/TowerDefense.unity"},locationPathName=target,target=BuildTarget.StandaloneWindows64,options=BuildOptions.Development});
         Require(report.summary.result==UnityEditor.Build.Reporting.BuildResult.Succeeded,"Validation player build failed");EditorApplication.Exit(0);
     }
 #endif

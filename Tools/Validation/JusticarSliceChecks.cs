@@ -14,7 +14,7 @@ public static class JusticarSliceChecks
     private static double deadline;
     private static int stage;
     private static MatchSession session;
-    public static void Start(){SessionState.SetBool(Key,true);EditorSceneManager.OpenScene("Assets/ValleyTD/Shared/Map/Scenes/TowerDefenseMap.unity");Register();EditorApplication.EnterPlaymode();}
+    public static void Start(){SessionState.SetBool(Key,true);EditorSceneManager.OpenScene("Assets/ValleyTD/Multiplayer/Board/Scenes/TowerDefense.unity");Register();EditorApplication.EnterPlaymode();}
     [InitializeOnLoadMethod] private static void Register(){if(!SessionState.GetBool(Key,false))return;deadline=EditorApplication.timeSinceStartup+120;EditorApplication.update-=Tick;EditorApplication.update+=Tick;}
     private static void Require(bool value,string reason){if(!value)throw new Exception(reason);}
     private static void Tick()

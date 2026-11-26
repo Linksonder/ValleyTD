@@ -16,7 +16,7 @@ public static class CreatureChecks
     private static MatchSession session;
     public static void Start()
     {
-        SessionState.SetBool(Active,true);EditorSceneManager.OpenScene("Assets/ValleyTD/Shared/Map/Scenes/TowerDefenseMap.unity");Register();EditorApplication.EnterPlaymode();
+        SessionState.SetBool(Active,true);EditorSceneManager.OpenScene("Assets/ValleyTD/Multiplayer/Board/Scenes/TowerDefense.unity");Register();EditorApplication.EnterPlaymode();
     }
     [InitializeOnLoadMethod] private static void Register()
     {

@@ -14,8 +14,8 @@ using ValleyTD.Towers;
 
 public sealed class TestBoardRunner : MonoBehaviour
 {
-    const string CurrentBoardSceneGuid = "da0f8308cd0e7464294f4e53819f6746";
-    const string LegacyBoardSceneGuid = "913ecd47baa7a0c418c5b4a29c06e8b0";
+    const string CurrentBoardSceneGuid = "b43b0c363fdf4c4ea605452659ddb0f4";
+
     [SerializeField, Tooltip("Pick a run JSON asset. Leave empty to use PlaytestData/test-run.json.")]
     TextAsset runJson;
     const float Tick = .1f;
@@ -89,7 +89,7 @@ public sealed class TestBoardRunner : MonoBehaviour
     static string MapPath(string map)
     {
         if (!TestRunScenario.IsSupportedMap(map)) throw new ArgumentException("Unknown scenario map: " + map);
-        string path = AssetDatabase.GUIDToAssetPath(map == TestRunScenario.MapId ? CurrentBoardSceneGuid : LegacyBoardSceneGuid);
+        string path = AssetDatabase.GUIDToAssetPath(CurrentBoardSceneGuid);
         if (string.IsNullOrEmpty(path)) throw new FileNotFoundException("The scenario's map scene could not be found: " + map);
         return path;
     }

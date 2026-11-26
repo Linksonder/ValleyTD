@@ -30,21 +30,6 @@ public sealed class HexMapEditor : Editor
         {
             DrawTileMonsterAssignments();
 
-            if (GUILayout.Button("Build Grid"))
-            {
-                serializedObject.ApplyModifiedProperties();
-                map.BuildGrid();
-            }
-            if (GUILayout.Button("Build Grid + Borders"))
-            {
-                serializedObject.ApplyModifiedProperties();
-                Undo.IncrementCurrentGroup();
-                int group = Undo.GetCurrentGroup();
-                map.BuildGrid();
-                SceneryBorderBuilder.Build(map);
-                Undo.SetCurrentGroupName("Build Grid And Scenery Borders");
-                Undo.CollapseUndoOperations(group);
-            }
             if (GUILayout.Button("Place Monsters on Tiles"))
             {
                 serializedObject.ApplyModifiedProperties();
@@ -143,15 +128,14 @@ public sealed class HexMapEditor : Editor
             previous[position] = entry.FindPropertyRelative("monster").objectReferenceValue as MonsterDefinitionAsset;
         }
 
-        int columns = Mathf.Clamp(serializedObject.FindProperty("columns").intValue, 1, 32);
-        int rows = Mathf.Clamp(serializedObject.FindProperty("rows").intValue, 1, 32);
-        assignments.arraySize = columns * rows;
-        for (int x = 0; x < columns; x++)
-        for (int y = 0; y < rows; y++)
+        var map = (HexMap)target;
+        var positions = map.GetComponentsInChildren<HexTile>()
+            .Select(tile => new SerializedObject(tile).FindProperty("gridPosition").vector2IntValue).Distinct().OrderBy(p => p.x).ThenBy(p => p.y).ToArray();
+        assignments.arraySize = positions.Length;
+        for (int index = 0; index < positions.Length; index++)
         {
-            int index = x * rows + y;
             var entry = assignments.GetArrayElementAtIndex(index);
-            var position = new Vector2Int(x, y);
+            var position = positions[index];
             entry.FindPropertyRelative("position").vector2IntValue = position;
             var monster = entry.FindPropertyRelative("monster");
             if (previous.TryGetValue(position, out var existing))

@@ -70,7 +70,7 @@ public sealed partial class BoardVisual : IDisposable
     public void ApplyLive(BoardSimulation board,int player,int sequence,float interval)
     {
         if(lastBoard==player&&lastSequence==sequence)return;
-        if(!terrainAndTowersOnly&&(lastBoard!=player||liveFrame.routeRevision!=board.RouteRevision||liveFrame.enemyRoute==null))liveFrame.enemyRoute=board.PreferredHordePath.ToArray();
+        if(lastBoard!=player||liveFrame.routeRevision!=board.RouteRevision||liveFrame.enemyRoute==null)liveFrame.enemyRoute=board.PreferredHordePath.ToArray();
         liveFrame.routeRevision=board.RouteRevision;
         liveFrame.mazeSettings=board.MazeRules;liveFrame.empoweredHexes=board.EmpoweredHexes.Select(e=>(int)e).ToArray();
         liveFrame.killFeedback=board.RecentKills.ToArray();
@@ -163,7 +163,7 @@ public sealed partial class BoardVisual : IDisposable
             weaponViews[i]=tower!=null?tower.GetComponent<TowerWeaponView>():null;
             if (tower != null && tower.ProjectilePreset != null) projectileCells.Add(i);
         }
-        if(terrainAndTowersOnly)return; // Neighbours show terrain and towers only.
+        if(terrainAndTowersOnly){UpdateRoad(snapshot);return;} // Static neighbour roads reuse revision-based rebuilding.
         UpdateEmpowermentMarks();UpdateRoad(snapshot);
         sanctuaryBlessings.Apply(snapshot);
         sunspireHexEffect.Apply(tiles,snapshot.illuminatedHexes);

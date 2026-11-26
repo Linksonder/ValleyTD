@@ -1,0 +1,219 @@
+{
+  "version": 1,
+  "map": "tower_defense_map",
+  "waveNumber": 1,
+  "seed": 1347,
+  "maxSeconds": 120,
+  "raisedHexes": [
+    {
+      "x": 10,
+      "y": 11,
+      "height": 2
+    },
+    {
+      "x": 9,
+      "y": 10,
+      "height": 2
+    },
+    {
+      "x": 8,
+      "y": 10,
+      "height": 2
+    },
+    {
+      "x": 8,
+      "y": 9,
+      "height": 2
+    },
+    {
+      "x": 13,
+      "y": 10,
+      "height": 2
+    },
+    {
+      "x": 14,
+      "y": 10,
+      "height": 2
+    },
+    {
+      "x": 15,
+      "y": 9,
+      "height": 2
+    },
+    {
+      "x": 16,
+      "y": 9,
+      "height": 2
+    },
+    {
+      "x": 17,
+      "y": 8,
+      "height": 2
+    },
+    {
+      "x": 19,
+      "y": 9,
+      "height": 2
+    },
+    {
+      "x": 18,
+      "y": 10,
+      "height": 2
+    },
+    {
+      "x": 17,
+      "y": 10,
+      "height": 2
+    },
+    {
+      "x": 16,
+      "y": 11,
+      "height": 2
+    },
+    {
+      "x": 15,
+      "y": 11,
+      "height": 2
+    },
+    {
+      "x": 14,
+      "y": 12,
+      "height": 2
+    },
+    {
+      "x": 14,
+      "y": 15,
+      "height": 2
+    }
+  ],
+  "towers": [
+    {
+      "x": 10,
+      "y": 11,
+      "towerId": "scrapling_boltwatch"
+    },
+    {
+      "x": 9,
+      "y": 10,
+      "towerId": "scrapling_boltwatch"
+    },
+    {
+      "x": 8,
+      "y": 10,
+      "towerId": "scrapling_boltwatch"
+    },
+    {
+      "x": 8,
+      "y": 9,
+      "towerId": "scrapling_boltwatch"
+    },
+    {
+      "x": 13,
+      "y": 10,
+      "towerId": "scrapling_boltwatch"
+    },
+    {
+      "x": 14,
+      "y": 10,
+      "towerId": "scrapling_boltwatch"
+    },
+    {
+      "x": 15,
+      "y": 9,
+      "towerId": "scrapling_boltwatch"
+    },
+    {
+      "x": 16,
+      "y": 9,
+      "towerId": "scrapling_boltwatch"
+    },
+    {
+      "x": 17,
+      "y": 8,
+      "towerId": "scrapling_boltwatch"
+    },
+    {
+      "x": 19,
+      "y": 9,
+      "towerId": "scrapling_boltwatch"
+    },
+    {
+      "x": 18,
+      "y": 10,
+      "towerId": "scrapling_boltwatch"
+    },
+    {
+      "x": 17,
+      "y": 10,
+      "towerId": "scrapling_boltwatch"
+    },
+    {
+      "x": 16,
+      "y": 11,
+      "towerId": "scrapling_boltwatch"
+    },
+    {
+      "x": 15,
+      "y": 11,
+      "towerId": "scrapling_boltwatch"
+    },
+    {
+      "x": 14,
+      "y": 12,
+      "towerId": "scrapling_boomcannon"
+    },
+    {
+      "x": 14,
+      "y": 15,
+      "towerId": "scrapling_boomcannon"
+    }
+  ],
+  "monsters": [
+    {
+      "monsterId": "chicken",
+      "hp": 96,
+      "speed": 1.045
+    },
+    {
+      "monsterId": "skeleton",
+      "hp": 240,
+      "speed": 1.20175
+    },
+    {
+      "monsterId": "orc",
+      "hp": 400,
+      "speed": 0.9405
+    },
+    {
+      "monsterId": "skeleton_warrior",
+      "hp": 800,
+      "speed": 0.836
+    }
+  ],
+  "customWave": [
+    {
+      "monsterId": "chicken",
+      "count": 10,
+      "startSeconds": 0,
+      "intervalSeconds": 0.35
+    },
+    {
+      "monsterId": "skeleton",
+      "count": 10,
+      "startSeconds": 3.5,
+      "intervalSeconds": 0.35
+    },
+    {
+      "monsterId": "orc",
+      "count": 10,
+      "startSeconds": 7,
+      "intervalSeconds": 0.35
+    },
+    {
+      "monsterId": "skeleton_warrior",
+      "count": 10,
+      "startSeconds": 10.5,
+      "intervalSeconds": 0.35
+    }
+  ]
+}

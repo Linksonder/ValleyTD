@@ -27,7 +27,7 @@ public static class MatchSmoke
     public static void StartDirect()
     {
         SessionState.SetBool(Active,true);SessionState.SetBool(Active+".Direct",true);
-        EditorSceneManager.OpenScene("Assets/ValleyTD/Shared/Map/Scenes/TowerDefenseMap.unity");
+        EditorSceneManager.OpenScene("Assets/ValleyTD/Multiplayer/Board/Scenes/TowerDefense.unity");
         Register();EditorApplication.EnterPlaymode();
     }
 

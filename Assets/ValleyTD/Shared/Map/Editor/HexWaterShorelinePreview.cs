@@ -17,7 +17,6 @@ public static class HexWaterShorelinePreview
         if (!EditorApplication.isPlayingOrWillChangePlaymode) HexWaterShoreline.AttachInScene(scene);
     }
 
-    [MenuItem("Tools/Tower Defense/Water/Rebuild Shoreline Preview")]
     public static void Refresh()
     {
         if (EditorApplication.isPlayingOrWillChangePlaymode) return;

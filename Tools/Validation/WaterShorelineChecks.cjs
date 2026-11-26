@@ -4,8 +4,8 @@ const assert = require('assert/strict');
 const tileGuid = '497328d4f1e0bb747800dc225e8c010e';
 const riverGuid = 'd56063e521244731ac81ad907e1144ee';
 const scenes = [
-  'Assets/ValleyTD/Multiplayer/V2/Scenes/TowerDefenseMapV2.unity',
-  'Assets/ValleyTD/Multiplayer/V2/Scenes/TowerDefenseV2.unity'
+  'Assets/ValleyTD/Multiplayer/Board/Scenes/TowerDefense.unity',
+  'Assets/ValleyTD/Multiplayer/Board/Scenes/TowerDefense.unity'
 ];
 for (const path of scenes) {
   const blocks = fs.readFileSync(path, 'utf8').split(/(?=--- !u!)/);

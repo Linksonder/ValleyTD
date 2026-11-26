@@ -1,0 +1,278 @@
+{
+  "version": 1,
+  "map": "tower_defense_map",
+  "waveNumber": 1,
+  "seed": 1347,
+  "maxSeconds": 120,
+  "raisedHexes": [
+    {
+      "x": 13,
+      "y": 10,
+      "height": 1
+    },
+    {
+      "x": 14,
+      "y": 10,
+      "height": 1
+    },
+    {
+      "x": 15,
+      "y": 9,
+      "height": 1
+    },
+    {
+      "x": 16,
+      "y": 9,
+      "height": 1
+    },
+    {
+      "x": 17,
+      "y": 8,
+      "height": 1
+    },
+    {
+      "x": 19,
+      "y": 9,
+      "height": 1
+    },
+    {
+      "x": 18,
+      "y": 10,
+      "height": 1
+    },
+    {
+      "x": 17,
+      "y": 10,
+      "height": 1
+    },
+    {
+      "x": 16,
+      "y": 11,
+      "height": 1
+    },
+    {
+      "x": 15,
+      "y": 11,
+      "height": 1
+    },
+    {
+      "x": 14,
+      "y": 12,
+      "height": 1
+    },
+    {
+      "x": 13,
+      "y": 14,
+      "height": 1
+    },
+    {
+      "x": 14,
+      "y": 14,
+      "height": 1
+    },
+    {
+      "x": 15,
+      "y": 13,
+      "height": 1
+    },
+    {
+      "x": 16,
+      "y": 13,
+      "height": 1
+    },
+    {
+      "x": 17,
+      "y": 12,
+      "height": 1
+    },
+    {
+      "x": 18,
+      "y": 12,
+      "height": 1
+    },
+    {
+      "x": 20,
+      "y": 13,
+      "height": 1
+    },
+    {
+      "x": 19,
+      "y": 13,
+      "height": 1
+    },
+    {
+      "x": 18,
+      "y": 14,
+      "height": 1
+    },
+    {
+      "x": 17,
+      "y": 14,
+      "height": 1
+    },
+    {
+      "x": 16,
+      "y": 15,
+      "height": 1
+    },
+    {
+      "x": 15,
+      "y": 15,
+      "height": 1
+    },
+    {
+      "x": 14,
+      "y": 16,
+      "height": 1
+    }
+  ],
+  "towers": [
+    {
+      "x": 13,
+      "y": 10,
+      "towerId": "justicar_watchtower"
+    },
+    {
+      "x": 14,
+      "y": 10,
+      "towerId": "sunspire_beacon"
+    },
+    {
+      "x": 15,
+      "y": 9,
+      "towerId": "justicar_watchtower"
+    },
+    {
+      "x": 16,
+      "y": 9,
+      "towerId": "justicar_watchtower"
+    },
+    {
+      "x": 17,
+      "y": 8,
+      "towerId": "justicar_watchtower"
+    },
+    {
+      "x": 19,
+      "y": 9,
+      "towerId": "justicar_watchtower"
+    },
+    {
+      "x": 18,
+      "y": 10,
+      "towerId": "justicar_watchtower"
+    },
+    {
+      "x": 17,
+      "y": 10,
+      "towerId": "justicar_watchtower"
+    },
+    {
+      "x": 16,
+      "y": 11,
+      "towerId": "justicar_watchtower"
+    },
+    {
+      "x": 15,
+      "y": 11,
+      "towerId": "sunspire_beacon"
+    },
+    {
+      "x": 14,
+      "y": 12,
+      "towerId": "justicar_watchtower"
+    },
+    {
+      "x": 13,
+      "y": 14,
+      "towerId": "justicar_watchtower"
+    },
+    {
+      "x": 14,
+      "y": 14,
+      "towerId": "justicar_watchtower"
+    },
+    {
+      "x": 15,
+      "y": 13,
+      "towerId": "sunspire_beacon"
+    },
+    {
+      "x": 16,
+      "y": 13,
+      "towerId": "justicar_watchtower"
+    },
+    {
+      "x": 17,
+      "y": 12,
+      "towerId": "justicar_watchtower"
+    },
+    {
+      "x": 18,
+      "y": 12,
+      "towerId": "justicar_watchtower"
+    },
+    {
+      "x": 20,
+      "y": 13,
+      "towerId": "justicar_watchtower"
+    },
+    {
+      "x": 19,
+      "y": 13,
+      "towerId": "justicar_watchtower"
+    },
+    {
+      "x": 18,
+      "y": 14,
+      "towerId": "justicar_watchtower"
+    },
+    {
+      "x": 17,
+      "y": 14,
+      "towerId": "justicar_watchtower"
+    },
+    {
+      "x": 16,
+      "y": 15,
+      "towerId": "sunspire_beacon"
+    },
+    {
+      "x": 15,
+      "y": 15,
+      "towerId": "justicar_watchtower"
+    },
+    {
+      "x": 14,
+      "y": 16,
+      "towerId": "justicar_watchtower"
+    }
+  ],
+  "monsters": [
+    {
+      "monsterId": "chicken",
+      "hp": 96,
+      "speed": 1.045,
+      "count": 1
+    },
+    {
+      "monsterId": "skeleton",
+      "hp": 240,
+      "speed": 1.20175,
+      "count": 1
+    },
+    {
+      "monsterId": "orc",
+      "hp": 400,
+      "speed": 0.9405,
+      "count": 1
+    },
+    {
+      "monsterId": "skeleton_warrior",
+      "hp": 800,
+      "speed": 0.836,
+      "count": 1
+    }
+  ],
+  "customWave": []
+}

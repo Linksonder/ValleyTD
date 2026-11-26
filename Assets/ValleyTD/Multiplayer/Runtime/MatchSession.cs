@@ -23,7 +23,7 @@ public sealed partial class MatchSession : MonoBehaviour
     [Serializable] private sealed class ReadyCommand { public bool ready; }
     private const string StateMessage="match.lobby.v25",ReadyMessage="match.ready.v25",Protocol="valley-match/25:";
     private string compatibilityToken;
-    [SerializeField] private string boardScene="TowerDefenseV2",boardRevision="development";
+    [SerializeField] private string boardScene="TowerDefense",boardRevision="development";
     [SerializeField] private ushort defaultPort=7777;
     [SerializeField] private MatchRules rules=new MatchRules();
     [SerializeField,Tooltip("New seed for each normal match. Disable to replay Rules.seed.")] private bool randomizeSeed=true;
@@ -34,6 +34,7 @@ public sealed partial class MatchSession : MonoBehaviour
     private string address="127.0.0.1",portText="7777",status="";
     private bool registered,closing,boardLoading,returnPending,localSimulation,testMode,autoReady;
     private bool directSoloScene;
+    private string LoadedBoardScene => !directSoloScene && localSimulation && PlayerCount == 1 ? "Singleplayer" : boardScene;
     private float deadline,exitAt,nextAddress;
     private string[] hostAddresses=Array.Empty<string>();
     private MatchRuntime runtime;
@@ -195,16 +196,16 @@ public sealed partial class MatchSession : MonoBehaviour
     }
     private IEnumerator LoadBoard()
     {
-        boardLoading=true;var operation=SceneManager.LoadSceneAsync(boardScene,LoadSceneMode.Additive);yield return operation;boardLoading=false;
+        boardLoading=true;var operation=SceneManager.LoadSceneAsync(LoadedBoardScene,LoadSceneMode.Additive);yield return operation;boardLoading=false;
         if(closing||state.phase!=SessionPhase.Playing){StopBoard();yield break;}
-        Scene scene=SceneManager.GetSceneByName(boardScene);SceneManager.SetActiveScene(scene);
+        Scene scene=SceneManager.GetSceneByName(LoadedBoardScene);SceneManager.SetActiveScene(scene);
         runtime=gameObject.AddComponent<MatchRuntime>();
         try{runtime.Initialize(this,scene);}catch(Exception e){Debug.LogException(e);Failure("The match could not initialize: "+e.Message);}
     }
     private void StopBoard()
     {
         if(runtime!=null){Destroy(runtime);runtime=null;}
-        Scene scene=SceneManager.GetSceneByName(boardScene);if(scene.IsValid()&&scene.isLoaded)foreach(var root in scene.GetRootGameObjects())root.SetActive(false);
+        Scene scene=SceneManager.GetSceneByName(LoadedBoardScene);if(scene.IsValid()&&scene.isLoaded)foreach(var root in scene.GetRootGameObjects())root.SetActive(false);
     }
     private void Disconnected(ulong id)
     {
@@ -227,7 +228,7 @@ public sealed partial class MatchSession : MonoBehaviour
     {
         while(onlineBusy)yield return null;
         var leave=LeaveOnlineAsync();while(!leave.IsCompleted)yield return null;
-        while(boardLoading)yield return null;var scene=SceneManager.GetSceneByName(boardScene);if(scene.IsValid()&&scene.isLoaded)yield return SceneManager.UnloadSceneAsync(scene);
+        while(boardLoading)yield return null;var scene=SceneManager.GetSceneByName(LoadedBoardScene);if(scene.IsValid()&&scene.isLoaded)yield return SceneManager.UnloadSceneAsync(scene);
         while(network.ShutdownInProgress)yield return null;state=new LobbyState{phase=SessionPhase.Menu};status="";registered=false;closing=false;localSimulation=false;returnPending=false;onlineMode=false;onlineNotice="";
     }
     private void Update()

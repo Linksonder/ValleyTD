@@ -30,8 +30,13 @@ MonoBehaviour:
     damage: 10
     blessingDamage: 0
     interval: 1.6
-    range: 4
     blessingRange: 3.5
+    range: 3
+    minimumRange: 0
+    upgrades:
+    - name: Empower
+      damageBonus: 0.1
+      attackSpeedBonus: 0.1
     evolution: 0
     sourceKind: 5
     sourceLevel: 1

@@ -11,6 +11,6 @@ public sealed class TowerProgressionInspector : Editor
         try{((TowerProgressionAsset)target).CreateSettings();EditorGUILayout.HelpBox("Valid progression. Restart the match after changing definitions or level rules.",MessageType.Info);}
         catch(System.Exception e){EditorGUILayout.HelpBox(e.Message,MessageType.Error);}
     }
-    [MenuItem("Tools/Tower Defense/Balance/Tower Definitions")]
+    [MenuItem("Valley TD Tools/Towers/Balance/Tower Definitions")]
     public static void Open(){var asset=TowerProgressionAsset.Load();Selection.activeObject=asset;EditorGUIUtility.PingObject(asset);}
 }

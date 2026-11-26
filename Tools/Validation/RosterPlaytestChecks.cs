@@ -92,7 +92,7 @@ public static class RosterPlaytestChecks
     }
     public static void RefreshPortraitsAndExit()
     {
-        Directory.CreateDirectory(Output);EditorSceneManager.OpenScene("Assets/ValleyTD/Shared/Map/Scenes/TowerDefenseMap.unity");RenderStyles();
+        Directory.CreateDirectory(Output);EditorSceneManager.OpenScene("Assets/ValleyTD/Multiplayer/Board/Scenes/TowerDefense.unity");RenderStyles();
         File.Copy(Path.Combine(Output,"PaladinPortrait.png"),"Assets/ValleyTD/Shared/Resources/UI/Towers/JC_T1_Watchtower_Icon.png",true);AssetDatabase.ImportAsset("Assets/ValleyTD/Shared/Resources/UI/Towers/JC_T1_Watchtower_Icon.png",ImportAssetOptions.ForceUpdate);EditorApplication.Exit(0);
     }
     private static void Balance(BoardDefinition actualMap)

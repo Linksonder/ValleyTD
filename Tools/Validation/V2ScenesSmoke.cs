@@ -22,7 +22,7 @@ public static class V2ScenesSmoke
     {
         SessionState.SetInt(Key+".Players",count);
         SessionState.SetBool(Key,true);EditorSceneManager.OpenScene(PortalV2Setup.MenuScene);
-        EditorBuildSettings.scenes=new[]{new EditorBuildSettingsScene(PortalV2Setup.MenuScene,true),new EditorBuildSettingsScene(V2SceneSetup.Detail,true),new EditorBuildSettingsScene(V2SceneSetup.Overview,true)};
+        EditorBuildSettings.scenes=new[]{new EditorBuildSettingsScene(PortalV2Setup.MenuScene,true),new EditorBuildSettingsScene(MultiplayerSceneSetup.Detail,true),new EditorBuildSettingsScene(MultiplayerSceneSetup.Overview,true)};
         Register();EditorApplication.EnterPlaymode();
     }
     [InitializeOnLoadMethod] private static void Register()
@@ -122,7 +122,7 @@ public static class V2ScenesSmoke
             {
                 if(session.Phase!=MatchSession.SessionPhase.Menu)return;
                 if(SceneManager.GetSceneByName(V2ViewScenes.OverviewName).isLoaded)return;
-                Check(!SceneManager.GetSceneByName("TowerDefenseV2").isLoaded,"Detail scene leaked on return");
+                Check(!SceneManager.GetSceneByName("TowerDefense").isLoaded,"Detail scene leaked on return");
                 Finish(true,"shared connected circular hex grid, identical rotated six-player wedges, hidden two-hex wall reservation, normal multiplayer default, six-player capacity, empty centre, terrain projection, top-down/tilt toggle, unchanged detailed map, preserved simulation and return travel");return;
             }
             var runtime=session.Runtime;if(runtime==null||runtime.View==null||!runtime.View.IsReady)return;
@@ -132,7 +132,7 @@ public static class V2ScenesSmoke
                 if(views.DetailedNeighbours!=2)return;
                 engine=runtime.Engine;Check(engine.Boards.Length==playerCount,"Wrong simulation count");Check(engine.Boards[0].Heights.Length==193,"Hex shape did not load");
                 var detail=UnityEngine.Object.FindFirstObjectByType<V2DetailScene>();Check(detail!=null&&detail.neighbours.Length==2,"Authored detail references missing");
-                Check(SceneManager.GetSceneByName("TowerDefenseV2").GetRootGameObjects().SelectMany(r=>r.GetComponentsInChildren<HexMap>(true)).Count()==3,"Must author exactly three maps");
+                Check(SceneManager.GetSceneByName("TowerDefense").GetRootGameObjects().SelectMany(r=>r.GetComponentsInChildren<HexMap>(true)).Count()==3,"Must author exactly three maps");
                 var boardMap=runtime.View.ViewedMap;
                 var allTiles=boardMap.GetComponentsInChildren<HexTile>();float top=allTiles.Max(t=>t.transform.position.z);
                 Check(allTiles.Count(t=>Mathf.Abs(t.transform.position.z-top)<.001f)>=3,"Map is still pointed at the north edge");
@@ -141,7 +141,7 @@ public static class V2ScenesSmoke
                 Check(rivers.Max(r=>r.transform.position.x)-rivers.Min(r=>r.transform.position.x)>2,"River does not zigzag");
                 boardMap.TryGetWorldBounds(out var mapBounds);
                 Check(rivers.Max(r=>r.transform.position.z)>mapBounds.max.z-2&&rivers.Min(r=>r.transform.position.z)<mapBounds.min.z+2,"River must span north to south");
-                var camera=SceneManager.GetSceneByName("TowerDefenseV2").GetRootGameObjects().SelectMany(r=>r.GetComponentsInChildren<Camera>()).First(c=>c.CompareTag("MainCamera"));
+                var camera=SceneManager.GetSceneByName("TowerDefense").GetRootGameObjects().SelectMany(r=>r.GetComponentsInChildren<Camera>()).First(c=>c.CompareTag("MainCamera"));
                 var cameraControl=camera.GetComponent<MapCameraController>();Check(cameraControl.UsesSceneZoom&&cameraControl.ZoomLevel==0,"Close preset not active");
                 var flags=System.Reflection.BindingFlags.NonPublic|System.Reflection.BindingFlags.Instance;
                 var animate=typeof(MapCameraController).GetMethod("ApplyZoom",flags);var pan=typeof(MapCameraController).GetMethod("Pan",flags);
@@ -170,7 +170,7 @@ public static class V2ScenesSmoke
             }
             else if(stage==3&&Time.unscaledTime>=until)
             {
-                Check(!views.IsOverview&&SceneManager.GetActiveScene().name=="TowerDefenseV2","Detail scene not restored");
+                Check(!views.IsOverview&&SceneManager.GetActiveScene().name=="TowerDefense","Detail scene not restored");
                 Check(runtime.View.ViewedPlayer==target&&views.DetailedNeighbours==2,"Selected player or neighbours not shown");
                 Check(Quaternion.Angle(runtime.View.ViewedMap.transform.rotation,Quaternion.identity)>1,"Other player's board was not rotated");
                 Check(ReferenceEquals(runtime.Engine,engine)&&engine.Boards[0].Heights.SequenceEqual(heights),"Match state changed during travel");

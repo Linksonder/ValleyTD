@@ -8,19 +8,6 @@ public static class ProjectileLabBuilder
     public const string ScenePath = "Assets/ValleyTD/Playtests/ProjectileLab/Scenes/ProjectileLab.unity";
     const string PresetFolder = "Assets/ValleyTD/Playtests/ProjectileLab/Draft Presets";
 
-    [MenuItem("Tools/Tower Defense/Projectile Lab")]
-    public static void Open()
-    {
-        if (Application.isPlaying) return;
-        if (!EditorSceneManager.SaveCurrentModifiedScenesIfUserWantsTo()) return;
-        if (AssetDatabase.LoadAssetAtPath<SceneAsset>(ScenePath) != null)
-        {
-            EditorSceneManager.OpenScene(ScenePath);
-            return;
-        }
-        Build();
-    }
-
     public static void Build()
     {
         System.IO.Directory.CreateDirectory(PresetFolder);

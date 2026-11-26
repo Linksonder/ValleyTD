@@ -4,7 +4,7 @@ Current playtest uses one shared shop in solo and multiplayer. It offers the fou
 
 Open **Tools > Tower Defense > Multiplayer > Open Setup**, then enter Play Mode.
 The authored 16x10 board is preserved. Both **Solo** in the menu and direct Play
-in TowerDefenseMap now use the same authoritative match engine as multiplayer.
+in TowerDefense now use the same authoritative match engine as multiplayer.
 Solo runs one board locally without listening on a network socket. Return to menu
 works from either entry. The legacy route spawner and scene tower combat are disabled
 inside these matches. Solo summons enter your own board; solo game over and highscore remain later tickets.

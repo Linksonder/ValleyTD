@@ -12,7 +12,8 @@ public sealed class CreatureCatalogWindow : EditorWindow
     private Vector2 scroll;
     private GUIStyle headingStyle,subtitle;
     private MonsterCatalogAsset catalog;
-    [MenuItem("Tools/Tower Defense/Creature Catalog")]
+    
+    [MenuItem("Valley TD Tools/Monsters/Creature Catalog")]
     public static void Open()=>GetWindow<CreatureCatalogWindow>("Creature Catalog");
     private void OnEnable(){minSize=new Vector2(850,550);catalog=Resources.Load<MonsterCatalogAsset>("Monsters/MonsterCatalog");}
     private void OnGUI()
