@@ -45,7 +45,7 @@ GameObject:
   - component: {fileID: 7122658921689769910}
   - component: {fileID: 721834582210123441}
   m_Layer: 0
-  m_Name: SanctuaryOfGrace
+  m_Name: JC_T3_SanctuaryOfGrace
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
@@ -80,6 +80,7 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: df6094e46319d06449b6dfe60a0274c9, type: 3}
   m_Name: 
   m_EditorClassIdentifier: 
+  definition: {fileID: 11400000, guid: b6d1346522b0a79499aa02eeb77b2a11, type: 2}
   foundationPrefab: {fileID: 0}
   wallsPrefab: {fileID: 0}
   topPrefab: {fileID: 0}
@@ -88,6 +89,9 @@ MonoBehaviour:
   occupantPrefab: {fileID: 0}
   occupantOffset: {x: 0, y: 0, z: 0}
   occupantRotation: {x: 0, y: 0, z: 0}
+  projectilePrefab: {fileID: 0}
+  projectilePreset: {fileID: 0}
+  projectileMuzzle: {fileID: 0}
   generatedRoot: {fileID: 2441543817273568063}
   occupantSocket: {fileID: 6192865940363627637}
   occupantInstance: {fileID: 0}
@@ -125,6 +129,18 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: 
   kind: 26
+--- !u!114 &721834582210123441
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 5416558693396965816}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 68c75c1f3f114298857269fe0ac71882, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: 
 --- !u!1001 &2767640465608608980
 PrefabInstance:
   m_ObjectHideFlags: 0
@@ -199,16 +215,3 @@ Transform:
   m_CorrespondingSourceObject: {fileID: -8679921383154817045, guid: 7872d7f4c8c312c4bb2f988df5fe6a55, type: 3}
   m_PrefabInstance: {fileID: 2767640465608608980}
   m_PrefabAsset: {fileID: 0}
-
---- !u!114 &721834582210123441
-MonoBehaviour:
-  m_ObjectHideFlags: 0
-  m_CorrespondingSourceObject: {fileID: 0}
-  m_PrefabInstance: {fileID: 0}
-  m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 5416558693396965816}
-  m_Enabled: 1
-  m_EditorHideFlags: 0
-  m_Script: {fileID: 11500000, guid: 68c75c1f3f114298857269fe0ac71882, type: 3}
-  m_Name:
-  m_EditorClassIdentifier:

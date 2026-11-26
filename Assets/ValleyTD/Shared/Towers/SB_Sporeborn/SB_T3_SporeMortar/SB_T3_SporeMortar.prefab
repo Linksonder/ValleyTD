@@ -15,7 +15,7 @@ GameObject:
   - component: {fileID: 6266337575106185739}
   - component: {fileID: 2393336436971579268}
   m_Layer: 0
-  m_Name: SporeMortalTower
+  m_Name: SB_T3_SporeMortar
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
@@ -77,6 +77,7 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: df6094e46319d06449b6dfe60a0274c9, type: 3}
   m_Name: 
   m_EditorClassIdentifier: 
+  definition: {fileID: 11400000, guid: 876becff20fdeaf4a916e771403d14a0, type: 2}
   foundationPrefab: {fileID: 0}
   wallsPrefab: {fileID: 0}
   topPrefab: {fileID: 0}
@@ -86,6 +87,7 @@ MonoBehaviour:
   occupantOffset: {x: 0, y: 0, z: 0}
   occupantRotation: {x: 0, y: 0, z: 0}
   projectilePrefab: {fileID: 5855035049580448187, guid: a9f482a8a2485994d889c04baf85a8ce, type: 3}
+  projectilePreset: {fileID: 0}
   projectileMuzzle: {fileID: 0}
   generatedRoot: {fileID: 135275618535189990}
   occupantSocket: {fileID: 0}
@@ -149,6 +151,12 @@ MonoBehaviour:
   recoilAxis: {x: -0.49232262, y: -0.3860886, z: 0.7800987}
   recoilDistance: 0.12
   chargeDistance: 0.036
+  aimSmoothTime: 0
+  turnSpeed: 240
+  aimTolerance: 0.5
+  heavyRecoil: 0
+  recoveryDuration: 0.22
+  recoilPitch: 0
 --- !u!1001 &462218230727100941
 PrefabInstance:
   m_ObjectHideFlags: 0

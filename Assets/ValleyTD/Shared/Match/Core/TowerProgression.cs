@@ -104,7 +104,7 @@ namespace ValleyTD.Match
         public int[] TowerShards { get; private set; }
         public int[] Blessings { get; private set; }
         // Testing baseline per faction; set back to 0 for normal progression.
-        private int startingDevotion = 20;
+        private int startingDevotion = 0;
         public int[] TraitAffinities { get; private set; }=new int[TowerStats.TraitCount];
         public int[] UnlockedAffinities { get; private set; }=new int[TowerStats.TraitCount];
         public int JusticarAffinity { get; private set; }

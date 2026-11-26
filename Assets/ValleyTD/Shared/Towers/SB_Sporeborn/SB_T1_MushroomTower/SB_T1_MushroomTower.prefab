@@ -9971,7 +9971,7 @@ GameObject:
   - component: {fileID: 6266337575106185739}
   - component: {fileID: 3901024061116551880}
   m_Layer: 0
-  m_Name: SporebornTower
+  m_Name: SB_T1_MushroomTower
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
@@ -10033,6 +10033,7 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: df6094e46319d06449b6dfe60a0274c9, type: 3}
   m_Name: 
   m_EditorClassIdentifier: 
+  definition: {fileID: 11400000, guid: c9946dd3968b6e345837574042c4623b, type: 2}
   foundationPrefab: {fileID: 0}
   wallsPrefab: {fileID: 0}
   topPrefab: {fileID: 0}
@@ -10041,6 +10042,9 @@ MonoBehaviour:
   occupantPrefab: {fileID: 0}
   occupantOffset: {x: 0, y: 0, z: 0}
   occupantRotation: {x: 0, y: 0, z: 0}
+  projectilePrefab: {fileID: 0}
+  projectilePreset: {fileID: 0}
+  projectileMuzzle: {fileID: 0}
   generatedRoot: {fileID: 9220885181269112849}
   occupantSocket: {fileID: 4277713539689756454}
   occupantInstance: {fileID: 0}
@@ -10094,6 +10098,21 @@ MonoBehaviour:
   m_EditorClassIdentifier: 
   weaponPivot: {fileID: 2861543798653742843}
   muzzle: {fileID: 4277713539689756454}
+  drawDuration: 0
+  bowstring: {fileID: 0}
+  recoilBody: {fileID: 0}
+  stringRest: {x: 0, y: 0, z: 0}
+  drawDistance: 0
+  recoilOrigin: {x: 0, y: 0, z: 0}
+  recoilAxis: {x: 0, y: 0, z: 1}
+  recoilDistance: 0.055
+  chargeDistance: 0
+  aimSmoothTime: 0
+  turnSpeed: 240
+  aimTolerance: 0.5
+  heavyRecoil: 0
+  recoveryDuration: 0.22
+  recoilPitch: 0
 --- !u!1 &8381676409600076104
 GameObject:
   m_ObjectHideFlags: 0

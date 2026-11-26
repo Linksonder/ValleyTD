@@ -15,7 +15,7 @@ GameObject:
   - component: {fileID: 6266337575106185739}
   - component: {fileID: 4105769633802312478}
   m_Layer: 0
-  m_Name: SporebornTower
+  m_Name: SB_T2_SpiralTotem
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
@@ -77,6 +77,7 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: df6094e46319d06449b6dfe60a0274c9, type: 3}
   m_Name: 
   m_EditorClassIdentifier: 
+  definition: {fileID: 11400000, guid: 3538c5875a054c7479289e154ef30859, type: 2}
   foundationPrefab: {fileID: 0}
   wallsPrefab: {fileID: 0}
   topPrefab: {fileID: 0}
@@ -85,6 +86,9 @@ MonoBehaviour:
   occupantPrefab: {fileID: 0}
   occupantOffset: {x: 0, y: 0, z: 0}
   occupantRotation: {x: 0, y: 0, z: 0}
+  projectilePrefab: {fileID: 0}
+  projectilePreset: {fileID: 0}
+  projectileMuzzle: {fileID: 0}
   generatedRoot: {fileID: 3020616061048625389}
   occupantSocket: {fileID: 0}
   occupantInstance: {fileID: 0}
@@ -101,24 +105,6 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: 
   kind: 29
---- !u!114 &4105769633802312478
-MonoBehaviour:
-  m_ObjectHideFlags: 0
-  m_CorrespondingSourceObject: {fileID: 0}
-  m_PrefabInstance: {fileID: 0}
-  m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 8076606708779908360}
-  m_Enabled: 1
-  m_EditorHideFlags: 0
-  m_Script: {fileID: 11500000, guid: 1572ebc754a34de593e2573a2ef1ce03, type: 3}
-  m_Name: 
-  m_EditorClassIdentifier: 
-  rotatingParts:
-  - AntlerPivot
-  degreesPerSecond: 14
-  risingRings: []
-  ringPeriod: 2.6
-  ringRise: 0.76
 --- !u!136 &6266337575106185739
 CapsuleCollider:
   m_ObjectHideFlags: 0
@@ -142,6 +128,25 @@ CapsuleCollider:
   m_Height: 1.55
   m_Direction: 1
   m_Center: {x: 0, y: 0.75, z: 0}
+--- !u!114 &4105769633802312478
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 8076606708779908360}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 1572ebc754a34de593e2573a2ef1ce03, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: 
+  rotatingParts:
+  - AntlerPivot
+  degreesPerSecond: 14
+  rotationAxis: {x: 0, y: 1, z: 0}
+  risingRings: []
+  ringPeriod: 2.6
+  ringRise: 0.76
 --- !u!1001 &3342193401030901510
 PrefabInstance:
   m_ObjectHideFlags: 0

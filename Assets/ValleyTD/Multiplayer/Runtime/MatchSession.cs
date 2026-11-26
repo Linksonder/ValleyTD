@@ -15,7 +15,7 @@ using ValleyTD.Towers;
 
 /// <summary>Session membership and loading only. Match rules, commands, rendering and networking live in separate services.</summary>
 [DisallowMultipleComponent]
-public sealed class MatchSession : MonoBehaviour
+public sealed partial class MatchSession : MonoBehaviour
 {
     public enum SessionPhase { Menu, Connecting, Lobby, Playing, Ended }
     [Serializable] public sealed class Player { public ulong clientId;public int board;public bool ready,bot; }
@@ -73,15 +73,23 @@ public sealed class MatchSession : MonoBehaviour
     }
     private static string Argument(string[] args,string key){int i=Array.IndexOf(args,key);return i>=0&&i+1<args.Length?args[i+1]:null;}
     private void ChooseSeed(){rules.UpgradeLegacyOpening();rules.openingFreeRaises=0;if(randomizeSeed&&!Environment.GetCommandLineArgs().Contains("--td-test"))rules.seed=Guid.NewGuid().GetHashCode();}
-    private bool Configure()
+    private string BuildCompatibilityToken()
     {
-        if(network.IsListening||network.ShutdownInProgress||boardLoading||returnPending||closing)return false;
-        if(!ushort.TryParse(portText,out ushort port)||port==0){status="Enter a port from 1 to 65535.";return false;}
-        address=address.Trim();if(address.Length==0){status="Enter the host address.";return false;}
+        var catalog=Resources.Load<MonsterCatalogAsset>("Monsters/MonsterCatalog");
+        if(catalog==null)throw new InvalidOperationException("Monster catalog is missing.");
+        return Protocol+boardRevision+":six-ring-v1"+":"+catalog.CompatibilityHash()+":"+BalanceSimulation.Hash(JsonUtility.ToJson(WaveSettingsAsset.LoadSettings()))+":"+TowerProgressionAsset.Load().CompatibilityHash();
+    }
+    private bool Configure(bool online=false)
+    {
+        if(onlineBusy||onlineSession!=null||network.IsListening||network.ShutdownInProgress||boardLoading||returnPending||closing)return false;
+        ushort port=defaultPort;
+        if(!online&&(!ushort.TryParse(portText,out port)||port==0)){status="Enter a port from 1 to 65535.";return false;}
+        address=address.Trim();if(!online&&address.Length==0){status="Enter the host address.";return false;}
         localSimulation=false;pending.Clear();registered=false;
-        try{var catalog=Resources.Load<MonsterCatalogAsset>("Monsters/MonsterCatalog");if(catalog==null)throw new InvalidOperationException("Monster catalog is missing.");compatibilityToken=Protocol+boardRevision+":six-ring-v1"+":"+catalog.CompatibilityHash()+":"+BalanceSimulation.Hash(JsonUtility.ToJson(WaveSettingsAsset.LoadSettings()))+":"+TowerProgressionAsset.Load().CompatibilityHash();}
+        try{compatibilityToken=BuildCompatibilityToken();}
         catch(Exception e){status=e.Message;return false;}
-        network.NetworkConfig.ConnectionData=Encoding.UTF8.GetBytes(compatibilityToken);transport.SetConnectionData(address,port,"0.0.0.0");
+        network.NetworkConfig.ConnectionData=Encoding.UTF8.GetBytes(compatibilityToken);
+        if(!online)transport.SetConnectionData(address,port,"0.0.0.0");
         state=new LobbyState{phase=SessionPhase.Connecting};status="Connecting…";deadline=Time.unscaledTime+12;return true;
     }
     public bool StartHost()
@@ -96,7 +104,7 @@ public sealed class MatchSession : MonoBehaviour
     }
     public bool StartSimulation(int count,bool allBots=false)
     {
-        if(count<1||count>Capacity||network.IsListening||boardLoading||returnPending||closing||state.phase!=SessionPhase.Menu)return false;
+        if(onlineBusy||onlineSession!=null||count<1||count>Capacity||network.IsListening||boardLoading||returnPending||closing||state.phase!=SessionPhase.Menu)return false;
         ChooseSeed();
         localSimulation=true;state=new LobbyState{phase=SessionPhase.Lobby,matchId=Guid.NewGuid().ToString("N"),players=Enumerable.Range(0,count).Select(i=>new Player{board=i,bot=allBots||i>0,ready=true,clientId=(ulong)i}).ToArray()};
         return StartMatch();
@@ -108,7 +116,7 @@ public sealed class MatchSession : MonoBehaviour
     }
     public bool StartMatch()
     {
-        if(!IsAuthority||state.phase!=SessionPhase.Lobby||pending.Count>0||PlayerCount<(localSimulation?1:2)||PlayerCount>Capacity||!state.players.All(p=>p.ready))return false;
+        if(onlineBusy||!IsAuthority||state.phase!=SessionPhase.Lobby||pending.Count>0||PlayerCount<(localSimulation?1:2)||PlayerCount>Capacity||!state.players.All(p=>p.ready))return false;
         state.phase=SessionPhase.Playing;Broadcast();Debug.Log("MATCH_STARTED players="+PlayerCount+" seed="+rules.seed);return true;
     }
     private void Register()
@@ -146,6 +154,7 @@ public sealed class MatchSession : MonoBehaviour
     }
     private void Broadcast()
     {
+        RequestOnlineListingUpdate();
         if(network.IsServer)foreach(var player in state.players.Where(p=>!p.bot&&p.clientId!=network.LocalClientId))Send(StateMessage,player.clientId,JsonUtility.ToJson(state));
         ApplyState(state);
     }
@@ -194,17 +203,19 @@ public sealed class MatchSession : MonoBehaviour
         else if(id==network.LocalClientId)Failure(string.IsNullOrEmpty(network.DisconnectReason)?"Connection to the host was lost.":network.DisconnectReason);
     }
     private void TransportFailed()=>Failure("The network connection failed.");
-    private void Failure(string reason){state.phase=SessionPhase.Ended;state.reason=reason;status=reason;StopBoard();if(network.IsListening)network.Shutdown();Debug.LogWarning("MATCH_FAILED "+reason);}
-    public void ReturnToMenu(){if(returnPending)return;returnPending=true;closing=true;state.phase=SessionPhase.Ended;if(network.IsListening)network.Shutdown();StopBoard();if(directSoloScene){SceneManager.LoadScene("Multiplayer");Destroy(gameObject);return;}StartCoroutine(ReturnRoutine());}
+    private void Failure(string reason){state.phase=SessionPhase.Ended;state.reason=reason;status=reason;StopBoard();bool managed=onlineSession!=null;if(!onlineBusy)_=LeaveOnlineAsync();if(!managed&&network.IsListening)network.Shutdown();Debug.LogWarning("MATCH_FAILED "+reason);}
+    public void ReturnToMenu(){if(returnPending)return;returnPending=true;closing=true;state.phase=SessionPhase.Ended;status="Leaving game…";bool managed=onlineSession!=null;if(managed)_=LeaveOnlineAsync();else if(network.IsListening)network.Shutdown();StopBoard();if(directSoloScene){SceneManager.LoadScene("Multiplayer");Destroy(gameObject);return;}StartCoroutine(ReturnRoutine());}
     private IEnumerator ReturnRoutine()
     {
+        while(onlineBusy)yield return null;
+        var leave=LeaveOnlineAsync();while(!leave.IsCompleted)yield return null;
         while(boardLoading)yield return null;var scene=SceneManager.GetSceneByName(boardScene);if(scene.IsValid()&&scene.isLoaded)yield return SceneManager.UnloadSceneAsync(scene);
-        while(network.ShutdownInProgress)yield return null;state=new LobbyState{phase=SessionPhase.Menu};status="";registered=false;closing=false;localSimulation=false;returnPending=false;
+        while(network.ShutdownInProgress)yield return null;state=new LobbyState{phase=SessionPhase.Menu};status="";registered=false;closing=false;localSimulation=false;returnPending=false;onlineMode=false;onlineNotice="";
     }
     private void Update()
     {
         if(network.IsHost&&Time.unscaledTime>=nextAddress){nextAddress=Time.unscaledTime+5;hostAddresses=LanAddress.GetIPv4Addresses();}
-        if(state.phase==SessionPhase.Connecting&&Time.unscaledTime>deadline)Failure("No response from the host.");
+        if(!onlineBusy&&state.phase==SessionPhase.Connecting&&Time.unscaledTime>deadline)Failure("No response from the host.");
         if(autoReady&&state.phase==SessionPhase.Lobby&&network.IsConnectedClient)
         {
             var me=state.players.FirstOrDefault(p=>!p.bot&&p.clientId==network.LocalClientId);if(me!=null&&!me.ready)SetReady(true);
@@ -220,8 +231,17 @@ public sealed class MatchSession : MonoBehaviour
         Application.Quit();
 #endif
     }
-    private void OnApplicationQuit(){closing=true;if(network!=null&&network.IsListening)network.Shutdown();}
+    private void OnApplicationQuit(){closing=true;_=LeaveOnlineAsync();if(network!=null&&network.IsListening)network.Shutdown();}
     private void OnDestroy(){if(network==null)return;network.ConnectionApprovalCallback-=Approve;network.OnClientConnectedCallback-=Connected;network.OnClientDisconnectCallback-=Disconnected;network.OnTransportFailure-=TransportFailed;}
+    // Keep label styling while using IMGUI's text selection and clipboard shortcuts.
+    // Discard the return value so typing never changes the displayed game state.
+    private static void SelectableMenuText(string text,GUIStyle style)
+    {
+        bool enabled=GUI.enabled;
+        GUI.enabled=true;
+        GUILayout.TextArea(text??"",style);
+        GUI.enabled=enabled;
+    }
     private void OnGUI()
     {
         if(testMode)return;
@@ -235,37 +255,40 @@ public sealed class MatchSession : MonoBehaviour
         if(state.phase==SessionPhase.Playing)
         {
             if(GUI.Button(new Rect(Screen.width-126,10,114,28),"Leave match",buttonStyle))ReturnToMenu();
-            if(network.IsHost)GUI.Label(new Rect(12,12,300,36),"Host: "+hostAddresses.FirstOrDefault()+":"+portText,bodyStyle);return;
+            if(network.IsHost)GUI.Label(new Rect(12,12,300,36),onlineMode?"Online host":"Host: "+hostAddresses.FirstOrDefault()+":"+portText,bodyStyle);return;
         }
         var old=GUI.color;GUI.color=new Color(.025f,.045f,.05f);GUI.DrawTexture(new Rect(0,0,Screen.width,Screen.height),Texture2D.whiteTexture);GUI.color=old;
-        float width=Mathf.Min(460,Screen.width-24),height=Mathf.Min(640,Screen.height-24);GUILayout.BeginArea(new Rect((Screen.width-width)/2,(Screen.height-height)/2,width,height),menuStyle);
-        GUILayout.Label("VALLEY BATTLES",titleStyle);GUILayout.Label("BUILD YOUR DEFENSE. BREAK THEIR LINE.",bodyStyle);GUILayout.Space(12);GUILayout.Label("Up to 6 players · "+rules.startingGold+" start gold · "+rules.buildSeconds+"s build",bodyStyle);GUI.enabled=!returnPending;
+        float width=Mathf.Min(520,Screen.width-24),height=Mathf.Min(820,Screen.height-24);GUILayout.BeginArea(new Rect((Screen.width-width)/2,(Screen.height-height)/2,width,height),menuStyle);
+        menuScroll=GUILayout.BeginScrollView(menuScroll);
+        SelectableMenuText("VALLEY BATTLES",titleStyle);SelectableMenuText("BUILD YOUR DEFENSE. BREAK THEIR LINE.",bodyStyle);GUILayout.Space(12);SelectableMenuText("Up to 6 players · "+rules.startingGold+" start gold · "+rules.buildSeconds+"s build",bodyStyle);GUI.enabled=!returnPending;
         if(state.phase==SessionPhase.Menu)
         {
-            GUILayout.Label("Host address",bodyStyle);address=GUILayout.TextField(address,64,fieldStyle);GUILayout.Label("Port",bodyStyle);portText=GUILayout.TextField(portText,5,fieldStyle);
+            DrawOnlineMenu();GUI.enabled=!returnPending&&!onlineBusy;
+            SelectableMenuText("Host address",bodyStyle);address=GUILayout.TextField(address,64,fieldStyle);SelectableMenuText("Port",bodyStyle);portText=GUILayout.TextField(portText,5,fieldStyle);
             if(GUILayout.Button("Host LAN match",buttonStyle))StartHost();if(GUILayout.Button("Join match",buttonStyle))Join();
             int practiceCount=Capacity;
             if(GUILayout.Button("You + "+(practiceCount-1)+" bots",buttonStyle))StartSimulation(practiceCount);if(GUILayout.Button("Watch "+practiceCount+" bots",buttonStyle))StartSimulation(practiceCount,true);
             if(GUILayout.Button("Solo",buttonStyle))StartSimulation(1);
-            GUILayout.Space(10);GUILayout.Label("Host a LAN match, join your friends, or practice with bots.",bodyStyle);
+            GUILayout.Space(10);SelectableMenuText(status,bodyStyle);
             GUILayout.Space(8);if(GUILayout.Button("Quit Game",buttonStyle))QuitGame();
         }
         else
         {
-            GUILayout.Label(status,bodyStyle);
-            if(network.IsHost){GUILayout.Label("Lokaal IP: "+hostAddresses.FirstOrDefault()+" · Poort "+portText,bodyStyle);if(GUILayout.Button("Copy IP"))GUIUtility.systemCopyBuffer=hostAddresses.FirstOrDefault()??"";}
-            foreach(var player in state.players)GUILayout.Label((player.bot?"Bot ":"Speler ")+(player.board+1)+" — "+(player.ready?"Ready":"Niet ready"),bodyStyle);
+            SelectableMenuText(status,bodyStyle);
+            DrawOnlineLobby();
+            if(network.IsHost&&!onlineMode){SelectableMenuText("Lokaal IP: "+hostAddresses.FirstOrDefault()+" · Poort "+portText,bodyStyle);if(GUILayout.Button("Copy IP"))GUIUtility.systemCopyBuffer=hostAddresses.FirstOrDefault()??"";}
+            foreach(var player in state.players)SelectableMenuText((player.bot?"Bot ":"Speler ")+(player.board+1)+" — "+(player.ready?"Ready":"Niet ready"),bodyStyle);
             if(state.phase==SessionPhase.Lobby)
             {
                 var me=state.players.FirstOrDefault(p=>!p.bot&&p.clientId==network.LocalClientId);if(me!=null&&GUILayout.Button(me.ready?"Niet ready":"Ready",buttonStyle))SetReady(!me.ready);
                 if(network.IsServer)
                 {
-                    GUI.enabled=PlayerCount+pending.Count<Capacity;if(GUILayout.Button("+ Bot",buttonStyle))AddBot();
-                    GUI.enabled=PlayerCount>=2&&state.players.All(p=>p.ready);if(GUILayout.Button("Start match",buttonStyle))StartMatch();GUI.enabled=true;
+                    GUI.enabled=!onlineBusy&&PlayerCount+pending.Count<Capacity;if(GUILayout.Button("+ Bot",buttonStyle))AddBot();
+                    GUI.enabled=!onlineBusy&&PlayerCount>=2&&state.players.All(p=>p.ready);if(GUILayout.Button("Start match",buttonStyle))StartMatch();GUI.enabled=true;
                 }
             }
             if(GUILayout.Button("Back to menu",buttonStyle))ReturnToMenu();
         }
-        GUI.enabled=true;GUILayout.EndArea();
+        GUI.enabled=true;GUILayout.EndScrollView();GUILayout.EndArea();
     }
 }

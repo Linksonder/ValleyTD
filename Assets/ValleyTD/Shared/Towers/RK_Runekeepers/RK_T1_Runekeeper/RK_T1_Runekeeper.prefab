@@ -224,7 +224,7 @@ GameObject:
   - component: {fileID: 1496447221978241934}
   - component: {fileID: 6439662278141106611}
   m_Layer: 0
-  m_Name: RunekeeperTower
+  m_Name: RK_T1_Runekeeper
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
@@ -275,6 +275,7 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: df6094e46319d06449b6dfe60a0274c9, type: 3}
   m_Name: 
   m_EditorClassIdentifier: 
+  definition: {fileID: 11400000, guid: efd6fe34fc9ef154c9c1d86403c9f5a3, type: 2}
   foundationPrefab: {fileID: 0}
   wallsPrefab: {fileID: 0}
   topPrefab: {fileID: 0}
@@ -283,6 +284,9 @@ MonoBehaviour:
   occupantPrefab: {fileID: 0}
   occupantOffset: {x: 0, y: 0, z: 0}
   occupantRotation: {x: 0, y: 0, z: 0}
+  projectilePrefab: {fileID: 0}
+  projectilePreset: {fileID: 0}
+  projectileMuzzle: {fileID: 0}
   generatedRoot: {fileID: 5601804390113315756}
   occupantSocket: {fileID: 3189472947877997855}
   occupantInstance: {fileID: 0}
@@ -314,6 +318,7 @@ MonoBehaviour:
   damage: 2
   tickInterval: 0.25
   range: 4
+  minimumRange: 0
 --- !u!136 &6439662278141106611
 CapsuleCollider:
   m_ObjectHideFlags: 0
