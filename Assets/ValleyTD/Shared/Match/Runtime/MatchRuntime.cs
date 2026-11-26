@@ -185,7 +185,9 @@ public sealed class MatchRuntime : MonoBehaviour
     public void ReceiveSummary(MatchSummary summary){if(!session.IsAuthority&&summary.matchId==session.State.matchId&&(Summary==null||summary.sequence>Summary.sequence))Summary=summary;}
     public void ReceiveBoard(BoardSnapshot snapshot)
     {
-        if(snapshot==null||snapshot.matchId!=session.State.matchId||!snapshot.IsValid()||snapshot.orcs.Any(m=>!Catalog.TryGetPrefab(m.monsterId,out _)))return;
+        if(snapshot==null||snapshot.matchId!=session.State.matchId)return;
+        snapshot.RestoreEmptyInventorySlots();
+        if(!snapshot.IsValid()||snapshot.orcs.Any(m=>!Catalog.TryGetPrefab(m.monsterId,out _)))return;
         if(snapshot.offers==null||snapshot.offers.Length!=TowerStats.OfferCount||snapshot.offers.Any(o=>o<0||o>=TowerStats.CardCount)||snapshot.sold==null||snapshot.sold.Length!=TowerStats.OfferCount||snapshot.gold<0)return;
         if(!snapshots.TryGetValue(snapshot.board,out var old)||snapshot.sequence>old.sequence)snapshots[snapshot.board]=snapshot;
     }

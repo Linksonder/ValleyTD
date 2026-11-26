@@ -84,7 +84,13 @@ public sealed partial class MatchSession
             onlineSession.SessionHostChanged+=OnlineHostChanged;
             Register();deadline=Time.unscaledTime+15;
         }
-        catch(Exception e){if(!closing)Failure("Could not join online: "+e.Message);}
+        catch(Exception e)
+        {
+            // Connection approval can report a useful reason before the SDK wraps
+            // the failed handshake in a generic network-metadata exception.
+            if(!closing&&state.phase!=SessionPhase.Ended)
+                Failure(string.IsNullOrEmpty(network.DisconnectReason)?"Could not join online: "+e.Message:network.DisconnectReason);
+        }
         finally
         {
             onlineBusy=false;

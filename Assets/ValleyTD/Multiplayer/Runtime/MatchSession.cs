@@ -126,10 +126,28 @@ public sealed partial class MatchSession : MonoBehaviour
     }
     private void Approve(NetworkManager.ConnectionApprovalRequest request,NetworkManager.ConnectionApprovalResponse response)
     {
-        bool host=request.ClientNetworkId==0,compatible=Encoding.UTF8.GetString(request.Payload??Array.Empty<byte>())==compatibilityToken;
+        string peerToken=Encoding.UTF8.GetString(request.Payload??Array.Empty<byte>());
+        bool host=request.ClientNetworkId==0,compatible=peerToken==compatibilityToken;
         response.Approved=compatible&&(host||(state.phase==SessionPhase.Lobby&&PlayerCount+pending.Count<Capacity));response.CreatePlayerObject=false;response.Pending=false;
-        response.Reason=compatible?"Match full or already started.":"Different game version or map. Use the same version.";
+        response.Reason=compatible?"Match full or already started.":CompatibilityMismatch(peerToken);
+        if(!compatible&&!host){status="Join rejected: "+response.Reason;Debug.LogWarning(status);}
         if(response.Approved&&!host)pending.Add(request.ClientNetworkId);
+    }
+    private string CompatibilityMismatch(string peerToken)
+    {
+        string[] local=(compatibilityToken??"").Split(':'),peer=(peerToken??"").Split(':');
+        if(local.Length!=6||peer.Length!=6)return "Different network protocol or missing compatibility data. Use the same build.";
+        string[] parts={"Network protocol","Map revision","Board layout","Monster catalog","Wave settings","Tower settings"};
+        var differences=new List<string>();
+        for(int i=0;i<parts.Length;i++)
+        {
+            if(local[i]==peer[i])continue;
+            // Hash prefixes identify the differing data without filling the menu.
+            string ours=local[i],theirs=peer[i];
+            if(i>=3){ours=ours.Substring(0,Math.Min(12,ours.Length));theirs=theirs.Substring(0,Math.Min(12,theirs.Length));}
+            differences.Add(parts[i]+" differs (host: "+ours+", joining player: "+theirs+")");
+        }
+        return string.Join("; ",differences)+". Open the same Multiplayer scene and use matching game data.";
     }
     private void Connected(ulong id)
     {

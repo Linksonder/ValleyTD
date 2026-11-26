@@ -42,6 +42,15 @@ public sealed class BoardSnapshot
     public int[] towerKinds;
     public KillFeedback[] killFeedback;
     public Orc[] orcs;
+    public void RestoreEmptyInventorySlots()
+    {
+        // JsonUtility serializes inline null class-array entries as default objects.
+        // Restore only the exact empty-slot representation, before validation/UI use.
+        if(inventory==null)return;
+        for(int i=0;i<inventory.Length;i++)
+            if(inventory[i]!=null&&inventory[i].count==0&&inventory[i].item==default(OfferKind))
+                inventory[i]=null;
+    }
     public bool IsValid()
     {
         return (enemyRoute==null||enemyRoute.Length<=heights?.Length&&enemyRoute.All(c=>c>=0&&c<heights.Length))&&(mazeSettings==null||!mazeSettings.enabled||mazeSettings.capacity>=1&&mazeSettings.capacity<=36&&mazeSettings.stackLimit>=1&&mazeSettings.stackLimit<=999&&inventory!=null&&inventory.Length==mazeSettings.capacity&&inventory.All(s=>s==null||s.count>0&&s.count<=mazeSettings.stackLimit&&(s.item==OfferKind.RaiseHex||TowerProgressionSettings.IsPlayableCard(s.item)))&&empoweredHexes!=null&&empoweredHexes.Length==heights?.Length&&empoweredHexes.All(v=>v>=0&&v<=3)&&pendingGiftChoice>=-1&&pendingGiftChoice<3&&giftEmpoweredCells!=null&&giftEmpoweredCells.Length==3&&giftEmpoweredCells.All(v=>v>=0&&v<5))&&(killFeedback==null||killFeedback.Length<=BoardSimulation.FeedbackCapacity&&killFeedback.All(e=>e!=null&&e.sequence>0&&e.amount>=0&&Finite(e.size)&&e.size>=1&&Finite(e.position.x)&&Finite(e.position.y)&&Finite(e.position.z)))&&!string.IsNullOrEmpty(matchId) && matchId.Length<=64 && board>=0 && board<8 && sequence>0 &&

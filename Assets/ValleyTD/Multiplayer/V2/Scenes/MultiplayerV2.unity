@@ -149,7 +149,7 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: 
   boardScene: TowerDefenseV2
-  boardRevision: flat-top-v4-52ed23560c057f4ad455424556af605e
+  boardRevision: six-ring-default-v1
   defaultPort: 7778
   rules:
     seed: 1347
