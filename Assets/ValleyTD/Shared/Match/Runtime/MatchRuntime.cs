@@ -18,6 +18,30 @@ public sealed class MatchRuntime : MonoBehaviour
     private int testSpeedIndex;
     private static readonly int[] TestSpeeds={1,2,4,8};
     public int SimulationSpeed=>Summary?.simulationSpeed??1;
+    public bool CombatPaused => session != null && session.Phase == MatchSession.SessionPhase.Playing &&
+        (Engine != null ? Engine.CombatPaused : Summary != null && !Summary.finished && Summary.staged &&
+            Summary.phase == RoundPhase.Combat && Summary.roundKind == StageRoundKind.Gift);
+    private bool giftTimePaused;
+    private float previousTimeScale;
+
+    private void UpdateGiftPause()
+    {
+        if (CombatPaused)
+        {
+            if (!giftTimePaused) { previousTimeScale = Time.timeScale; giftTimePaused = true; }
+            Time.timeScale = 0;
+        }
+        else RestoreGameTime();
+    }
+
+    private void RestoreGameTime()
+    {
+        if (!giftTimePaused) return;
+        Time.timeScale = previousTimeScale;
+        giftTimePaused = false;
+    }
+
+    private void OnDisable() => RestoreGameTime();
     public bool CanChangeTestSpeed=>session!=null&&session.IsAuthority&&Engine!=null&&!Engine.Finished;
     public void CycleTestSpeed()
     {
@@ -45,6 +69,7 @@ public sealed class MatchRuntime : MonoBehaviour
     public bool LocalCanSummon=>Summary!=null&&Summary.CanSummon&&!Summary.players[session.LocalBoard].eliminated&&(Summary.players.Length==1||(Summary.players[session.LocalBoard].target>=0&&!Summary.players[Summary.players[session.LocalBoard].target].eliminated))&&!session.State.players[session.LocalBoard].bot;
     public void Initialize(MatchSession owner,Scene scene)
     {
+        var perf=System.Diagnostics.Stopwatch.StartNew();
         Maze=WaveSettingsAsset.LoadMazeSettings();
         session=owner;bridge=gameObject.AddComponent<MatchNetworkBridge>();bridge.Initialize(owner,this);
         Catalog=Resources.Load<MonsterCatalogAsset>("Monsters/MonsterCatalog");
@@ -65,28 +90,33 @@ public sealed class MatchRuntime : MonoBehaviour
             Debug.Log("MATCH_TEST_SURVIVAL allPlayers="+Engine.Rules.keepPlayersAliveForTesting+" bots="+Engine.Rules.keepBotsAliveForTesting+" protectedBoards="+string.Join(",",Engine.Boards.Where(b=>b.IgnoreZeroLives).Select(b=>b.BoardId)));
             Publish();
         }
+        double setupMs=perf.Elapsed.TotalMilliseconds;
         view=gameObject.AddComponent<MatchBoardView>();view.Initialize(this,scene,map);
         var shop=scene.GetRootGameObjects().SelectMany(r=>r.GetComponentsInChildren<TowerShop>()).First();shop.BindMatch(this);
+        double viewMs=perf.Elapsed.TotalMilliseconds-setupMs;
         if(map.TryGetComponent<V2DetailScene>(out var detail))
         {
             sceneViews=gameObject.AddComponent<V2ViewScenes>();sceneViews.Initialize(this,scene,map,detail.neighbours);
         }
+        Debug.Log($"TD_PERF runtime_init authority={session.IsAuthority} setup_ms={setupMs:F1} view_shop_ms={viewMs:F1} scene_views_ms={perf.Elapsed.TotalMilliseconds-setupMs-viewMs:F1} total_ms={perf.Elapsed.TotalMilliseconds:F1}");
         Debug.Log("MATCH_RUNTIME_READY players="+session.PlayerCount+" authoritative="+session.IsAuthority+" types="+string.Join(",",monsterDefinitions.Ids)+(Engine!=null?" seed="+Engine.Rules.seed:""));
     }
     private void Update()
     {
+        UpdateGiftPause();
         if(session.Phase!=MatchSession.SessionPhase.Playing||Engine==null)return;
         accumulator+=Mathf.Min(Time.unscaledDeltaTime,.25f)*TestSpeeds[testSpeedIndex];
         long started=System.Diagnostics.Stopwatch.GetTimestamp();LastTickCount=0;
         while(accumulator>=Engine.Rules.tickSeconds){accumulator-=Engine.Rules.tickSeconds;Engine.Tick(Engine.Rules.tickSeconds);sequence++;LastTickCount++;}
         LastSimulationMilliseconds=(System.Diagnostics.Stopwatch.GetTimestamp()-started)*1000.0/System.Diagnostics.Stopwatch.Frequency;
+        UpdateGiftPause();
         if(Time.unscaledTime>=nextPublish){nextPublish=Time.unscaledTime+.2f;Publish();}
     }
     private void Publish()
     {
         long started=System.Diagnostics.Stopwatch.GetTimestamp();
         Summary=Engine.Summary(session.State.matchId);Summary.simulationSpeed=TestSpeeds[testSpeedIndex];
-        foreach(var slot in session.State.players)Summary.players[slot.board].name=slot.bot?"Bot "+(slot.board+1):slot.board==session.LocalBoard?"Host":"Player "+(slot.board+1);
+        foreach(var slot in session.State.players)Summary.players[slot.board].name=session.PlayerName(slot);
         sequence++;
         Summary.sequence=sequence;
         // Only materialize detailed state for subscribed boards. Hidden boards stay simulation data.
@@ -151,9 +181,14 @@ public sealed class MatchRuntime : MonoBehaviour
             var board=Engine.Boards[i];var preview=PreviewBatch.boards[i];
             if(preview==null)preview=PreviewBatch.boards[i]=new BoardPreview{board=i,heights=new float[board.Heights.Length],towers=new bool[board.Towers.Length]};
             bool changed=preview.revision==0;
+            if(preview.towerKinds==null){preview.towerKinds=new int[board.TowerKinds.Length];changed=true;}
+            var previewRoute=board.PreferredHordePath;
+            if(preview.route==null||!preview.route.SequenceEqual(previewRoute)){preview.route=previewRoute.ToArray();changed=true;}
             for(int cell=0;cell<board.Heights.Length;cell++)
             {
                 if(preview.heights[cell]!=board.Heights[cell]||preview.towers[cell]!=board.Towers[cell])changed=true;
+                if(preview.towerKinds[cell]!=(int)board.TowerKinds[cell])changed=true;
+                preview.towerKinds[cell]=(int)board.TowerKinds[cell];
                 preview.heights[cell]=board.Heights[cell];preview.towers[cell]=board.Towers[cell];
             }
             if(changed)preview.revision++;
@@ -193,6 +228,7 @@ public sealed class MatchRuntime : MonoBehaviour
     }
     private void OnDestroy()
     {
+        RestoreGameTime();
         if(sceneViews!=null)Destroy(sceneViews);if(view!=null)Destroy(view);if(bridge!=null)Destroy(bridge);
     }
 }

@@ -217,7 +217,7 @@ public sealed partial class MatchHud : MonoBehaviour
         timerFillImage.color=building?new Color(.16f,.43f,.34f):summary.roundKind==StageRoundKind.Gift?new Color(.43f,.24f,.5f):summary.phase==RoundPhase.PortalRotation?new Color(.16f,.34f,.55f):new Color(.55f,.3f,.12f);
         string stage=string.IsNullOrEmpty(summary.stageName)?"Stage "+summary.stage:summary.stageName;
         string action=building?"Preparation":summary.roundKind==StageRoundKind.Gift?"Gift":summary.roundKind==StageRoundKind.Boss?"Boss":summary.roundKind==StageRoundKind.Portal?"Portal":"Attack";
-        timerCaption.text=summary.finished?"MATCH COMPLETE":summary.round==0&&!building?"Opening gift"+(remaining<=0?" · Waiting for choices":""):stage+" · "+action+(remaining<=0&&!building&&summary.roundKind==StageRoundKind.Gift?" · Waiting for choices":"");
+        timerCaption.text=summary.finished?"MATCH COMPLETE":summary.round==0&&!building?"Opening gift":stage+" · "+action;
         timerSeconds.text=summary.finished?"":Mathf.CeilToInt(remaining)+"s";
     }
     private void BuildPhaseFeedback()

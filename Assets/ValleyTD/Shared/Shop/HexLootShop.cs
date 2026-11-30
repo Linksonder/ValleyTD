@@ -46,7 +46,8 @@ public sealed partial class TowerShop
         var map=FindObjectsByType<HexMap>(FindObjectsSortMode.None).FirstOrDefault(m=>m.gameObject.scene==gameObject.scene);
         var route=FindObjectsByType<HexEnemyRoute>(FindObjectsSortMode.None).FirstOrDefault(r=>r.gameObject.scene==gameObject.scene);
         if(map==null||route==null)return null;
-        var board=new BoardSimulation(SceneBoardDefinition.Read(map,route),new MatchRules{maze=MazeConfig.Copy(),openingFreeRaises=0,startingGold=Gold},1);
+        // Network gift state is gated by the snapshot UI; a preview must not invent an unclaimed gift.
+        var board=new BoardSimulation(SceneBoardDefinition.Read(map,route),new MatchRules{maze=MazeConfig.Copy(),openingFreeRaises=0,startingGold=Gold},1,grantStartingGift:match==null);
         if(progressionSnapshot?.inventory!=null)for(int i=0;i<board.Inventory.Length;i++)board.Inventory[i]=progressionSnapshot.inventory[i]?.Copy();
         if(match==null){localLootBoard=board;return board;}
         clientPlacementBoard=board;clientPlacementSequence=match.Sequence;return board;

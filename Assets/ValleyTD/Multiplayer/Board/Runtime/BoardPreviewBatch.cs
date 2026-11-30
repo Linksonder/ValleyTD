@@ -6,7 +6,9 @@ using System.Linq;
     public int board,revision;
     public float[] heights;
     public bool[] towers;
-    public bool IsValid(int count)=>board>=0&&board<count&&revision>0&&heights!=null&&heights.Length>0&&heights.Length<=1024&&towers!=null&&towers.Length==heights.Length&&heights.All(h=>!float.IsNaN(h)&&!float.IsInfinity(h)&&h>=.05f&&h<=1000);
+    public int[] route;
+    public int[] towerKinds;
+    public bool IsValid(int count)=>board>=0&&board<count&&revision>0&&heights!=null&&heights.Length>0&&heights.Length<=1024&&towers!=null&&towers.Length==heights.Length&&(towerKinds==null||towerKinds.Length==heights.Length&&towerKinds.All(k=>k>=0&&k<ValleyTD.Match.TowerStats.KindCount))&&(route==null||route.Length<=heights.Length&&route.All(c=>c>=0&&c<heights.Length))&&heights.All(h=>!float.IsNaN(h)&&!float.IsInfinity(h)&&h>=.05f&&h<=1000);
 }
 [Serializable] public sealed class BoardPreviewBatch
 {

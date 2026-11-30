@@ -2,13 +2,13 @@ using System;
 using System.Collections.Generic;
 using System.Linq;
 using UnityEngine;
+using UnityEngine.EventSystems;
 using UnityEngine.UI;
 #if ENABLE_INPUT_SYSTEM
 using UnityEngine.InputSystem;
 #endif
 
-/// <summary>Shape study: one global hex grid, split into six circular wedge territories.
-/// Display-only projection of existing board state; detailed boards are unchanged.</summary>
+/// <summary>Six lightweight island meshes built from board previews, without gameplay objects.</summary>
 public sealed class V2RingOverview : MonoBehaviour
 {
     private sealed class Cell
@@ -27,6 +27,14 @@ public sealed class V2RingOverview : MonoBehaviour
     private Vector4 lastCameraPose;
     private Action<int> open;
     private bool[] rivers,crossings;
+    private float previewScale=1f;
+    private bool presentationActive=true;
+    public void SetPresentationActive(bool value)
+    {
+        presentationActive=value;
+        foreach(var renderer in GetComponentsInChildren<MeshRenderer>(true))renderer.enabled=value&&renderer!=wallMeshRenderer;
+        foreach(var canvas in GetComponentsInChildren<Canvas>(true))canvas.enabled=value;
+    }
     private readonly List<Cell> cells=new List<Cell>();
     private readonly List<Cell> wallCells=new List<Cell>();
     private Mesh wallMesh;
@@ -46,6 +54,8 @@ public sealed class V2RingOverview : MonoBehaviour
     private Button viewButton;
     private Text viewLabel;
     private float nextRefresh,lastAspect;
+    private float overviewSize,overviewZoom=1f,targetOverviewZoom=1f;
+    public void InspectPlayer(int player){SelectedPlayer=player;overviewZoom=targetOverviewZoom=1f;}
     public int SelectedPlayer { get; private set; }
     public float ScrollEnabledAfter { get; set; }
     public bool IsTopDown { get; private set; }
@@ -68,7 +78,16 @@ public sealed class V2RingOverview : MonoBehaviour
         if(dx>dy&&dx>dz)x=-cubeY-z;else if(dz>dy)z=-x-cubeY;
         return new Vector2Int(x,z);
     }
-    public int OwnerAt(Vector3 point)=>cellLookup!=null&&cellLookup.TryGetValue(CoordinateAt(point),out var cell)?cell.slot:-1;
+    public int OwnerAt(Vector3 point)
+    {
+        float nearest=previewScale*previewScale;int owner=-1;
+        foreach(var cell in cells)
+        {
+            float dx=point.x-cell.position.x,dz=point.z-cell.position.z,distance=dx*dx+dz*dz;
+            if(distance<nearest){nearest=distance;owner=cell.slot;}
+        }
+        return owner;
+    }
     private static Vector3 Direction(float degrees)=>new Vector3(Mathf.Cos(degrees*Mathf.Deg2Rad),0,Mathf.Sin(degrees*Mathf.Deg2Rad));
     public void Initialize(MatchRuntime value,HexMap map,Camera camera,Action<int> callback)
     {
@@ -83,11 +102,6 @@ public sealed class V2RingOverview : MonoBehaviour
             CreateTerritoryMesh(slot,water,wood);
             labelPositions[slot]=Direction(CentreAngle(slot))*24+Vector3.up*3;
             buttons[slot]=Button(canvas.transform,"Visit board "+slot,new Vector2(170,32),out labels[slot]);buttons[slot].onClick.AddListener(()=>{if(players[seat]>=0)open(players[seat]);});
-            // The seam joins two territories on this same grid, rather than spanning a void.
-            float seam=CentreAngle(slot)+Sector*.5f;Vector3 point=Direction(seam)*24;Vector3 tangent=Direction(seam+90);
-            float gap=TerritoryCount==6?2.7f:.9f;
-            Gate(point-tangent*gap,tangent,outgoing,"Outgoing boundary portal");Gate(point+tangent*gap,-tangent,incoming,"Incoming boundary portal");
-            var link=new GameObject("Territory connection "+slot).transform;link.SetParent(transform,false);link.localPosition=point+Vector3.up*1.02f;link.localRotation=Quaternion.LookRotation(tangent);Block(link,Vector3.zero,new Vector3(1.2f,.14f,gap*2),wood);
             Build(slot,null);
         }
         BuildWalls();
@@ -104,9 +118,19 @@ public sealed class V2RingOverview : MonoBehaviour
         rivers=tiles.Select(t=>t.IsRiver).ToArray();crossings=tiles.Select(t=>t.TryGetComponent<RiverHex>(out var r)&&r.isCrossing).ToArray();
         float minX=source.Min(p=>p.x),maxX=source.Max(p=>p.x),minZ=source.Min(p=>p.z),maxZ=source.Max(p=>p.z);
         var sourceUV=source.Select(p=>new Vector2(Mathf.InverseLerp(minX,maxX,p.x),Mathf.InverseLerp(minZ,maxZ,p.z))).ToArray();
-        BuildSymmetricSix();
-        cellLookup=cells.ToDictionary(c=>c.coordinate);
-        ProjectSources(sourceUV);
+        cells.Clear();wallCells.Clear();cellLookup=null;
+        Vector3 centre=new Vector3((minX+maxX)*.5f,0,(minZ+maxZ)*.5f);
+        float radius=source.Max(p=>new Vector2(p.x-centre.x,p.z-centre.z).magnitude)+1f;
+        previewScale=10f/Mathf.Max(1f,radius);
+        for(int slot=0;slot<TerritoryCount;slot++)
+        {
+            territories[slot].Clear();var rotation=Quaternion.Euler(0,-slot*60,0);
+            for(int index=0;index<source.Length;index++)
+            {
+                var cell=new Cell{source=index,slot=slot,position=Direction(CentreAngle(slot))*24+rotation*(source[index]-centre)*previewScale};
+                cells.Add(cell);territories[slot].Add(cell);
+            }
+        }
         return tiles.Select(t=>t.SurfaceHeight).ToArray();
     }
     private void CreateTerritoryMesh(int slot,Material water,Material wood)
@@ -114,7 +138,7 @@ public sealed class V2RingOverview : MonoBehaviour
         land[slot]=Material(colours[slot]);var raised=Material(Color.Lerp(colours[slot],new Color(.85f,.86f,.65f),.4f));var side=Material(colours[slot]*.62f);
         var territory=new GameObject("Shared grid territory "+slot,typeof(MeshFilter),typeof(MeshRenderer));territory.transform.SetParent(transform,false);
         meshes[slot]=new Mesh{name="Overview terrain "+slot};territory.GetComponent<MeshFilter>().sharedMesh=meshes[slot];
-        var renderer=territory.GetComponent<MeshRenderer>();renderer.sharedMaterials=new[]{land[slot],raised,water,wood,side};renderer.shadowCastingMode=UnityEngine.Rendering.ShadowCastingMode.Off;renderer.receiveShadows=false;
+        var renderer=territory.GetComponent<MeshRenderer>();renderer.sharedMaterials=new[]{land[slot],raised,water,wood,side,Material(new Color(.74f,.53f,.30f)),Material(new Color(.82f,.78f,.65f))};renderer.shadowCastingMode=UnityEngine.Rendering.ShadowCastingMode.Off;renderer.receiveShadows=false;
     }
 #if UNITY_EDITOR
     public void RenderEditorPreview(HexMap map,Camera camera)
@@ -201,10 +225,10 @@ public sealed class V2RingOverview : MonoBehaviour
         wallMesh=new Mesh{name="Reserved wall strip"};wallMesh.SetVertices(vertices);wallMesh.subMeshCount=2;wallMesh.SetTriangles(top,0);wallMesh.SetTriangles(side,1);wallMesh.RecalculateNormals();wallMesh.RecalculateBounds();
         var obj=new GameObject("Two-hex grey wall reservation",typeof(MeshFilter),typeof(MeshRenderer));obj.transform.SetParent(transform,false);obj.GetComponent<MeshFilter>().sharedMesh=wallMesh;obj.GetComponent<MeshRenderer>().sharedMaterials=new[]{Material(new Color(.42f,.44f,.46f)),Material(new Color(.24f,.26f,.28f))};obj.GetComponent<MeshRenderer>().shadowCastingMode=UnityEngine.Rendering.ShadowCastingMode.Off;wallMeshRenderer=obj.GetComponent<MeshRenderer>();wallMeshRenderer.enabled=false;
     }
-    private static void AddHex(List<Vector3> vertices,List<int> top,List<int> sides,Vector3 position,float height)
+    private static void AddHex(List<Vector3> vertices,List<int> top,List<int> sides,Vector3 position,float height,float radius=.94f)
     {
         int start=vertices.Count;vertices.Add(position+Vector3.up*height);
-        for(int side=0;side<6;side++)vertices.Add(position+new Vector3(Mathf.Cos(side*Mathf.PI/3)*.94f,height,Mathf.Sin(side*Mathf.PI/3)*.94f));
+        for(int side=0;side<6;side++)vertices.Add(position+new Vector3(Mathf.Cos(side*Mathf.PI/3)*radius,height,Mathf.Sin(side*Mathf.PI/3)*radius));
         for(int side=0;side<6;side++)
         {
             top.Add(start);top.Add(start+1+(side+1)%6);top.Add(start+1+side);
@@ -228,13 +252,16 @@ public sealed class V2RingOverview : MonoBehaviour
     public void SetTopDown(bool value)
     {
         IsTopDown=value;lastAspect=cameraView.aspect;lastCameraPose=cameraPose.Signature;cameraPose.Apply(cameraView,value,OuterRadius);
+        overviewSize=cameraView.orthographicSize;
         if(viewLabel!=null)viewLabel.text=value?"Tilted view":"Top-down view";
     }
     private void Update()
     {
         if(!Application.isPlaying||runtime==null||cameraView==null||cameraPose==null)return;
-        if(runtime.Summary==null)return;
+        if(runtime.Summary==null||runtime.Session.LocalBoard<0||runtime.Session.LocalBoard>=runtime.Summary.players.Length)return;
         if(Mathf.Abs(lastAspect-cameraView.aspect)>.01f||lastCameraPose!=cameraPose.Signature)SetTopDown(IsTopDown);
+        overviewZoom=Mathf.Lerp(overviewZoom,targetOverviewZoom,1f-Mathf.Exp(-10f*Time.unscaledDeltaTime));
+        cameraView.orthographicSize=overviewSize*overviewZoom;
         if(Time.unscaledTime>=nextRefresh)
         {
             nextRefresh=Time.unscaledTime+.25f;
@@ -255,6 +282,7 @@ public sealed class V2RingOverview : MonoBehaviour
             Vector3 p=cameraView.WorldToScreenPoint(labelPositions[i]);buttons[i].gameObject.SetActive(p.z>0);((RectTransform)buttons[i].transform).anchoredPosition=new Vector2(p.x,p.y);
             buttons[i].GetComponent<Image>().color=players[i]==SelectedPlayer?new Color(.24f,.38f,.25f,.98f):new Color(.04f,.08f,.12f,.95f);
         }
+        if(!presentationActive)return;
         Vector2 pointer;float scroll;
 #if ENABLE_INPUT_SYSTEM
         if(Mouse.current==null)return;pointer=Mouse.current.position.ReadValue();scroll=Mouse.current.scroll.ReadValue().y;
@@ -267,7 +295,14 @@ public sealed class V2RingOverview : MonoBehaviour
         {
             hovered=OwnerAt(ray.GetPoint(distance));if(hovered>=0&&players[hovered]>=0)SelectedPlayer=players[hovered];
         }
-        if(Application.isFocused&&Time.unscaledTime>=ScrollEnabledAfter&&scroll>0&&hovered>=0&&players[hovered]>=0)open(SelectedPlayer);
+        bool overUI=EventSystem.current!=null&&EventSystem.current.IsPointerOverGameObject();
+        if(Application.isFocused&&!overUI&&Time.unscaledTime>=ScrollEnabledAfter&&scroll!=0)
+        {
+            if(scroll>0&&targetOverviewZoom<=1.001f)
+                open(SelectedPlayer>=0&&SelectedPlayer<runtime.Session.PlayerCount?SelectedPlayer:runtime.Session.LocalBoard);
+            else targetOverviewZoom=Mathf.Clamp(targetOverviewZoom+(scroll>0?-.15f:.15f),1f,1.6f);
+            ScrollEnabledAfter=Time.unscaledTime+.18f;
+        }
     }
     private static void Block(Transform parent,Vector3 position,Vector3 size,Material material)
     {
@@ -281,14 +316,27 @@ public sealed class V2RingOverview : MonoBehaviour
     }
     private void Build(int slot,BoardPreview data)
     {
-        var vertices=new List<Vector3>();var triangles=Enumerable.Range(0,5).Select(_=>new List<int>()).ToArray();
+        var vertices=new List<Vector3>();var triangles=Enumerable.Range(0,7).Select(_=>new List<int>()).ToArray();
         foreach(var cell in territories[slot])
         {
             int source=cell.source;float height=data!=null&&source<data.heights.Length?data.heights[source]:1;int kind=height>1.01f?1:0;
             if(rivers[source]){height=crossings[source]?1:.5f;kind=crossings[source]?3:2;}
-            height=Mathf.Min(height,4);AddHex(vertices,triangles[kind],triangles[4],cell.position,height);
+            height=Mathf.Min(height,4)*previewScale;AddHex(vertices,triangles[kind],triangles[4],cell.position,height,.94f*previewScale);
+            if(data?.towers!=null&&source<data.towers.Length&&data.towers[source])
+                AddHex(vertices,triangles[6],triangles[6],cell.position,height+1.6f*previewScale,.28f*previewScale);
         }
-        var mesh=meshes[slot];mesh.Clear();mesh.SetVertices(vertices);mesh.subMeshCount=5;for(int i=0;i<5;i++)mesh.SetTriangles(triangles[i],i);mesh.RecalculateNormals();mesh.RecalculateBounds();
+        if(data?.route!=null)
+        for(int i=1;i<data.route.Length;i++)
+        {
+            int from=data.route[i-1],to=data.route[i];
+            if(from<0||to<0||from>=territories[slot].Count||to>=territories[slot].Count||rivers[from]||rivers[to])continue;
+            Vector3 a=territories[slot][from].position+Vector3.up*(Mathf.Min(data.heights[from],4)*previewScale+.015f);
+            Vector3 b=territories[slot][to].position+Vector3.up*(Mathf.Min(data.heights[to],4)*previewScale+.015f);
+            Vector3 side=Vector3.Cross(Vector3.up,b-a).normalized*(.4f*previewScale);int start=vertices.Count;
+            vertices.Add(a-side);vertices.Add(a+side);vertices.Add(b+side);vertices.Add(b-side);
+            triangles[5].AddRange(new[]{start,start+2,start+1,start,start+3,start+2});
+        }
+        var mesh=meshes[slot];mesh.Clear();mesh.indexFormat=vertices.Count>65535?UnityEngine.Rendering.IndexFormat.UInt32:UnityEngine.Rendering.IndexFormat.UInt16;mesh.SetVertices(vertices);mesh.subMeshCount=7;for(int i=0;i<7;i++)mesh.SetTriangles(triangles[i],i);mesh.RecalculateNormals();mesh.RecalculateBounds();
     }
     private void OnDestroy()
     {

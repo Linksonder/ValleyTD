@@ -112,7 +112,7 @@ namespace ValleyTD.Match
         private int shotId;
         private readonly Queue<int> search=new Queue<int>();
         public float WaveTimer,BotTimer;
-        public BoardSimulation(BoardDefinition definition,MatchRules rules,int seed,MonsterCatalog catalog=null)
+        public BoardSimulation(BoardDefinition definition,MatchRules rules,int seed,MonsterCatalog catalog=null,bool grantStartingGift=true)
         {
             if(catalog==null)
             {
@@ -123,7 +123,7 @@ namespace ValleyTD.Match
             Definition=definition;SpawnCell=definition.Spawn;GoalCell=definition.Goal;this.rules=rules;random=new System.Random(seed);Gold=rules.startingGold;Lives=rules.startingLives;Income=rules.roundIncome;
             Heights=definition.Cells.Select(c=>c.height).ToArray();Towers=definition.Cells.Select(c=>c.tower).ToArray();TowerKinds=definition.Cells.Select(c=>c.towerKind).ToArray();cooldown=new float[Heights.Length];
             BeamTargets=new int[Heights.Length];BeamEnds=new Vector3[Heights.Length];laserLocks=new SimMinion[Heights.Length];
-            Distances=Flow(-1);if(Distances[definition.Spawn]<0)throw new ArgumentException("The map has no route from spawn to goal.");RebuildHordeRoute();InitializeProgression();InitializeMaze();OpeningRaisesRemaining=0;GrantGift();Roll();
+            Distances=Flow(-1);if(Distances[definition.Spawn]<0)throw new ArgumentException("The map has no route from spawn to goal.");RebuildHordeRoute();InitializeProgression();InitializeMaze();OpeningRaisesRemaining=0;if(grantStartingGift)GrantGift();Roll();
         }
         private bool Walkable(int cell,int blocked)=>cell!=blocked&&!Towers[cell]&&(!Definition.Cells[cell].river||Definition.Cells[cell].crossing)&&Mathf.Approximately(Heights[cell],1f);
         private int[] Flow(int blocked)
@@ -459,6 +459,7 @@ namespace ValleyTD.Match
         }
         public System.Collections.Generic.IReadOnlyList<string> SummonIds=>waveTypes;
         public bool CanBuild=>!Finished;
+        public bool CombatPaused => !Finished && Rules.waves.useStages && Clock.Phase == RoundPhase.Combat && Clock.Entry?.kind == StageRoundKind.Gift;
         public float OrcMultiplier=>Mathf.Pow(1f+Rules.orcGrowthPerRound,Mathf.Max(0,Clock.Round-1));
         public void EnableBot(int player)
         {
@@ -524,11 +525,12 @@ namespace ValleyTD.Match
             var previousPhase=Clock.Phase;
             // Attacks run on a fixed schedule. Surviving enemies carry into Preparation and later waves.
             bool giftRound=Rules.waves.useStages&&Clock.Phase==RoundPhase.Combat&&Clock.Entry?.kind==StageRoundKind.Gift;
-            bool hold=giftRound&&Boards.Any(b=>!b.Eliminated&&(b.GiftsClaimed<b.GiftsGranted||b.HexBoxPending));
-            Clock.Advance(dt,hold,giftRound&&!hold);
+
+            Clock.Advance(dt);
+            bool pauseCombat = giftRound || CombatPaused;
             float multiplier=OrcMultiplier;
             int spawnFrom=plannedSpawn;
-            bool plannedCombat=CurrentWave!=null&&(Clock.Phase==RoundPhase.Combat||previousPhase==RoundPhase.Combat);
+            bool plannedCombat=!pauseCombat&&CurrentWave!=null&&(Clock.Phase==RoundPhase.Combat||previousPhase==RoundPhase.Combat);
             if(plannedCombat)
                 while(plannedSpawn<CurrentWave.spawns.Length&&CurrentWave.spawns[plannedSpawn].at<combatElapsed+dt+.00001f)plannedSpawn++;
             for(int i=0;i<Boards.Length;i++)
@@ -536,7 +538,7 @@ namespace ValleyTD.Match
                 var board=Boards[i];
                 board.CurrentRound=Clock.Round;board.EventTime=Clock.Elapsed;
                 if(!board.Eliminated&&agents[i]!=null){board.BotTimer-=dt;if(board.BotTimer<=0){board.BotTimer=Rules.botThinkSeconds;agents[i].Think(this,i);}}
-                if(Clock.Phase==RoundPhase.Combat||previousPhase==RoundPhase.Combat)
+                if(!pauseCombat&&(Clock.Phase==RoundPhase.Combat||previousPhase==RoundPhase.Combat))
                 {
                     // Default waves retain their own plan alongside paid summons.
                     if(!board.Eliminated&&CurrentWave!=null){for(int n=spawnFrom;n<plannedSpawn;n++)board.Spawn(++minionId,-1,1f,CurrentWave.spawns[n].monsterId,Clock.Entry?.wave??Clock.Round,healthMultiplier:Clock.Entry?.healthMultiplier??1,visualScale:Clock.Entry?.visualScale??1);}
@@ -552,7 +554,7 @@ namespace ValleyTD.Match
                     }
                 }
             }
-            foreach(var board in Boards)if(!board.Eliminated)board.Tick(dt);
+            if(!pauseCombat)foreach(var board in Boards)if(!board.Eliminated)board.Tick(dt);
             if(Rules.waves.useStages&&(Clock.Complete||Boards.All(b=>b.Eliminated||b.Lives<=0&&!b.IgnoreZeroLives)))
             {foreach(var board in Boards)if(board.Lives<=0&&!board.Eliminated&&!board.IgnoreZeroLives)board.Eliminate();Finished=true;Winner=Clock.Complete?Enumerable.Range(0,Boards.Length).Where(i=>!Boards[i].Eliminated&&(Boards[i].Lives>0||Boards[i].IgnoreZeroLives)).OrderByDescending(i=>Boards[i].Lives).ThenByDescending(i=>Boards[i].Gold).ThenBy(i=>i).DefaultIfEmpty(-1).First():-1;}
             if(Boards.Length>1)
@@ -561,9 +563,9 @@ namespace ValleyTD.Match
                 var survivors=Enumerable.Range(0,Boards.Length).Where(i=>!Boards[i].Eliminated).ToArray();
                 if(survivors.Length<=1){Finished=true;Winner=survivors.Length==1?survivors[0]:-1;}
             }
-            TransferEscapedUnits();
+            if(!pauseCombat)TransferEscapedUnits();
             if(previousPhase==RoundPhase.Combat&&Clock.Phase==RoundPhase.Rest&&Boards.Length>1&&!Finished&&Boards[0].Definition.Portals.Length==0)RotateTargets();
-            if(Clock.Phase==RoundPhase.Combat)combatElapsed+=dt;
+            if(!pauseCombat&&Clock.Phase==RoundPhase.Combat)combatElapsed+=dt;
         }
         private void TransferEscapedUnits()
         {

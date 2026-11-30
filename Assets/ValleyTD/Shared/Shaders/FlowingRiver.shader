@@ -2,6 +2,10 @@ Shader "Tower Defense/Flowing River"
 {
     Properties
     {
+        [HideInInspector] _BoardFade ("Board opacity", Float) = 1
+        [HideInInspector] _SrcBlend ("Source blend", Float) = 1
+        [HideInInspector] _DstBlend ("Destination blend", Float) = 0
+        [HideInInspector] _ZWrite ("Depth write", Float) = 1
         _DeepColor("Deep water", Color) = (0.055,0.31,0.38,1)
         _ShallowColor("Shore turquoise", Color) = (0.20,0.61,0.63,1)
         _RippleColor("Caustic turquoise", Color) = (0.12,0.52,0.60,1)
@@ -46,7 +50,8 @@ Shader "Tower Defense/Flowing River"
         {
             Name "StylizedWater"
             Tags { "LightMode"="UniversalForwardOnly" }
-            Cull Back ZWrite On
+            Blend [_SrcBlend] [_DstBlend]
+            Cull Back ZWrite [_ZWrite]
             HLSLPROGRAM
             #pragma target 3.0
             #pragma vertex Vert
@@ -60,6 +65,7 @@ Shader "Tower Defense/Flowing River"
             TEXTURE2D(_NoiseB); SAMPLER(sampler_NoiseB);
             TEXTURE2D(_ShoreMask); SAMPLER(sampler_ShoreMask);
             CBUFFER_START(UnityPerMaterial)
+                float _BoardFade;
                 half4 _DeepColor, _ShallowColor, _RippleColor, _FoamColor;
                 float4 _FlowA, _FlowB, _ShoreBounds, _CausticStretch;
                 float _NoiseScaleA, _NoiseScaleB, _NoiseSpeedA, _NoiseSpeedB, _Speed;
@@ -150,7 +156,7 @@ Shader "Tower Defense/Flowing River"
                 colour=lerp(colour,_FoamColor.rgb,saturate(foam));
                 Light sun=GetMainLight(TransformWorldToShadowCoord(input.positionWS));
                 colour*=lerp(1-_ShadowStrength,1,sun.shadowAttenuation);
-                return half4(MixFog(colour,input.fog),1);
+                return half4(MixFog(colour,input.fog),_BoardFade);
             }
             ENDHLSL
         }

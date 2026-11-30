@@ -15,6 +15,10 @@ Shader "ValleyTD/Calm Diorama Terrain"
         [HideInInspector] _TerrainHeight ("Hex height", Float) = 1
         [HideInInspector] _BaseMap ("Legacy texture", 2D) = "white" {}
         [HideInInspector] _Cutoff ("Alpha cutoff", Float) = .5
+        [HideInInspector] _BoardFade ("Board opacity", Float) = 1
+        [HideInInspector] _SrcBlend ("Source blend", Float) = 1
+        [HideInInspector] _DstBlend ("Destination blend", Float) = 0
+        [HideInInspector] _ZWrite ("Depth write", Float) = 1
     }
     SubShader
     {
@@ -26,6 +30,7 @@ Shader "ValleyTD/Calm Diorama Terrain"
             half4 _BaseColor, _LightColor, _PatchColor3, _PatchColor4, _PatchColor5;
             float4 _BaseMap_ST;
             float _UsePalette, _PatternScale, _Variation, _RaisedLightness, _TerrainType, _TerrainHeight, _Cutoff;
+            float _BoardFade;
         CBUFFER_END
         // Editor diagnostic globals; zero leaves production rendering unchanged.
         float _GrassDiagnosticUnlit, _GrassDiagnosticNoRaisedLightness;
@@ -62,7 +67,8 @@ Shader "ValleyTD/Calm Diorama Terrain"
         {
             Name "TerrainLit"
             Tags { "LightMode"="UniversalForwardOnly" }
-            ZWrite On Cull Back
+            Blend [_SrcBlend] [_DstBlend]
+            ZWrite [_ZWrite] Cull Back
             HLSLPROGRAM
             #pragma target 3.0
             #pragma vertex TerrainVertex
@@ -96,14 +102,14 @@ Shader "ValleyTD/Calm Diorama Terrain"
                     colour=lerp(_BaseColor.rgb,patchColour,_Variation);
                 }
                 if(_TerrainType<.5)colour+=_RaisedLightness*step(1.5,_TerrainHeight)*(1-saturate(_GrassDiagnosticNoRaisedLightness));
-                if(_TerrainType<.5 && _GrassDiagnosticUnlit>.5)return half4(colour,1);
+                if(_TerrainType<.5 && _GrassDiagnosticUnlit>.5)return half4(colour,_BoardFade);
                 InputData lighting=(InputData)0;lighting.positionWS=input.positionWS;lighting.positionCS=input.positionCS;
                 lighting.normalWS=NormalizeNormalPerPixel(input.normalWS);lighting.viewDirectionWS=GetWorldSpaceNormalizeViewDir(input.positionWS);
                 lighting.shadowCoord=TransformWorldToShadowCoord(input.positionWS);lighting.fogCoord=input.fog;
                 lighting.vertexLighting=VertexLighting(input.positionWS,lighting.normalWS);lighting.bakedGI=SampleSH(lighting.normalWS);
                 lighting.normalizedScreenSpaceUV=GetNormalizedScreenSpaceUV(input.positionCS);lighting.shadowMask=half4(1,1,1,1);
                 SurfaceData surface=(SurfaceData)0;surface.albedo=colour;surface.alpha=1;surface.occlusion=1;surface.normalTS=half3(0,0,1);surface.metallic=0;surface.smoothness=0;
-                half4 result=UniversalFragmentPBR(lighting,surface);result.rgb=MixFog(result.rgb,input.fog);return result;
+                half4 result=UniversalFragmentPBR(lighting,surface);result.rgb=MixFog(result.rgb,input.fog);result.a=_BoardFade;return result;
             }
             ENDHLSL
         }

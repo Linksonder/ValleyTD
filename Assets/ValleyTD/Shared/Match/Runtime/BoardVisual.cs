@@ -57,6 +57,8 @@ public sealed partial class BoardVisual : IDisposable
     private readonly HashSet<int> alive=new HashSet<int>();
     private readonly List<int> removed=new List<int>();
     private readonly BoardSnapshot liveFrame=new BoardSnapshot();
+    private PortalVisualEffects portalEffects;
+    private readonly System.Collections.Generic.List<Material> portalFrameMaterials=new System.Collections.Generic.List<Material>();
     private float nextDetailUpdate;
     public int ActorCount=>actors.Count;
     public string[] VisibleMonsterTypes=>actors.Values.Select(a=>a.monsterId).Distinct().OrderBy(id=>id,StringComparer.Ordinal).ToArray();
@@ -86,9 +88,24 @@ public sealed partial class BoardVisual : IDisposable
     public HexMap Map { get; }
     public bool IsVisible { get; private set; }=true;
     public void Invalidate(){lastSequence=-1;lastBoard=-1;}
-    public void SetVisible(bool visible){if(visible&&!IsVisible){roadRevision=-1;lastSequence=-1;}IsVisible=visible;if(roadRoot!=null)roadRoot.SetActive(visible);actorRoot.gameObject.SetActive(visible);foreach(var effect in deathEffects)effect.root.gameObject.SetActive(visible);if(empowermentMarks!=null)foreach(var mark in empowermentMarks)if(mark!=null)mark.gameObject.SetActive(visible);}
+    public void SetActorsVisible(bool visible)
+    {
+        portalEffects?.SetVisible(visible&&IsVisible);
+        if(actorRoot.gameObject.activeSelf!=visible)actorRoot.gameObject.SetActive(visible);
+        foreach(var effect in deathEffects)if(effect.root.gameObject.activeSelf!=visible)effect.root.gameObject.SetActive(visible);
+    }
+    public void SetVisible(bool visible)
+    {
+        if(visible==IsVisible)return;
+        if(visible)lastSequence=-1;
+        IsVisible=visible;if(roadRoot!=null)roadRoot.SetActive(visible);actorRoot.gameObject.SetActive(visible);
+        foreach(var effect in deathEffects)effect.root.gameObject.SetActive(visible);
+        if(empowermentMarks!=null)for(int i=0;i<empowermentMarks.Length;i++)
+            if(empowermentMarks[i]!=null)empowermentMarks[i].gameObject.SetActive(visible&&towerFrame?.empoweredHexes!=null&&i<towerFrame.empoweredHexes.Length&&towerFrame.empoweredHexes[i]!=0);
+    }
     public BoardVisual(HexMap map,ModularTower prefab,Scene scene,bool terrainAndTowersOnly=false)
     {
+        PortalModelVisual.Install(map,portalFrameMaterials);
         this.terrainAndTowersOnly=terrainAndTowersOnly;ShowTowerLabels=!terrainAndTowersOnly;Map=map;towerPrefab=prefab;tiles=map.GetComponentsInChildren<HexTile>(true).OrderBy(t=>t.GridPosition.x).ThenBy(t=>t.GridPosition.y).ToArray();
         beamViews=new BeamView[tiles.Length];weaponViews=new TowerWeaponView[tiles.Length];weaponTargets=new int[tiles.Length];sporeViews=new SporebornEffects[tiles.Length];
         wildfangPrefab=ValleyTD.Towers.TowerProgressionAsset.LoadPrefab("Towers/Roster/Wildfang")?.GetComponent<ModularTower>();runekeeperPrefab=ValleyTD.Towers.TowerProgressionAsset.LoadPrefab("Towers/Roster/Runekeeper")?.GetComponent<ModularTower>();
@@ -117,6 +134,8 @@ public sealed partial class BoardVisual : IDisposable
     public void Apply(BoardSnapshot snapshot,float interval=.2f,BoardSimulation live=null)
     {
         if(snapshot==null||snapshot.heights.Length!=tiles.Length)return;
+        bool measure=snapshot.board!=lastBoard;
+        var perf=measure?System.Diagnostics.Stopwatch.StartNew():null;
         if(snapshot.board!=lastBoard)
         {
             foreach(var impact in impacts){impact.line.gameObject.SetActive(false);impactPool.Push(impact);}impacts.Clear();
@@ -163,8 +182,11 @@ public sealed partial class BoardVisual : IDisposable
             weaponViews[i]=tower!=null?tower.GetComponent<TowerWeaponView>():null;
             if (tower != null && tower.ProjectilePreset != null) projectileCells.Add(i);
         }
-        if(terrainAndTowersOnly){UpdateRoad(snapshot);return;} // Static neighbour roads reuse revision-based rebuilding.
+        double terrainMs=perf?.Elapsed.TotalMilliseconds??0;
+        if(terrainAndTowersOnly){UpdateRoad(snapshot);if(measure)Debug.Log($"TD_PERF visual_detail player={snapshot.board} neighbour=True terrain_towers_ms={terrainMs:F1} road_ms={perf.Elapsed.TotalMilliseconds-terrainMs:F1}");return;} // Static neighbour roads reuse revision-based rebuilding.
+        if(portalEffects==null)portalEffects=new PortalVisualEffects(Map,snapshot,tiles);
         UpdateEmpowermentMarks();UpdateRoad(snapshot);
+        if(measure)Debug.Log($"TD_PERF visual_detail player={snapshot.board} neighbour=False terrain_towers_ms={terrainMs:F1} road_marks_ms={perf.Elapsed.TotalMilliseconds-terrainMs:F1}");
         sanctuaryBlessings.Apply(snapshot);
         sunspireHexEffect.Apply(tiles,snapshot.illuminatedHexes);
         if(river!=null)river.SetStyle((RiverCrossingStyle.CrossingStyle)snapshot.riverStyle);
@@ -203,6 +225,7 @@ public sealed partial class BoardVisual : IDisposable
                 actor.root.transform.localScale=Vector3.one*visualScale;
                 actor.height=actor.renderers.Length>0?actor.renderers.Max(r=>r.bounds.max.y)-actor.root.transform.position.y:.63f;
                 actor.root.transform.position=target;actor.root.transform.rotation=Map.transform.rotation*Quaternion.Euler(0,yaw,0);actors.Add(id,actor);
+                if(!measure)portalEffects.Arrival(target);
             }
             actor.start=actor.root.transform.position;actor.startRotation=actor.root.transform.rotation;
             actor.target=target;actor.rotation=Map.transform.rotation*Quaternion.Euler(0,yaw,0);actor.hp=hp;actor.maxHp=live!=null?minion.maxHp:enemy.maxHp;
@@ -210,7 +233,7 @@ public sealed partial class BoardVisual : IDisposable
             if(actor.animator!=null)actor.animator.speed=actor.presentation.animationSpeed*actor.speed/actor.presentation.animationReferenceSpeed;
         }
         removed.Clear();foreach(int id in actors.Keys)if(!alive.Contains(id))removed.Add(id);
-        foreach(int id in removed){var actor=actors[id];Release(actor);actors.Remove(id);}
+        foreach(int id in removed){var actor=actors[id];if(!measure)portalEffects.Departure(actor.target);Release(actor);actors.Remove(id);}
         for(int cell=0;cell<weaponViews.Length;cell++)if(weaponViews[cell]!=null)
         {
             var origin=tiles[cell].transform.position;Actor nearest=null;
@@ -414,6 +437,7 @@ public sealed partial class BoardVisual : IDisposable
     public void Update(float dt,Camera camera=null)
     {
         if(!IsVisible||terrainAndTowersOnly)return;
+        portalEffects?.Tick();
         sunspireHexEffect.Tick(dt);
         sanctuaryBlessings.Step(dt);
         foreach(var weapon in weaponViews)if(weapon!=null)weapon.Step(dt);
@@ -453,7 +477,7 @@ public sealed partial class BoardVisual : IDisposable
         foreach(var actor in actors.Values)
         {
             actor.root.transform.position=Vector3.Lerp(actor.start,actor.target,factor);actor.root.transform.rotation=Quaternion.RotateTowards(actor.root.transform.rotation,actor.rotation,160f*dt);
-            if(actor.animator==null)actor.body.localPosition=actor.bodyBase+Vector3.up*(Mathf.Abs(Mathf.Sin(Time.unscaledTime*actor.speed*9f))* .04f);
+            if(actor.animator==null&&dt>0)actor.body.localPosition=actor.bodyBase+Vector3.up*(Mathf.Abs(Mathf.Sin(Time.unscaledTime*actor.speed*9f))* .04f);
         }
         foreach(var beam in beamViews)if(beam!=null)
         {
@@ -536,7 +560,7 @@ public sealed partial class BoardVisual : IDisposable
         GUI.color=filled?trait:new Color(.07f,.1f,.15f);GUI.DrawTexture(new Rect(center.x-3.5f,center.y-3.5f,7,7),Texture2D.whiteTexture);
         GUI.matrix=matrix;GUI.color=colour;
     }
-    public void Dispose(){DisposeRoad();DisposeEmpowermentMarks();DisposeDeathEffects();sunspireHexEffect.Dispose();sanctuaryBlessings.Dispose();foreach(var beam in beamViews)beam?.visual.Dispose();if(actorRoot!=null)UnityEngine.Object.Destroy(actorRoot.gameObject);if(arrowMaterial!=null)UnityEngine.Object.Destroy(arrowMaterial);if(cannonMaterial!=null)UnityEngine.Object.Destroy(cannonMaterial);if(runeMaterial!=null)UnityEngine.Object.Destroy(runeMaterial);if(fangMaterial!=null)UnityEngine.Object.Destroy(fangMaterial);if(sporeMaterial!=null)UnityEngine.Object.Destroy(sporeMaterial);if(blobMaterial!=null)UnityEngine.Object.Destroy(blobMaterial);if(blobMesh!=null)UnityEngine.Object.Destroy(blobMesh);if(arrowMesh!=null)UnityEngine.Object.Destroy(arrowMesh);if(cannonMesh!=null)UnityEngine.Object.Destroy(cannonMesh);if(sawMesh!=null)UnityEngine.Object.Destroy(sawMesh);}
+    public void Dispose(){foreach(var material in portalFrameMaterials)UnityEngine.Object.Destroy(material);portalEffects?.Dispose();DisposeRoad();DisposeEmpowermentMarks();DisposeDeathEffects();sunspireHexEffect.Dispose();sanctuaryBlessings.Dispose();foreach(var beam in beamViews)beam?.visual.Dispose();if(actorRoot!=null)UnityEngine.Object.Destroy(actorRoot.gameObject);if(arrowMaterial!=null)UnityEngine.Object.Destroy(arrowMaterial);if(cannonMaterial!=null)UnityEngine.Object.Destroy(cannonMaterial);if(runeMaterial!=null)UnityEngine.Object.Destroy(runeMaterial);if(fangMaterial!=null)UnityEngine.Object.Destroy(fangMaterial);if(sporeMaterial!=null)UnityEngine.Object.Destroy(sporeMaterial);if(blobMaterial!=null)UnityEngine.Object.Destroy(blobMaterial);if(blobMesh!=null)UnityEngine.Object.Destroy(blobMesh);if(arrowMesh!=null)UnityEngine.Object.Destroy(arrowMesh);if(cannonMesh!=null)UnityEngine.Object.Destroy(cannonMesh);if(sawMesh!=null)UnityEngine.Object.Destroy(sawMesh);}
 }
 
 
@@ -640,6 +664,7 @@ public sealed partial class BoardVisual
 {
     private LineRenderer[] empowermentMarks;
     private Material empowermentMaterial;
+    private MaterialPropertyBlock empowermentProperties;
     private float DisplayEmpower(int cell,HexEmpowerment kind)
     {
         if(towerFrame?.empoweredHexes==null||cell<0||cell>=towerFrame.empoweredHexes.Length||towerFrame.empoweredHexes[cell]!=(int)kind)return 0;
@@ -666,6 +691,8 @@ public sealed partial class BoardVisual
             }
             line.gameObject.SetActive(IsVisible);line.transform.position=tiles[cell].transform.TransformPoint(Vector3.up*(tiles[cell].SurfaceHeight+.04f));
             line.startColor=line.endColor=kind==1?new Color(1,.65f,.18f):kind==2?new Color(.25f,.7f,1):new Color(.35f,1,.6f);
+            if(empowermentProperties==null)empowermentProperties=new MaterialPropertyBlock();
+            line.GetPropertyBlock(empowermentProperties);empowermentProperties.SetColor("_BaseColor",line.startColor);empowermentProperties.SetColor("_Color",line.startColor);line.SetPropertyBlock(empowermentProperties);
         }
     }
     private void DisposeEmpowermentMarks()
@@ -681,8 +708,8 @@ public sealed partial class BoardVisual
     private Mesh roadMesh;
     private Material[] roadMaterials;
     private int roadBoard=-1,roadRevision=-1;
-    private readonly List<HexTile> roadGroovedTiles=new List<HexTile>();
-    private readonly List<Vector2[]> roadGrooveRuns=new List<Vector2[]>();
+    private int[] cachedRoadPath;
+    private float[] cachedRoadHeights;
     private readonly List<Vector3> roadVertices=new List<Vector3>();
     private readonly List<int>[] roadTriangles={new List<int>(),new List<int>(),new List<int>()};
     private void UpdateRoad(BoardSnapshot snapshot)
@@ -690,17 +717,23 @@ public sealed partial class BoardVisual
         if(snapshot.enemyRoute==null||snapshot.enemyRoute.Length<2)
         {
             if(roadRoot!=null)roadRoot.SetActive(false);
-            if(roadRevision!=-1){ApplyPathDecorations(null);ClearRoadGrooves();roadRevision=-1;}
+            if(roadRevision!=-1){ApplyPathDecorations(null);cachedRoadPath=null;cachedRoadHeights=null;roadRevision=-1;}
             return;
         }
         if(roadRoot!=null&&roadBoard==snapshot.board&&roadRevision==snapshot.routeRevision)return;
-        roadBoard=snapshot.board;roadRevision=snapshot.routeRevision;roadGrooveRuns.Clear();
+        // Road geometry lives in map-local coordinates, so it survives camera/board rotation.
+        if(roadRoot!=null&&cachedRoadPath!=null&&cachedRoadPath.SequenceEqual(snapshot.enemyRoute)&&cachedRoadHeights.SequenceEqual(snapshot.heights))
+        {
+            roadBoard=snapshot.board;roadRevision=snapshot.routeRevision;roadRoot.SetActive(IsVisible);return;
+        }
+        roadBoard=snapshot.board;roadRevision=snapshot.routeRevision;
+        cachedRoadPath=(int[])snapshot.enemyRoute.Clone();cachedRoadHeights=(float[])snapshot.heights.Clone();
         ApplyPathDecorations(snapshot.enemyRoute);
         if(roadRoot==null)
         {
             roadRoot=new GameObject("Rerouting dirt road",typeof(MeshFilter),typeof(MeshRenderer));roadRoot.transform.SetParent(Map.transform,false);
             roadMesh=new Mesh{name="Current enemy road"};roadMesh.MarkDynamic();roadRoot.GetComponent<MeshFilter>().sharedMesh=roadMesh;
-            roadMaterials=new[]{SandRoadMaterial("Road sand",new Color(190f/255,137f/255,77f/255)),SandRoadMaterial("Sloping sandy bank",new Color(.54f,.36f,.21f)),SandRoadMaterial("Sand stones",new Color(.79f,.61f,.40f))};
+            roadMaterials=new[]{SandRoadMaterial("Road sand",new Color(190f/255,137f/255,77f/255)),SandRoadMaterial("Sandy verge",new Color(.54f,.36f,.21f)),SandRoadMaterial("Sand stones",new Color(.79f,.61f,.40f))};
             var renderer=roadRoot.GetComponent<MeshRenderer>();renderer.sharedMaterials=roadMaterials;renderer.shadowCastingMode=ShadowCastingMode.Off;renderer.receiveShadows=false;
         }
         roadRoot.SetActive(IsVisible);roadVertices.Clear();foreach(var triangles in roadTriangles)triangles.Clear();
@@ -720,9 +753,10 @@ public sealed partial class BoardVisual
         if(run.Count>0)BuildRoadRun(run);
         roadMesh.Clear();roadMesh.SetVertices(roadVertices);roadMesh.subMeshCount=3;
         for(int i=0;i<3;i++)roadMesh.SetTriangles(roadTriangles[i],i);
-        roadMesh.SetUVs(0,roadVertices.Select(v=>new Vector2(v.x,v.z)).ToList());roadMesh.RecalculateNormals();roadMesh.RecalculateTangents();roadMesh.RecalculateBounds();ApplyRoadGrooves(snapshot);
+        roadMesh.SetUVs(0,roadVertices.Select(v=>new Vector2(v.x,v.z)).ToList());roadMesh.RecalculateNormals();roadMesh.RecalculateTangents();roadMesh.RecalculateBounds();
     }
-    private Vector3 RoadCell(int cell,BoardSnapshot snapshot)=>Map.transform.InverseTransformPoint(tiles[cell].transform.TransformPoint(Vector3.up*snapshot.heights[cell]))+Vector3.up*.003f;
+    // A flat overlay avoids rebuilding and subdividing the terrain beneath the road.
+    private Vector3 RoadCell(int cell,BoardSnapshot snapshot)=>Map.transform.InverseTransformPoint(tiles[cell].transform.TransformPoint(Vector3.up*snapshot.heights[cell]))+Vector3.up*.02f;
     private void BuildRoadRun(List<Vector3> cells)
     {
         if(cells.Count<2)return;var points=new List<Vector3>{cells[0]};
@@ -738,7 +772,7 @@ public sealed partial class BoardVisual
             int steps=Mathf.Max(1,Mathf.CeilToInt(Vector3.Distance(points[i-1],points[i])/.12f));
             for(int step=1;step<=steps;step++)dense.Add(Vector3.Lerp(points[i-1],points[i],step/(float)steps));
         }
-        points=dense;roadGrooveRuns.Add(points.Select(p=>new Vector2(p.x,p.z)).ToArray());int start=roadVertices.Count;
+        points=dense;int start=roadVertices.Count;
         for(int i=0;i<points.Count;i++)
         {
             var forward=i==0?points[1]-points[0]:i==points.Count-1?points[i]-points[i-1]:points[i+1]-points[i-1];forward.y=0;
@@ -746,14 +780,14 @@ public sealed partial class BoardVisual
             // Position-based noise stays stable while rebuilding and softens both verges independently.
             float left=.42f+(Mathf.PerlinNoise(points[i].x*1.7f+41,points[i].z*1.7f+13)-.5f)*.14f;
             float right=.42f+(Mathf.PerlinNoise(points[i].x*1.7f+79,points[i].z*1.7f+67)-.5f)*.14f;
-            roadVertices.Add(points[i]+side*(left+.12f));roadVertices.Add(points[i]+side*left-Vector3.up*.055f);roadVertices.Add(points[i]-side*right-Vector3.up*.055f);roadVertices.Add(points[i]-side*(right+.12f));
+            roadVertices.Add(points[i]+side*(left+.12f));roadVertices.Add(points[i]+side*left);roadVertices.Add(points[i]-side*right);roadVertices.Add(points[i]-side*(right+.12f));
             if(i==0)continue;int previous=start+(i-1)*4,current=start+i*4;
             RoadQuad(previous,current,current+1,previous+1,1);RoadQuad(previous+1,current+1,current+2,previous+2,0);RoadQuad(previous+2,current+2,current+3,previous+3,1);
         }
         // Add stones after every cross-section so strip indexing remains contiguous.
         for(int i=8;i<points.Count;i+=23)
         {
-            var centre=points[i]-Vector3.up*.05f;int n=roadVertices.Count;
+            var centre=points[i]+Vector3.up*.003f;int n=roadVertices.Count;
             roadVertices.Add(centre+new Vector3(-.05f,0,-.025f));roadVertices.Add(centre+new Vector3(-.03f,0,.04f));roadVertices.Add(centre+new Vector3(.05f,0,.025f));roadVertices.Add(centre+new Vector3(.03f,0,-.035f));RoadQuad(n,n+1,n+2,n+3,2);
         }
         RoadCap(points[0]);RoadCap(points[points.Count-1]);
@@ -764,11 +798,11 @@ public sealed partial class BoardVisual
     }
     private void RoadCap(Vector3 centre)
     {
-        int n=roadVertices.Count;roadVertices.Add(centre-Vector3.up*.055f);
+        int n=roadVertices.Count;roadVertices.Add(centre);
         for(int i=0;i<20;i++)
         {
             float a=i*Mathf.PI/10;float wobble=(Mathf.PerlinNoise(centre.x+Mathf.Cos(a)*2+31,centre.z+Mathf.Sin(a)*2+17)-.5f)*.07f;
-            roadVertices.Add(centre+new Vector3(Mathf.Cos(a)*(.43f+wobble),-.055f,Mathf.Sin(a)*(.43f+wobble)));
+            roadVertices.Add(centre+new Vector3(Mathf.Cos(a)*(.43f+wobble),0,Mathf.Sin(a)*(.43f+wobble)));
             roadVertices.Add(centre+new Vector3(Mathf.Cos(a)*(.55f+wobble),0,Mathf.Sin(a)*(.55f+wobble)));
         }
         for(int i=0;i<20;i++)
@@ -813,32 +847,128 @@ public sealed partial class BoardVisual
                 foreach(var decoration in tiles[cell].GetComponentsInChildren<HexDecorations>(true))
                     decoration.ApplyPathOccupancy(occupied.Contains(cell));
     }
-    private void ClearRoadGrooves()
-    {
-        foreach(var tile in roadGroovedTiles)if(tile!=null)tile.ClearRoadGroove();roadGroovedTiles.Clear();
-    }
-    private void ApplyRoadGrooves(BoardSnapshot snapshot)
-    {
-        roadGroovedTiles.Clear();
-        for(int cell=0;cell<tiles.Length;cell++)
-        {
-            var tile=tiles[cell];
-            if(tile.IsRiver||!Mathf.Approximately(snapshot.heights[cell],1)){tile.ClearRoadGroove();continue;}
-            Vector3 local=Map.transform.InverseTransformPoint(tile.transform.position);var segments=new List<Vector2>();
-            foreach(var run in roadGrooveRuns)for(int i=1;i<run.Length;i++)
-            {
-                var a=run[i-1];var b=run[i];
-                if(Mathf.Max(a.x,b.x)<local.x-1.15f||Mathf.Min(a.x,b.x)>local.x+1.15f||Mathf.Max(a.y,b.y)<local.z-1.1f||Mathf.Min(a.y,b.y)>local.z+1.1f)continue;
-                segments.Add(a);segments.Add(b);
-            }
-            if(segments.Count==0){tile.ClearRoadGroove();continue;}tile.ApplyRoadGroove(segments,Map.transform);roadGroovedTiles.Add(tile);
-        }
-    }
     private void DisposeRoad()
     {
         ApplyPathDecorations(null);
-        ClearRoadGrooves();
         if(roadRoot!=null)UnityEngine.Object.Destroy(roadRoot);if(roadMesh!=null)UnityEngine.Object.Destroy(roadMesh);
         if(roadMaterials!=null)foreach(var material in roadMaterials)UnityEngine.Object.Destroy(material);
+    }
+}
+
+/// <summary>Render-only portal energy and capped, reusable arrival/exit particles.</summary>
+internal sealed class PortalVisualEffects : IDisposable
+{
+    private readonly HexMap map;
+    private readonly Transform root;
+    private readonly Mesh mesh;
+    private readonly Material incoming,outgoing,sparks;
+    private readonly ParticleSystem particles;
+    private Vector3 entry,exit;
+    private float nextArrival,nextExit;
+    public PortalVisualEffects(HexMap source,BoardSnapshot snapshot,HexTile[] tiles)
+    {
+        map=source;var shader=Resources.Load<Shader>("PortalEnergy");if(shader==null)return;
+        var obj=new GameObject("Portal effects");obj.transform.SetParent(map.transform,false);root=obj.transform;
+        incoming=new Material(shader){name="Incoming portal energy"};incoming.SetColor("_BaseColor",new Color(.12f,.48f,1));
+        outgoing=new Material(shader){name="Outgoing portal energy"};outgoing.SetColor("_BaseColor",new Color(1,.36f,.035f));
+        sparks=new Material(shader){name="Portal sparks"};sparks.SetColor("_BaseColor",Color.white);sparks.SetFloat("_Spark",1);
+        mesh=new Mesh{name="Portal energy surface"};mesh.vertices=new[]{new Vector3(-.6f,0,0),new Vector3(.6f,0,0),new Vector3(.6f,1.8f,0),new Vector3(-.6f,1.8f,0)};
+        mesh.uv=new[]{Vector2.zero,Vector2.right,Vector2.one,Vector2.up};mesh.colors=Enumerable.Repeat(Color.white,4).ToArray();mesh.triangles=new[]{0,1,2,0,2,3};mesh.RecalculateBounds();
+        if(snapshot.enemyRoute!=null&&snapshot.enemyRoute.Length>0)
+        {
+            entry=tiles[snapshot.enemyRoute[0]].transform.localPosition+Vector3.up*tiles[snapshot.enemyRoute[0]].SurfaceHeight;
+            int last=snapshot.enemyRoute[snapshot.enemyRoute.Length-1];exit=tiles[last].transform.localPosition+Vector3.up*tiles[last].SurfaceHeight;
+        }
+        MakeSurface("Incoming portal",incoming,ref entry);MakeSurface("Outgoing portal",outgoing,ref exit);
+        var particleObject=new GameObject("Portal arrival and exit sparks",typeof(ParticleSystem));particleObject.transform.SetParent(root,false);particles=particleObject.GetComponent<ParticleSystem>();
+        particles.Stop(true,ParticleSystemStopBehavior.StopEmittingAndClear);
+        var main=particles.main;main.loop=false;main.playOnAwake=false;main.useUnscaledTime=true;main.simulationSpace=ParticleSystemSimulationSpace.Local;main.startLifetime=.4f;main.startSpeed=0;main.startSize=.085f;main.maxParticles=128;
+        var emission=particles.emission;emission.enabled=false;var shape=particles.shape;shape.enabled=false;
+        var size=particles.sizeOverLifetime;size.enabled=true;size.size=new ParticleSystem.MinMaxCurve(1,new AnimationCurve(new Keyframe(0,.5f),new Keyframe(.15f,1),new Keyframe(1,0)));
+        var colour=particles.colorOverLifetime;colour.enabled=true;var gradient=new Gradient();gradient.SetKeys(new[]{new GradientColorKey(Color.white,0),new GradientColorKey(Color.white,1)},new[]{new GradientAlphaKey(1,0),new GradientAlphaKey(0,1)});colour.color=gradient;
+        var renderer=particles.GetComponent<ParticleSystemRenderer>();renderer.sharedMaterial=sparks;renderer.renderMode=ParticleSystemRenderMode.Billboard;renderer.shadowCastingMode=ShadowCastingMode.Off;renderer.receiveShadows=false;
+    }
+    private void MakeSurface(string name,Material material,ref Vector3 position)
+    {
+        var anchor=map.GetComponentsInChildren<Transform>(true).FirstOrDefault(t=>string.Equals(t.name,name,StringComparison.OrdinalIgnoreCase));
+        var surface=new GameObject(name+" energy",typeof(MeshFilter),typeof(MeshRenderer));surface.transform.SetParent(root,false);
+        if(anchor!=null)
+        {
+            surface.transform.position=anchor.TransformPoint(Vector3.up*.12f);surface.transform.rotation=anchor.rotation;
+            position=map.transform.InverseTransformPoint(anchor.position);
+        }
+        else
+        {
+            surface.transform.localPosition=position+Vector3.up*.12f;
+            Vector3 forward=exit-entry;forward.y=0;if(forward.sqrMagnitude>.001f)surface.transform.localRotation=Quaternion.LookRotation(forward);
+        }
+        surface.GetComponent<MeshFilter>().sharedMesh=mesh;var renderer=surface.GetComponent<MeshRenderer>();renderer.sharedMaterial=material;renderer.shadowCastingMode=ShadowCastingMode.Off;renderer.receiveShadows=false;
+    }
+    public void SetVisible(bool visible){if(root!=null&&root.gameObject.activeSelf!=visible){root.gameObject.SetActive(visible);if(!visible&&particles!=null)particles.Clear();}}
+    public void Tick(){if(root!=null){incoming.SetFloat("_PortalTime",Time.unscaledTime);outgoing.SetFloat("_PortalTime",Time.unscaledTime);}}
+    public void Arrival(Vector3 worldPosition)=>Burst(worldPosition,true);
+    public void Departure(Vector3 worldPosition)=>Burst(worldPosition,false);
+    private void Burst(Vector3 worldPosition,bool arrival)
+    {
+        if(root==null||!root.gameObject.activeInHierarchy||particles==null)return;
+        Vector3 local=map.transform.InverseTransformPoint(worldPosition),anchor=arrival?entry:exit;
+        Vector2 difference=new Vector2(local.x-anchor.x,local.z-anchor.z);if(difference.sqrMagnitude>9)return;
+        float now=Time.unscaledTime;if(arrival?now<nextArrival:now<nextExit)return;
+        if(arrival)nextArrival=now+.05f;else nextExit=now+.05f;
+        Color colour=arrival?new Color(.15f,.65f,1):new Color(1,.5f,.08f);
+        for(int i=0;i<10;i++)
+        {
+            float angle=i*Mathf.PI*.2f;Vector3 outward=new Vector3(Mathf.Cos(angle),.6f+i*.04f,Mathf.Sin(angle));
+            var emit=new ParticleSystem.EmitParams{position=local+Vector3.up*.45f,velocity=outward*(arrival?1f:.65f),startColor=colour,startSize=.065f+(i%3)*.025f,startLifetime=.25f+(i%4)*.05f};particles.Emit(emit,1);
+        }
+    }
+    public void Dispose()
+    {
+        if(root!=null)UnityEngine.Object.Destroy(root.gameObject);if(mesh!=null)UnityEngine.Object.Destroy(mesh);
+        if(incoming!=null)UnityEngine.Object.Destroy(incoming);if(outgoing!=null)UnityEngine.Object.Destroy(outgoing);if(sparks!=null)UnityEngine.Object.Destroy(sparks);
+    }
+}
+
+/// <summary>Runtime fallback for maps whose editor-time portal replacement has not run.</summary>
+internal static class PortalModelVisual
+{
+    public static void Install(HexMap map,System.Collections.Generic.List<Material> owned)
+    {
+        var model=Resources.Load<GameObject>("Portals/StonePortal");if(model==null)return;
+        var template=Resources.Load<Material>("GameplayUnlit");if(template==null)return;
+        var shared=new System.Collections.Generic.Dictionary<string,Material>();
+        foreach(var anchor in map.GetComponentsInChildren<Transform>(true).Where(t=>t.name=="Incoming portal"||t.name=="Outgoing portal"))
+        {
+            if(anchor.Find("Stone portal frame")!=null)continue;
+            foreach(Transform child in anchor)child.gameObject.SetActive(false);
+            bool incoming=anchor.name=="Incoming portal";var accent=incoming?new Color(.12f,.48f,1):new Color(1,.36f,.035f);
+            var frame=UnityEngine.Object.Instantiate(model,anchor,false);frame.name="Stone portal frame";
+            var renderers=frame.GetComponentsInChildren<Renderer>(true);
+            foreach(var renderer in renderers)
+            {
+                var slots=renderer.sharedMaterials;
+                for(int i=0;i<slots.Length;i++)
+                {
+                    var source=slots[i];if(source==null)continue;
+                    bool tinted=source.name.IndexOf("Portal_Accent",StringComparison.OrdinalIgnoreCase)>=0;
+                    string key=source.name+(tinted?(incoming?" blue":" orange"):"");
+                    if(!shared.TryGetValue(key,out var material))
+                    {
+                        material=new Material(template){name=key};
+                        var colour=tinted?accent:source.HasProperty("_BaseColor")?source.GetColor("_BaseColor"):source.HasProperty("_Color")?source.GetColor("_Color"):Color.gray;
+                        if(material.HasProperty("_BaseColor"))material.SetColor("_BaseColor",colour);if(material.HasProperty("_Color"))material.SetColor("_Color",colour);
+                        if(material.HasProperty("_Smoothness"))material.SetFloat("_Smoothness",.12f);
+                        if(tinted||source.name.StartsWith("Flame",StringComparison.OrdinalIgnoreCase))
+                        {
+                            var glow=tinted?accent:source.name.IndexOf("gold",StringComparison.OrdinalIgnoreCase)>=0?new Color(1,.65f,.08f):new Color(1,.2f,.015f);
+                            material.EnableKeyword("_EMISSION");if(material.HasProperty("_EmissionColor"))material.SetColor("_EmissionColor",glow*2);
+                        }
+                        shared.Add(key,material);owned.Add(material);
+                    }
+                    slots[i]=material;
+                }
+                renderer.sharedMaterials=slots;
+            }
+        }
     }
 }
