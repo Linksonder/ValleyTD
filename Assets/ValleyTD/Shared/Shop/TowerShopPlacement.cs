@@ -15,8 +15,47 @@ public sealed partial class TowerShop
     TowerRangeIndicator placementRange;
     void ClearRangeSelection(){if(selectedRange!=null)selectedRange.Show(false);selectedRange=null;placementRange?.Hide();}
 
+    private void UpdateMenuInput()
+    {
+        Vector2 pointer;bool click,refresh;float wheel;
+#if ENABLE_INPUT_SYSTEM
+        pointer=Mouse.current!=null?Mouse.current.position.ReadValue():Vector2.zero;
+        click=Mouse.current!=null&&Mouse.current.leftButton.wasPressedThisFrame;
+        wheel=Mouse.current!=null?Mouse.current.scroll.ReadValue().y/120f:0;
+        refresh=Keyboard.current!=null&&Keyboard.current.rKey.wasPressedThisFrame;
+#else
+        pointer=Input.mousePosition;click=Input.GetMouseButtonDown(0);wheel=Input.mouseScrollDelta.y;refresh=Input.GetKeyDown(KeyCode.R);
+#endif
+        if(placedDetailsCell>=0)
+        {
+#if ENABLE_INPUT_SYSTEM
+            bool close=Keyboard.current!=null&&Keyboard.current.escapeKey.wasPressedThisFrame||Mouse.current!=null&&Mouse.current.rightButton.wasPressedThisFrame;
+#else
+            bool close=Input.GetKeyDown(KeyCode.Escape)||Input.GetMouseButtonDown(1);
+#endif
+            if(close||click&&!RectTransformUtility.RectangleContainsScreenPoint(buyHover,pointer))ClosePlacedDetails();
+        }
+        if(refresh&&EventSystem.current?.currentSelectedGameObject?.GetComponent<InputField>()==null)TryRefreshShop();
+        foreach(var menu in new[]{treePanel,quickUpgradePanel})
+        {
+            if(menu==null||!menu.activeSelf)continue;
+            if(click&&!RectTransformUtility.RectangleContainsScreenPoint((RectTransform)menu.transform,pointer))
+            {menu.SetActive(false);HideTraitTowerHover();continue;}
+            if(menu==treePanel&&wheel!=0&&!RectTransformUtility.RectangleContainsScreenPoint((RectTransform)menu.transform,pointer))
+            {var scroll=menu.GetComponentInChildren<ScrollRect>();if(scroll!=null)scroll.verticalNormalizedPosition=Mathf.Clamp01(scroll.verticalNormalizedPosition+wheel*.12f);}
+        }
+    }
+
     private void Update()
     {
+        UpdatePhaseSound();
+        UpdateMenuInput();
+        if(menuJournalMode){UpdateMenuJournal();return;}
+        int hotkey=PlaytestUi.ShopSlotHotkey();
+        if(hotkey>=0&&!BlocksShopHotkeys&&!IsSpectating&&shopPanel!=null&&shopPanel.gameObject.activeInHierarchy&&
+            (match==null||match.View!=null&&!match.View.SendingPanelOpen&&!match.View.IsOffense&&match.View.ViewedPlayer==match.Session.LocalBoard))SelectOffer(hotkey);
+        UpdateShopAnimations();
+        RefreshBuyHover();
         placementRange?.Hide();
         if(IsSpectating||HexPlacementRequired||(treePanel!=null&&treePanel.activeSelf))ClearRangeSelection();
         UpdateSanctuaryCoverage();
@@ -48,6 +87,7 @@ public sealed partial class TowerShop
         if (RectTransformUtility.RectangleContainsScreenPoint(shopPanel, pointer) ||
             (EventSystem.current != null && EventSystem.current.IsPointerOverGameObject()))
         {
+            if(click&&selected>=0&&offers[selected]==ShopItem.RaiseHex)CancelPlacement();
             marker.enabled = false;
             return;
         }
@@ -55,11 +95,23 @@ public sealed partial class TowerShop
         HexTile hovered = camera == null ? null : PickTile(camera.ScreenPointToRay(pointer));
         UpdateSanctuaryCoverage(hovered);
         marker.enabled = hovered != null;
+        if(movingPlacedCell>=0)
+        {
+            marker.enabled=false;
+            if(click&&hovered!=null&&match!=null&&match.LocalCanBuild)
+            {
+                var source=tiles[movingPlacedCell];
+                if(match.Command(new PlayerCommand{kind=CommandKind.MovePlacedObject,x=source.GridPosition.x,y=source.GridPosition.y,offer=CellFor(hovered)})){movingPlacedCell=-1;ClearRangeSelection();}
+                else statusLabel.text="Cannot move here. Choose a valid destination with the route open.";
+            }
+            return;
+        }
+        if(click&&selected>=0&&offers[selected]==ShopItem.RaiseHex&&hovered!=null&&Occupied(CellFor(hovered)))CancelPlacement();
         if (click && selected < 0)
         {
             sanctuarySelectedCell=-1;
             ModularTower clickedTower = hovered != null && hovered.TowerSlot != null ? hovered.TowerSlot.Tower : null;
-            if(clickedTower!=null)OpenQuickUpgrade(hovered);
+            if(clickedTower!=null)ShowPlacedDetails(hovered);
             else if(quickUpgradePanel!=null)quickUpgradePanel.SetActive(false);
             int clickedCell=hovered!=null?CellFor(hovered):-1;
             if(clickedCell>=0&&Occupied(clickedCell)&&PlacedInfluence(clickedCell)!=null)sanctuarySelectedCell=clickedCell;
@@ -84,7 +136,7 @@ public sealed partial class TowerShop
             marker.SetPosition(i, hovered.transform.TransformPoint(new Vector3(Mathf.Cos(angle) * 0.92f, hovered.SurfaceHeight + 0.04f, Mathf.Sin(angle) * 0.92f)));
         }
         if (click && !TryPurchaseTile(hovered)) statusLabel.text = offers[selected] == ShopItem.RaiseHex ?
-            "Choose a hex away from the orc route. The road must stay clear." : "Blue: build on an empty raised hex.";
+            "Keep a route open from entry to exit and leave space around living enemies." : "Blue: build on an empty raised hex.";
     }
 
     private void ClearPlacementHexes()
@@ -113,9 +165,11 @@ public sealed partial class TowerShop
             buildEdgeMaterial=new Material(Resources.Load<Material>("GameplayUnlit")){color=new Color(.2f,.7f,1)};upgradeEdgeMaterial=new Material(buildEdgeMaterial){color=new Color(.76f,.35f,1)};
         }
         int used=0;
+        bool applyingUpgrade=progression.shardUpgrades.Offer((OfferKind)offers[selected])!=null;
+        if(applyingUpgrade&&invalidUpgradeMaterial==null)invalidUpgradeMaterial=PlacementMaterial("Incompatible upgrade",new Color(.7f,.06f,.03f,.25f));
         for(int cell=0;cell<tiles.Length;cell++)
         {
-            var tile=tiles[cell];if(tile==null||!ValidTarget(tile))continue;bool upgrade=offers[selected]!=ShopItem.RaiseHex&&Occupied(cell);
+            var tile=tiles[cell];if(tile==null)continue;bool valid=ValidTarget(tile);if(!valid&&(!applyingUpgrade||!Occupied(cell)))continue;bool upgrade=offers[selected]!=ShopItem.RaiseHex&&Occupied(cell);
             GameObject hex;
             if(used<placementHexes.Count)hex=placementHexes[used];
             else
@@ -127,9 +181,9 @@ public sealed partial class TowerShop
                 placementHexes.Add(hex);
             }
             hex.SetActive(true);hex.transform.position=tile.transform.TransformPoint(Vector3.up*(tile.SurfaceHeight+.025f));hex.transform.rotation=tile.transform.rotation;hex.transform.localScale=tile.transform.lossyScale;
-            hex.GetComponent<MeshRenderer>().sharedMaterial=upgrade?upgradeHexMaterial:buildHexMaterial;
+            hex.GetComponent<MeshRenderer>().sharedMaterial=!valid?invalidUpgradeMaterial:upgrade?upgradeHexMaterial:buildHexMaterial;
             var edge=hex.GetComponent<LineRenderer>();edge.sharedMaterial=upgrade?upgradeEdgeMaterial:buildEdgeMaterial;edge.startColor=edge.endColor=upgrade?new Color(.76f,.35f,1):new Color(.2f,.7f,1);
-            if(upgrade)HighlightedUpgradeCount++;else HighlightedBuildCount++;used++;
+            if(valid){if(upgrade)HighlightedUpgradeCount++;else HighlightedBuildCount++;}used++;
         }
         for(int i=used;i<placementHexes.Count;i++)placementHexes[i].SetActive(false);
     }

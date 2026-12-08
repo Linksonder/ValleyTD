@@ -15,12 +15,12 @@ MonoBehaviour:
   definition:
     id: spore_mortar
     name: Spore Mortar
-    description: A rooted mortar sends spore bursts into groups of creatures.
+    description: Lobs a heavy poisonous spore at one enemy.
     prefabResource: Towers/Sporeborn/SporeMortar
     kind: 30
     trait: 3
     tier: 3
-    attack: 2
+    attack: 0
     splashRadius: 1.5
     slowMultiplier: 1
     slowDuration: 0
@@ -30,8 +30,8 @@ MonoBehaviour:
     damage: 18
     blessingDamage: 0
     interval: 2.1
-    range: 5
-    minimumRange: 1
+    range: 2
+    minimumRange: 0
     blessingRange: 3.5
     evolution: 0
     sourceKind: 5

@@ -15,7 +15,7 @@ MonoBehaviour:
   definition:
     id: wildfang
     name: Wildfang Lookout
-    description: Fast nature arrows from a timber lookout.
+    description: Rapid nature arrows wear down a single enemy.
     prefabResource: Towers/Roster/Wildfang
     kind: 1
     trait: 1
@@ -30,7 +30,7 @@ MonoBehaviour:
     damage: 10
     blessingDamage: 0
     interval: 0.4
-    range: 4
+    range: 2
     blessingRange: 3.5
     evolution: 0
     sourceKind: 5

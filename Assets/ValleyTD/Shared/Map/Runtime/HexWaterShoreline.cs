@@ -25,6 +25,7 @@ public sealed class HexWaterShoreline : MonoBehaviour
         foreach (var root in scene.GetRootGameObjects())
             foreach (var renderer in root.GetComponentsInChildren<MeshRenderer>(true))
             {
+                if(renderer.GetComponent<WaterSurface>()!=null)continue;
                 var material = renderer.sharedMaterial;
                 if (!material || !material.shader || material.shader.name != "Tower Defense/Flowing River") continue;
                 if (!FindMap(renderer)) continue;

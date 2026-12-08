@@ -9,6 +9,7 @@ namespace ValleyTD.Towers
     public sealed class TowerProgressionAsset : ScriptableObject
     {
         [SerializeField] private TowerFormAsset[] forms=Array.Empty<TowerFormAsset>();
+        [SerializeField] private ShardUpgradeRules shardUpgrades=new ShardUpgradeRules();
         [SerializeField] private int[] shardsPerLevel={2,5};
         [SerializeField] private float[] damageByLevel={1,1.25f,1.6f};
         public TowerFormAsset[] Forms=>(TowerFormAsset[])forms.Clone();
@@ -19,10 +20,10 @@ namespace ValleyTD.Towers
             if (forms != null && forms.Length == 3) return new TowerProgressionSettings();
             ValidateReferences();
             var definitions = forms.Select(entry => entry.CreateDefinition()).ToList();
-            AddLegacyDefinitions(definitions);
             var settings = new TowerProgressionSettings
             {
                 forms = definitions.ToArray(),
+                shardUpgrades = shardUpgrades.Copy(),
                 shardsPerLevel = (int[])shardsPerLevel.Clone(),
                 damageByLevel = (float[])damageByLevel.Clone()
             };
@@ -43,19 +44,11 @@ namespace ValleyTD.Towers
             }
         }
 
-        private static void AddLegacyDefinitions(System.Collections.Generic.List<TowerFormDefinition> definitions)
-        {
-            var defaults = TowerProgressionSettings.Defaults();
-            var additions = new[] { TowerKind.Sporeborn, TowerKind.ScraplingBoltwatch, TowerKind.ScraplingBoomcannon, TowerKind.ScraplingSawspitter };
-            foreach (var kind in additions)
-                if (!definitions.Any(form => form.kind == kind))
-                    definitions.Add(defaults.First(form => form.kind == kind));
-        }
         public static TowerProgressionAsset Load()=>Resources.Load<TowerProgressionAsset>("Towers/Justicars/Progression")??throw new InvalidOperationException("Missing Justicar progression asset. Run Create Justicar Prototype Assets.");
         public static GameObject LoadPrefab(string resource)
         {
             // Prefabs live beside their art sources; the resource catalogue keeps serialized GUID references.
-            string canonical=resource=="Towers/WildfangTower"?"Towers/Roster/Wildfang":resource=="Towers/RunekeeperTower"?"Towers/Roster/Runekeeper":resource;
+            string canonical=resource=="Towers/CannonTower"?"Towers/Scraplings/Boomcannon":resource=="Towers/BallistaTower"?"Towers/Wildfang/FangBallista":resource=="Towers/WildfangTower"?"Towers/Roster/Wildfang":resource=="Towers/RunekeeperTower"?"Towers/Roster/Runekeeper":resource;
             var catalogue=Load();
             var entry=catalogue.forms.FirstOrDefault(f=>f!=null&&f.CreateDefinition().prefabResource==canonical);
             return entry!=null?entry.Prefab:Resources.Load<GameObject>(resource);

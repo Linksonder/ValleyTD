@@ -15,7 +15,17 @@ public static class TowerPresentation
     private static readonly Sprite[] justicarArt=new Sprite[4];
     private static Texture2D sporebornSheet;
     private static readonly Sprite[] sporebornArt=new Sprite[4];
-    public static Sprite TraitIcon(int trait)=>trait==4?Resources.Load<Sprite>("UI/Scraplings/SL_Shared_Gear"):trait==0?Resources.Load<Sprite>("UI/Justicar/JC_Shared_Star"):trait==1?Resources.Load<Sprite>("UI/Wildfang/WF_Shared_Paw"):trait==3?Resources.Load<Sprite>("UI/Sporeborn/SB_Shared_Mushroom"):null;
+    private static Texture2D runekeeperSheet;
+    private static readonly Sprite[] runekeeperArt=new Sprite[4];
+    private static Sprite RunekeeperArt(int quadrant)
+    {
+        if(runekeeperArt[quadrant]!=null)return runekeeperArt[quadrant];
+        if(runekeeperSheet==null)runekeeperSheet=Resources.Load<Texture2D>("UI/Runekeepers/RK_Shared_TowerSheet");
+        if(runekeeperSheet==null)return null;
+        float width=runekeeperSheet.width*.5f,height=runekeeperSheet.height*.5f;
+        return runekeeperArt[quadrant]=Sprite.Create(runekeeperSheet,new Rect(quadrant%2*width,quadrant<2?height:0,width,height),Vector2.one*.5f,100,0,SpriteMeshType.FullRect);
+    }
+    public static Sprite TraitIcon(int trait)=>trait==2?RunekeeperArt(0):trait==4?Resources.Load<Sprite>("UI/Scraplings/SL_Shared_Gear"):trait==0?Resources.Load<Sprite>("UI/Justicar/JC_Shared_Star"):trait==1?Resources.Load<Sprite>("UI/Wildfang/WF_Shared_Paw"):trait==3?Resources.Load<Sprite>("UI/Sporeborn/SB_Shared_Mushroom"):null;
     private static Sprite WildfangArt(int quadrant)
     {
         if(wildfangArt[quadrant]!=null)return wildfangArt[quadrant];
@@ -63,6 +73,8 @@ public static class TowerPresentation
         OfferKind.ArrowTower => "UI/Towers/JC_T1_Watchtower_Icon",
         OfferKind.JusticarWatchtower => "UI/Towers/JC_T1_Watchtower_Icon_Alternate",
         OfferKind.WildfangTower => "UI/Towers/WF_T1_Lookout_Icon",
+        OfferKind.ArcaneBurst => "UI/Towers/RK_T2_ArcaneBurst_Icon",
+        OfferKind.RuneWeaver => "UI/Towers/RK_T3_RuneWeaver_Icon",
         OfferKind.RunekeeperTower => "UI/Towers/RK_T1_Runekeeper_Icon",
         OfferKind.SporebornTower => "UI/Towers/SB_T1_MushroomTower_Icon",
         OfferKind.ScraplingBoltwatch => "UI/Towers/SL_T1_Boltwatch_Icon",
@@ -75,6 +87,9 @@ public static class TowerPresentation
     public static Sprite Icon(OfferKind offer)
     {
         if(offer==OfferKind.ScraplingBoltwatch||offer==OfferKind.ScraplingBoomcannon||offer==OfferKind.ScraplingSawspitter)return Resources.Load<Sprite>(IconResource(offer));
+        int runeQuadrant=offer==OfferKind.RunekeeperTower?1:offer==OfferKind.ArcaneBurst?2:offer==OfferKind.RuneWeaver?3:-1;
+        if(runeQuadrant>=0){var sheetPortrait=RunekeeperArt(runeQuadrant);if(sheetPortrait!=null)return sheetPortrait;}
+        if(offer==OfferKind.ArcaneBurst||offer==OfferKind.RuneWeaver){var portrait=Resources.Load<Sprite>(IconResource(offer));if(portrait!=null)return portrait;}
         int sporebornQuadrant=offer==OfferKind.SporebornTower?1:offer==OfferKind.SporeMortar?2:offer==OfferKind.SpiralTotem?3:-1;
         if(sporebornQuadrant>=0){var custom=SporebornArt(sporebornQuadrant);if(custom!=null)return custom;}
         int justicarQuadrant=offer==OfferKind.JusticarWatchtower||offer==OfferKind.ArrowTower?1:offer==OfferKind.SunspireBeacon?2:offer==OfferKind.SanctuaryOfGrace?3:-1;
@@ -89,13 +104,27 @@ public static class TowerPresentation
         var form=settings.Find(kind);bool justicar=form!=null;
         float multiplier=1+damageBonus;
         string heading=$"{Name(kind,settings)}\n{TraitName(Trait(kind))}";
-        if(price>=0)heading+=$"  ·  {price} gold";
+        if(price>=0)heading+=$"  Â·  {price} gold";
         int damage=Mathf.RoundToInt((form?.damage??TowerStats.Damage(kind))*multiplier);
-        float interval=(form?.interval??TowerStats.Interval(kind))/(1+speedBonus),range=HexRange.Empowered(form?.range??TowerStats.Range(kind),rangeBonus);
-        string rangeText=form!=null&&form.minimumRange>0?$"{form.minimumRange:0.##}–{range:0.##} (inner dead zone)":$"{range:0.##}";
+        float interval=(form?.interval??TowerStats.Interval(kind))*settings.shardUpgrades.SeedIntervalMultiplier(form)/(1+speedBonus),range=HexRange.Empowered(form?.range??TowerStats.Range(kind),rangeBonus);
+        string rangeText=form!=null&&form.minimumRange>0?$"{form.minimumRange+1:0.##}-{range:0.##} hex rings (cannot hit the inner {form.minimumRange} rings)":$"{range:0.##} hex rings";
         string effect=kind==TowerKind.SunspireBeacon?$"Illuminates one hex within {range:0} hex rings, checking enemy counts every {interval:0.##}s.\nMaintains the busiest eligible hex; ties keep the current target.\nDeals {damage} base light damage each second. Enemies inside take +40% damage from towers. Illumination does not stack.":kind==TowerKind.SanctuaryOfGrace?"Holy aura: +20% damage and +20% attack speed to every attacking tower on the six touching hexes.\nWorks across all factions and hex heights. Multiple Sanctuaries do not stack. This tower does not attack.":form?.attack==TowerAttack.Support?$"Bless one nearby attacker every {interval:0.##}s.\n+{Mathf.RoundToInt(form.blessingDamage*multiplier)} damage on its next attack; range {form.blessingRange:0.##}.\nBlessings do not stack. This tower does not attack.":
-            $"{damage} damage every {interval:0.##}s  ·  Range {rangeText}\n"+(form?.attack==TowerAttack.Splash?$"Area blast: radius {form.splashRadius:0.##}.":form?.attack==TowerAttack.Pierce||kind==TowerKind.Ballista?"Pierces every creature along the shot's line.":form?.attack==TowerAttack.Beam?"Rapid single-target magic beam.":kind==TowerKind.Wildfang?"Fast single-target nature shots.":kind==TowerKind.SunArbalest?"Slow, heavy single-target light bolt.":"Single-target projectile.");
+            $"{damage} damage every {interval:0.##}s  Â·  Range {rangeText}\n"+(form?.attack==TowerAttack.Splash?$"Area blast: radius {form.splashRadius:0.##}.":form?.attack==TowerAttack.Pierce||kind==TowerKind.Ballista?"Pierces every creature along the shot's line.":form?.attack==TowerAttack.Beam?"Rapid single-target magic beam.":kind==TowerKind.Wildfang?"Fast single-target nature shots.":kind==TowerKind.SunArbalest?"Slow, heavy single-target light bolt.":"Single-target projectile.");
+        if(kind==TowerKind.ArcaneBurst)effect=$"Charges for {form.chargeDuration:0.##}s, then fires {damage} magic damage at one high-health target.\nSmall splash: {form.splashDamageFraction:P0} damage within {form.splashRadius:0.##} world units. Range {rangeText}.";
+        if(kind==TowerKind.RuneWeaver)effect=$"Charges for {form.chargeDuration:0.##}s, then marks every enemy within {rangeText}.\nUp to {form.maxRuneStacks} Runes per enemy. Non-magical tower hits consume one Rune for {form.runeDamage} bonus magic damage. Magic hits preserve Runes; triggered damage cannot chain.";
         string progress="";
+        if(form!=null)
+        {
+            var rules=settings.shardUpgrades;
+            if(form.slowMultiplier<1&&form.slowDuration>0)progress+=$"\nHits slow movement by {1-form.slowMultiplier:P0} for {form.slowDuration:0.#}s.";
+            if(form.trait==1)progress+=$"\nCritical hits: {rules.baseCriticalChance:P0} chance to deal {rules.baseCriticalMultiplier:0.##}x damage before upgrades.";
+            if(form.trait==3)
+            {
+                progress+=$"\nPoison: {Mathf.Max(1,Mathf.RoundToInt(damage*rules.poisonDamageFraction))/rules.poisonTickInterval:0.#} damage/s for {rules.poisonDuration:0.#}s. Repeated hits refresh this tower's poison; different towers can contribute separately.";
+                progress+=rules.seedsAreStoredShots?$"\nSeeds: stores {rules.seedCapacity:0.#} shots. Fires a rapid burst, then regrows {rules.seedGrowthRate:0.#} seed/s while not firing.":$"\nSeeds: up to {rules.seedCapacity:0.#}; regrows {rules.seedGrowthRate:0.#}/s and boosts damage.";
+            }
+            if(form.trait==4)progress+=$"\nHeat: +{rules.heatPerAttack:0.#} per shot, {rules.heatCapacity:0.#} capacity. At capacity, firing stops until fully cooled ({rules.coolingRate:0.#} heat/s before upgrades).";
+        }
         if(blessing>0)progress+=$"\nBlessed: +{blessing} damage on next attack.";
         return heading+"\n\n"+(form!=null?form.description+"\n\n":"")+effect+progress;
     }
@@ -110,15 +139,27 @@ public static class TowerPresentation
 #endif
         }
     }
-    public static void DrawTooltip(string text)
+    public static Rect DrawTooltip(string text,ShardUpgradeDefinition[] upgrades=null,Vector2? anchor=null)
     {
-        if(string.IsNullOrEmpty(text))return;
-        var style=new GUIStyle(GUI.skin.box){fontSize=14,alignment=TextAnchor.UpperLeft,wordWrap=true,padding=new RectOffset(14,14,12,12)};
+        if(string.IsNullOrEmpty(text))return default;
+        var style=new GUIStyle(GUI.skin.box){font=PlaytestUi.SoftFont,fontSize=14,alignment=TextAnchor.UpperLeft,wordWrap=true,padding=new RectOffset(14,14,12,12)};
         style.normal.textColor=new Color(.94f,.95f,1);float width=Mathf.Min(350,Screen.width-24);
-        float height=style.CalcHeight(new GUIContent(text),width);var p=Pointer;
+        float height=style.CalcHeight(new GUIContent(text),width)+(upgrades?.Length>0?32:0);var p=anchor??Pointer;
         float x=p.x+20,y=Screen.height-p.y+18;if(x+width>Screen.width-8)x=p.x-width-18;
         var rect=new Rect(Mathf.Clamp(x,8,Screen.width-width-8),Mathf.Clamp(y,8,Mathf.Max(8,Screen.height-height-8)),width,height);
         int old=GUI.depth;GUI.depth=-1000;var color=GUI.color;GUI.color=new Color(.035f,.055f,.09f,.98f);GUI.DrawTexture(rect,Texture2D.whiteTexture);GUI.color=Color.white;GUI.Label(rect,text,style);GUI.color=color;GUI.depth=old;
+        string detail=null;
+        if(upgrades!=null)
+        {
+            for(int i=0;i<upgrades.Length;i++)
+            {
+                var d=upgrades[i];var icon=new Rect(rect.x+15+i*24,rect.yMax-26,15,15);var matrix=GUI.matrix;
+                GUIUtility.RotateAroundPivot(45,icon.center);GUI.color=TraitColour(d.shardTraits[0]);GUI.DrawTexture(icon,Texture2D.whiteTexture);GUI.matrix=matrix;GUI.color=color;
+                if(icon.Contains(new Vector2(Pointer.x,Screen.height-Pointer.y)))detail=d.name+"\n"+d.description;
+            }
+        }
+        if(detail!=null)DrawTooltip(detail);
+        return rect;
     }
 }
 
@@ -126,9 +167,11 @@ public static class TowerPresentation
 public sealed class TowerHover : MonoBehaviour,IPointerEnterHandler,IPointerExitHandler
 {
     public Func<string> Content;
+    public Action HoverStarted,HoverEnded;
+    public bool CustomPopup;
     private bool hovered;
-    public void OnPointerEnter(PointerEventData e){hovered=true;}
-    public void OnPointerExit(PointerEventData e){hovered=false;}
-    private void OnDisable(){hovered=false;}
-    private void OnGUI(){if(hovered&&Event.current.type==EventType.Repaint)TowerPresentation.DrawTooltip(Content?.Invoke());}
+    public void OnPointerEnter(PointerEventData e){hovered=true;HoverStarted?.Invoke();}
+    public void OnPointerExit(PointerEventData e){hovered=false;HoverEnded?.Invoke();}
+    private void OnDisable(){hovered=false;HoverEnded?.Invoke();}
+    private void OnGUI(){if(hovered&&!CustomPopup&&Event.current.type==EventType.Repaint)TowerPresentation.DrawTooltip(Content?.Invoke());}
 }

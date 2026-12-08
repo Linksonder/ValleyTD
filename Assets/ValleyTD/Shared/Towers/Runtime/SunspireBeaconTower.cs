@@ -12,7 +12,7 @@ public sealed class SunspireBeaconTower : MonoBehaviour
 {
     [SerializeField,Min(0)] int damage=4;
     [SerializeField,Min(.1f)] float interval=1f;
-    [SerializeField,Min(0)] int range=4;
+    [SerializeField,Min(0)] int range=2;
     [SerializeField,Min(0)] int minimumRange;
     ModularTower tower;
     TowerFormDefinition Definition=>(tower!=null?tower:GetComponent<ModularTower>()).Stats;

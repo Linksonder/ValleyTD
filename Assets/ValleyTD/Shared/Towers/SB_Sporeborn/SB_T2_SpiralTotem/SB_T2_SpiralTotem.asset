@@ -15,12 +15,12 @@ MonoBehaviour:
   definition:
     id: spiral_totem
     name: Spiral Totem
-    description: A living Sporeborn tree releases spores over nearby creatures.
+    description: Fires poisonous spores at individual enemies.
     prefabResource: Towers/Sporeborn/SpiralTotem
     kind: 29
     trait: 3
     tier: 2
-    attack: 2
+    attack: 0
     splashRadius: 1.3
     slowMultiplier: 1
     slowDuration: 0
@@ -30,7 +30,7 @@ MonoBehaviour:
     damage: 12
     blessingDamage: 0
     interval: 1.8
-    range: 4
+    range: 2
     blessingRange: 3.5
     evolution: 0
     sourceKind: 5

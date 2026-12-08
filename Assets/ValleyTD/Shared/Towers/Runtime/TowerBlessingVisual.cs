@@ -49,10 +49,10 @@ public sealed class TowerBlessingVisual : IDisposable
         var kinds=System.Array.ConvertAll(board.towerKinds,k=>(TowerKind)k);
         for(int cell=0;cell<tiles.Length;cell++)
         {
-            SetBlessed(cell,ValleyTD.Towers.Behaviors.TowerBehaviors.AttackSpeedBonus(definition,board.towers,kinds,progression,cell)>0);
             bool covered=false;
             for(int source=0;source<tiles.Length&&!covered;source++)
-                if(board.towers[source])covered=ValleyTD.Towers.Behaviors.TowerBehaviors.Influence(kinds[source])?.PreviewAt(tiles[source].GridPosition,tiles[cell].GridPosition)==ValleyTD.Towers.Behaviors.HexPreviewRole.Support;
+                if(source!=cell&&board.towers[source]&&kinds[source]==TowerKind.SanctuaryOfGrace)covered=HexRange.Distance(tiles[source].GridPosition,tiles[cell].GridPosition)<=1+Mathf.RoundToInt(progression.shardUpgrades.Modifier(board.upgradeStates?[source],UpgradeStat.AuraRadius));
+            SetBlessed(cell,covered&&board.towers[cell]&&progression.Find(kinds[cell])?.attack!=TowerAttack.Support);
             SetCovered(cell,covered);
         }
         Step(0);

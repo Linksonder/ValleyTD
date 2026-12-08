@@ -545,6 +545,6 @@ MonoBehaviour:
     stackLimit: 20
     normalHexPrice: 5
     powerBonus: 0.25
-    reachBonus: 0.2
+    reachBonus: 1
     hasteBonus: 0.2
     noFitGold: 10

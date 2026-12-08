@@ -15,7 +15,7 @@ MonoBehaviour:
   definition:
     id: falcon_roost
     name: Falcon Roost
-    description: A high Wildfang nest watches a wide stretch of the lane.
+    description: Picks off individual enemies with quick nature shots.
     prefabResource: Towers/Wildfang/FalconRoost
     kind: 28
     trait: 1
@@ -30,7 +30,7 @@ MonoBehaviour:
     damage: 14
     blessingDamage: 0
     interval: 0.65
-    range: 5
+    range: 2
     blessingRange: 3.5
     evolution: 0
     sourceKind: 5

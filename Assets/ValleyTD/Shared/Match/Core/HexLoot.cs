@@ -155,9 +155,9 @@ namespace ValleyTD.Match
         {
             var cells=HexPieceCells(variant,anchor);
             if(cells.Length==0||cells.Any(c=>c<0||Towers[c]||Definition.Cells[c].river||c==SpawnCell||c==GoalCell||(!Definition.FixedPortalRoute&&Definition.Portals.Contains(c))||!Mathf.Approximately(Heights[c],1)))return false;
-            if(Minions.Any(m=>cells.Any(c=>m.cell==c||m.next==c||TouchesHex(m.position,c,m.groundRadius))))return false;
+            if(Minions.Any(m=>m.hp>0&&cells.Any(c=>m.cell==c||TouchesHex(m.position,c,m.groundRadius))))return false;
             foreach(int c in cells)Heights[c]+=RaiseHeightIncrement;
-            try{var flow=Flow(-1);return flow[SpawnCell]>=0&&(Definition.FixedPortalRoute||Definition.Portals.All(p=>flow[p]>=0))&&Minions.All(m=>flow[m.cell]>=0&&(m.next<0||flow[m.next]>=0));}
+            try{var flow=Flow(-1);return flow[SpawnCell]>=0&&(Definition.FixedPortalRoute||Definition.Portals.All(p=>flow[p]>=0))&&Minions.All(m=>m.hp<=0||flow[m.cell]>=0);}
             finally{foreach(int c in cells)Heights[c]-=RaiseHeightIncrement;}
         }
         public bool PlaceHexPiece(int anchor)
@@ -191,7 +191,7 @@ namespace ValleyTD.Match
         [Range(1,36)] public int capacity=9;
         [Range(1,999)] public int stackLimit=20;
         [Range(1,999)] public int normalHexPrice=5;
-        [Range(0,2)] public float powerBonus=.25f,reachBonus=.2f,hasteBonus=.2f;
+        [Range(0,2)] public float powerBonus=.25f,reachBonus=1f,hasteBonus=.2f;
         public int noFitGold=10;
         public MazeSettings Copy()=>(MazeSettings)MemberwiseClone();
         public void Validate()
@@ -223,13 +223,28 @@ namespace ValleyTD.Match
             if(stack==null){stack=new InventoryStack{item=item};Inventory[Array.FindIndex(Inventory,s=>s==null)]=stack;}
             stack.count++;Gold-=price;Emit("purchase",item.ToString(),-price);return true;
         }
-        public bool CanBuyPlaceNormalHex(int cell)=>MazeRules.enabled&&!Eliminated&&!GiftBlocking&&Gold>=MazeRules.normalHexPrice&&cell>=0&&cell<Heights.Length&&!Definition.Cells[cell].river&&Mathf.Approximately(Heights[cell],1)&&CanRaise(cell);
+        public int NormalHexesBought {get;private set;}
+        public const int DestroyHexPrice=0;
+        public bool CanDestroyHex(int cell)=>MazeRules.enabled&&!Eliminated&&!GiftBlocking&&Gold>=DestroyHexPrice&&cell>=0&&cell<Heights.Length&&!Towers[cell]&&!Definition.Cells[cell].river&&cell!=SpawnCell&&cell!=GoalCell&&!Definition.Portals.Contains(cell)&&Heights[cell]>1.01f;
+        public bool DestroyHex(int cell)
+        {
+            if(!CanDestroyHex(cell))return false;
+            Heights[cell]=1;EmpoweredHexes[cell]=HexEmpowerment.None;Gold-=DestroyHexPrice;
+            Distances=Flow(-1);RebuildHordeRoute();RouteRevision++;Emit("purchase","destroy-hex",-DestroyHexPrice);return true;
+        }
+        public int NormalHexPrice=>NormalHexesBought<int.MaxValue?NormalHexesBought+1:int.MaxValue;
+        public bool CanBuyPlaceNormalHex(int cell)=>MazeRules.enabled&&!Eliminated&&!GiftBlocking&&Gold>=NormalHexPrice&&NormalHexesBought<int.MaxValue&&cell>=0&&cell<Heights.Length&&!Definition.Cells[cell].river&&Mathf.Approximately(Heights[cell],1)&&CanRaise(cell);
         public bool BuyPlaceNormalHex(int cell)
         {
             if(!CanBuyPlaceNormalHex(cell))return false;
-            Heights[cell]+=RaiseHeightIncrement;Gold-=MazeRules.normalHexPrice;Distances=Flow(-1);RebuildHordeRoute();RouteRevision++;Emit("purchase","normal-hex",-MazeRules.normalHexPrice);return true;
+            int price=NormalHexPrice;
+            Heights[cell]+=RaiseHeightIncrement;Gold-=price;NormalHexesBought++;Distances=Flow(-1);RebuildHordeRoute();RouteRevision++;Emit("purchase","normal-hex",-price);return true;
         }
-        public bool BuyNormalHex()=>BuyIntoInventory(OfferKind.RaiseHex,MazeRules.normalHexPrice);
+        public bool BuyNormalHex()
+        {
+            if(NormalHexesBought==int.MaxValue||!BuyIntoInventory(OfferKind.RaiseHex,NormalHexPrice))return false;
+            NormalHexesBought++;return true;
+        }
         public bool CanPlaceInventory(int slot,int cell)
         {
             if(!MazeRules.enabled||GiftBlocking||slot<0||slot>=Inventory.Length||Inventory[slot]==null||cell<0||cell>=Heights.Length)return false;
@@ -267,7 +282,7 @@ namespace ValleyTD.Match
         public float EmpowerDamage(int cell)=>EmpoweredHexes[cell]==HexEmpowerment.Power?MazeRules.powerBonus:0;
         public float EmpowerRange(int cell)=>EmpoweredHexes[cell]==HexEmpowerment.Reach?MazeRules.reachBonus:0;
         public float EmpowerSpeed(int cell)=>EmpoweredHexes[cell]==HexEmpowerment.Haste?MazeRules.hasteBonus:0;
-        public int AttackRange(int cell)=>HexRange.Empowered(Progression.Find(TowerKinds[cell])?.range??TowerStats.Range(TowerKinds[cell]),EmpowerRange(cell));
+        public int AttackRange(int cell)=>HexRange.Empowered(Progression.Find(TowerKinds[cell])?.range??TowerStats.Range(TowerKinds[cell]),EmpowerRange(cell)+Mathf.RoundToInt(Modifier(cell,UpgradeStat.Range)));
         public int[] PreviewRouteAfter(int[] blocked)
         {
             if(blocked==null||blocked.Any(c=>c<0||c>=Heights.Length))return Array.Empty<int>();

@@ -436,7 +436,7 @@ public sealed class TestBoardRunner : MonoBehaviour
             if (finishReason != null)
             {
                 GUILayout.Label(finishReason == "completed" ? "Damage Leaderboard" : "Time Limit Reached");
-                leaderboardRowStyle ??= new GUIStyle(GUI.skin.label) { wordWrap = true };
+                leaderboardRowStyle ??= new GUIStyle(GUI.skin.label) {font=PlaytestUi.SoftFont, wordWrap = true };
                 foreach (var row in leaderboard)
                     GUILayout.Label($"{row.towerId} ({row.x}, {row.y})   •   {row.damage:N0} damage, {row.shots:N0} shots, {row.kills} kills", leaderboardRowStyle);
             }

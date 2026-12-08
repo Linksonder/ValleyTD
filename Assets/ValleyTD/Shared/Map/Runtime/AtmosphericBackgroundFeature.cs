@@ -8,7 +8,7 @@ public sealed class AtmosphericBackgroundFeature : FullScreenPassRendererFeature
     {
         var camera = renderingData.cameraData.camera;
         // Do not fill tower purchase previews, reflection probes, or overlay cameras.
-        if (camera.cameraType != CameraType.Game || camera.targetTexture != null ||
+        if (camera.cameraType != CameraType.Game || camera.targetTexture != null && camera.name!="Island preview camera" ||
             renderingData.cameraData.renderType != CameraRenderType.Base) return;
         base.AddRenderPasses(renderer, ref renderingData);
     }

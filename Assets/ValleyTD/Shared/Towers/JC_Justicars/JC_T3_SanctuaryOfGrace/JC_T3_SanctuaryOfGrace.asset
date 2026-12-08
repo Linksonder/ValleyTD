@@ -15,7 +15,7 @@ MonoBehaviour:
   definition:
     id: sanctuary_of_grace
     name: Sanctuary of Grace
-    description: A holy aura grants +20% damage and +20% attack speed to attacking towers on the six touching hexes.
+    description: Boosts the damage and attack speed of adjacent towers.
     prefabResource: Towers/Justicars/SanctuaryOfGrace
     kind: 26
     trait: 0

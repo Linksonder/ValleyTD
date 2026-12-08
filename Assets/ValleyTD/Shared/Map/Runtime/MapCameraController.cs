@@ -14,6 +14,7 @@ public sealed class MapCameraController : MonoBehaviour
     private bool confineToMap = true;
     [SerializeField, Min(0.1f)] private float moveSpeed = 8f;
     [SerializeField] private bool arrowKeys = true;
+    [SerializeField] private bool wasdKeys = true;
     [SerializeField] private bool mouseEdgeScrolling = true;
     [SerializeField, Range(2f, 64f)] private float edgeSize = 18f;
     [SerializeField, Min(0f), Tooltip("How far the view centre stays inside the outer map edges, in world units.")]
@@ -128,7 +129,7 @@ public sealed class MapCameraController : MonoBehaviour
     {
         enabled = true;
         arrowKeys = confineToMap = true;
-        mouseEdgeScrolling = false;
+        wasdKeys = mouseEdgeScrolling = true;
         dragging = zoomAtPointer = false;
         RefreshBounds();
     }
@@ -185,27 +186,27 @@ public sealed class MapCameraController : MonoBehaviour
             middleDown=Mouse.current.middleButton.wasPressedThisFrame;
             middleHeld=Mouse.current.middleButton.isPressed;
         }
-        if(Mouse.current!=null&&!overUI&&view.pixelRect.Contains(Mouse.current.position.ReadValue()))scroll=Mouse.current.scroll.ReadValue().y/120f;
+        if(Mouse.current!=null)scroll=Mouse.current.scroll.ReadValue().y/120f;
         if(keyboard!=null)resetZoom=keyboard.homeKey.wasPressedThisFrame;
-        if (arrowKeys && keyboard != null && !typing)
+        if (keyboard != null && !typing)
         {
-            input.x = (keyboard.rightArrowKey.isPressed ? 1 : 0) - (keyboard.leftArrowKey.isPressed ? 1 : 0);
-            input.y = (keyboard.upArrowKey.isPressed ? 1 : 0) - (keyboard.downArrowKey.isPressed ? 1 : 0);
+            input.x = (arrowKeys&&keyboard.rightArrowKey.isPressed||wasdKeys&&keyboard.dKey.isPressed ? 1 : 0) - (arrowKeys&&keyboard.leftArrowKey.isPressed||wasdKeys&&keyboard.aKey.isPressed ? 1 : 0);
+            input.y = (arrowKeys&&keyboard.upArrowKey.isPressed||wasdKeys&&keyboard.wKey.isPressed ? 1 : 0) - (arrowKeys&&keyboard.downArrowKey.isPressed||wasdKeys&&keyboard.sKey.isPressed ? 1 : 0);
         }
-        if (mouseEdgeScrolling && Mouse.current != null &&
+        if (mouseEdgeScrolling && !typing && Mouse.current != null &&
             (EventSystem.current == null || !EventSystem.current.IsPointerOverGameObject()))
             input += GetEdgeInput(Mouse.current.position.ReadValue(), view.pixelRect, edgeSize);
 #else
         pointer=Input.mousePosition;
         middleDown=Input.GetMouseButtonDown(2);middleHeld=Input.GetMouseButton(2);
-        if(!overUI&&view.pixelRect.Contains(Input.mousePosition))scroll=Input.mouseScrollDelta.y;
+        scroll=Input.mouseScrollDelta.y;
         resetZoom=Input.GetKeyDown(KeyCode.Home);
-        if (arrowKeys && !typing)
+        if (!typing)
         {
-            input.x = (Input.GetKey(KeyCode.RightArrow) ? 1 : 0) - (Input.GetKey(KeyCode.LeftArrow) ? 1 : 0);
-            input.y = (Input.GetKey(KeyCode.UpArrow) ? 1 : 0) - (Input.GetKey(KeyCode.DownArrow) ? 1 : 0);
+            input.x = (arrowKeys&&Input.GetKey(KeyCode.RightArrow)||wasdKeys&&Input.GetKey(KeyCode.D) ? 1 : 0) - (arrowKeys&&Input.GetKey(KeyCode.LeftArrow)||wasdKeys&&Input.GetKey(KeyCode.A) ? 1 : 0);
+            input.y = (arrowKeys&&Input.GetKey(KeyCode.UpArrow)||wasdKeys&&Input.GetKey(KeyCode.W) ? 1 : 0) - (arrowKeys&&Input.GetKey(KeyCode.DownArrow)||wasdKeys&&Input.GetKey(KeyCode.S) ? 1 : 0);
         }
-        if (mouseEdgeScrolling && Input.mousePresent &&
+        if (mouseEdgeScrolling && !typing && Input.mousePresent &&
             (EventSystem.current == null || !EventSystem.current.IsPointerOverGameObject()))
             input += GetEdgeInput(Input.mousePosition, view.pixelRect, edgeSize);
 #endif
@@ -236,9 +237,10 @@ public sealed class MapCameraController : MonoBehaviour
         }
         // Editor focus changes and slow frames must not turn one input into a large jump.
         float dt=Mathf.Min(Time.unscaledDeltaTime,.05f);
+        bool canPan=!threeLevelZoom||zoomLevel<2;
+        if(canPan&&input.sqrMagnitude>.001f)presetFocusMoving=false;
         ApplyZoom(dt);
-        if(threeLevelZoom&&input.sqrMagnitude>.001f&&zoomLevel==0)presetFocusMoving=false;
-        if(!dragging&&(!threeLevelZoom||zoomLevel==0))Pan(input, dt);
+        if(!dragging&&canPan)Pan(input, dt);
     }
 
     internal static Vector2 GetEdgeInput(Vector2 pointer, Rect viewport, float border)
@@ -254,7 +256,7 @@ public sealed class MapCameraController : MonoBehaviour
 
     internal void Pan(Vector2 input, float deltaTime)
     {
-        if(sceneZoomMode&&zoomLevel!=0)return;
+        if(sceneZoomMode&&zoomLevel>=2)return;
         if ((confineToMap && !hasBounds) || input.sqrMagnitude < 0.0001f || deltaTime <= 0f) return;
         Vector3 right = Vector3.ProjectOnPlane(transform.right, Vector3.up).normalized;
         Vector3 forward = Vector3.ProjectOnPlane(transform.forward, Vector3.up).normalized;

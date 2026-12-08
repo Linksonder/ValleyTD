@@ -94,7 +94,7 @@ public sealed class V2ViewScenes : MonoBehaviour
         runtime=value;detailScene=scene;map=source;
         cameraView=scene.GetRootGameObjects().SelectMany(r=>r.GetComponentsInChildren<Camera>(true)).First(c=>c.CompareTag("MainCamera"));pan=cameraView.GetComponent<MapCameraController>();
         map.TryGetWorldBounds(out var bounds);centre=bounds.center;centre.y=0;var settings=map.GetComponent<V2DetailScene>();detailSettings=settings;spacing=settings.spacing;ringRotation=settings.ringRotation;
-        basePosition=cameraView.transform.position;baseRotation=cameraView.transform.rotation;baseSize=cameraView.orthographicSize;wholeSize=Mathf.Max(baseSize*1.5f,bounds.extents.z*.85f/.65f+1);
+        basePosition=cameraView.transform.position;baseRotation=cameraView.transform.rotation;baseSize=cameraView.orthographicSize;wholeSize=baseSize; // Middle zoom uses the authored own-board framing, with only neighbouring edges visible.
         var shop=scene.GetRootGameObjects().SelectMany(r=>r.GetComponentsInChildren<TowerShop>(true)).First();
         var neighbourPerf=System.Diagnostics.Stopwatch.StartNew();
         neighbours=new NeighbourBoardViews(runtime,map,shop.ArrowTowerPrefab,authoredNeighbours);
@@ -117,7 +117,7 @@ public sealed class V2ViewScenes : MonoBehaviour
             var nameObject=new GameObject("Player name",typeof(RectTransform),typeof(Text),typeof(Outline));nameObject.transform.SetParent(territory.transform,false);
             var nameRect=nameObject.GetComponent<RectTransform>();nameRect.anchorMin=nameRect.anchorMax=new Vector2(.5f,.5f);nameRect.sizeDelta=new Vector2(76,24);
             float angle=minimapSectors[slot].Angle*Mathf.Deg2Rad;nameRect.anchoredPosition=new Vector2(Mathf.Cos(angle),Mathf.Sin(angle))*68;
-            var nameLabel=minimapNames[slot]=nameObject.GetComponent<Text>();nameLabel.font=Resources.GetBuiltinResource<Font>("LegacyRuntime.ttf");nameLabel.fontSize=11;nameLabel.fontStyle=FontStyle.Bold;nameLabel.alignment=TextAnchor.MiddleCenter;nameLabel.color=Color.white;nameLabel.raycastTarget=false;nameLabel.supportRichText=false;
+            var nameLabel=minimapNames[slot]=nameObject.GetComponent<Text>();nameLabel.font=PlaytestUi.SoftFont;nameLabel.fontSize=11;nameLabel.fontStyle=FontStyle.Bold;nameLabel.alignment=TextAnchor.MiddleCenter;nameLabel.color=Color.white;nameLabel.raycastTarget=false;nameLabel.supportRichText=false;
             nameObject.GetComponent<Outline>().effectColor=new Color(0,0,0,.85f);
         }
         var centreButton=new GameObject("Minimap world overview",typeof(RectTransform),typeof(Image),typeof(Button));centreButton.transform.SetParent(panel.transform,false);
@@ -125,6 +125,7 @@ public sealed class V2ViewScenes : MonoBehaviour
         centreButton.GetComponent<Image>().color=new Color(.09f,.15f,.19f);PlaytestUi.Frame(centreButton.GetComponent<Image>());
         HudIcon.Add(centreButton.transform,HudIconKind.World,new Color(.7f,.85f,.9f),13);
         centreButton.GetComponent<Button>().onClick.AddListener(ShowOverview);centreButton.AddComponent<TowerHover>().Content=()=>"World overview · Click a territory to visit its board";
+        panel.SetActive(false); // Player names, gold and attack order now live in the HUD list.
         PrepareTransition();
     }
     private void LayoutBoards()
@@ -281,6 +282,7 @@ public sealed class V2ViewScenes : MonoBehaviour
     }
     private void UpdateMinimap()
     {
+        if(minimap==null||!minimap.gameObject.activeSelf)return;
         var summary=runtime.Summary;if(ReferenceEquals(summary,minimapSummary))return;minimapSummary=summary;
         for(int i=0;i<6;i++)minimapPlayers[i]=-1;
         int local=runtime.Session.LocalBoard,current=local;minimapPlayers[5]=local;
@@ -362,7 +364,7 @@ internal sealed class IslandNameBanners : System.IDisposable
         var rect=canvasObject.GetComponent<RectTransform>();rect.sizeDelta=new Vector2(550,120);rect.localScale=Vector3.one*.01f;rect.localPosition=new Vector3(0,-.88f,-.17f);
         var textObject=new GameObject("Name",typeof(RectTransform),typeof(Text),typeof(Outline));textObject.transform.SetParent(canvasObject.transform,false);
         var textRect=textObject.GetComponent<RectTransform>();textRect.anchorMin=Vector2.zero;textRect.anchorMax=Vector2.one;textRect.offsetMin=textRect.offsetMax=Vector2.zero;
-        banner.label=textObject.GetComponent<Text>();banner.label.font=Resources.GetBuiltinResource<Font>("LegacyRuntime.ttf");banner.label.fontStyle=FontStyle.Bold;banner.label.fontSize=78;banner.label.alignment=TextAnchor.MiddleCenter;banner.label.color=new Color(1,.90f,.70f);banner.label.supportRichText=false;banner.label.raycastTarget=false;
+        banner.label=textObject.GetComponent<Text>();banner.label.font=PlaytestUi.SoftFont;banner.label.fontStyle=FontStyle.Bold;banner.label.fontSize=78;banner.label.alignment=TextAnchor.MiddleCenter;banner.label.color=new Color(1,.90f,.70f);banner.label.supportRichText=false;banner.label.raycastTarget=false;
         textObject.GetComponent<Outline>().effectColor=new Color(.15f,.08f,.035f,.8f);textObject.GetComponent<Outline>().effectDistance=new Vector2(1.5f,-1.5f);
         banners[player]=banner;return banner;
     }

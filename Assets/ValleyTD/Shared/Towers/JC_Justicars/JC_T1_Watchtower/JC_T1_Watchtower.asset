@@ -15,7 +15,7 @@ MonoBehaviour:
   definition:
     id: justicar_watchtower
     name: Justicar Watchtower
-    description: Steady light arrows from the Paladin watchtower.
+    description: Fires steady arrows at a single enemy.
     prefabResource: Towers/Roster/JusticarWatchtower
     kind: 5
     trait: 0

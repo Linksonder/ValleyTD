@@ -245,7 +245,7 @@ public sealed class V2RingOverview : MonoBehaviour
         var obj=new GameObject(name,typeof(RectTransform),typeof(Image),typeof(Button));obj.transform.SetParent(parent,false);
         var rect=obj.GetComponent<RectTransform>();rect.anchorMin=rect.anchorMax=Vector2.zero;rect.sizeDelta=size;obj.GetComponent<Image>().color=new Color(.04f,.08f,.12f,.95f);
         var text=new GameObject("Label",typeof(RectTransform),typeof(Text));text.transform.SetParent(obj.transform,false);var tr=text.GetComponent<RectTransform>();tr.anchorMin=Vector2.zero;tr.anchorMax=Vector2.one;tr.offsetMin=tr.offsetMax=Vector2.zero;
-        label=text.GetComponent<Text>();label.font=Resources.GetBuiltinResource<Font>("LegacyRuntime.ttf");label.alignment=TextAnchor.MiddleCenter;label.fontSize=14;label.raycastTarget=false;
+        label=text.GetComponent<Text>();label.font=PlaytestUi.SoftFont;label.alignment=TextAnchor.MiddleCenter;label.fontSize=14;label.raycastTarget=false;
         var button=obj.GetComponent<Button>();button.navigation=new Navigation{mode=Navigation.Mode.None};return button;
     }
     public void ToggleView()=>SetTopDown(!IsTopDown);

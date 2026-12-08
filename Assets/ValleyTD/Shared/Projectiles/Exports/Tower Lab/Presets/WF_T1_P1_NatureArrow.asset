@@ -40,18 +40,18 @@ MonoBehaviour:
   javelinTipWake: 0
   javelinWakeFadeInDistance: 1.35
   visualPrefab: {fileID: 0}
-  color: {r: 0.69, g: 0.84, b: 0.48, a: 1}
-  size: 0.12
+  color: {r: 1, g: 1, b: 1, a: 1}
+  size: 0.18
   orbFlareIntensity: 0
   orbFlareScale: 2.6
   orbFlarePulse: 3
   orbFlareStar: 0
   speed: 25
   arcHeight: 0.22
-  trailTime: 0.28
-  trailWidth: 0.46
+  trailTime: 0.1
+  trailWidth: 0.045
   trailHotCore: 0
-  trailVapor: 1
+  trailVapor: 0
   trailSplitWake: 0
   trailOpacity: 0.68
   impactOpacity: 0.96
@@ -63,7 +63,7 @@ MonoBehaviour:
   impactRadius: 0.23
   impactDuration: 0.32
   arrowStickTime: 0.68
-  arrowImpactWobble: 16
+  arrowImpactWobble: 5
   continueDistance: 0
   satelliteCount: 7
   cloudLobes: 18

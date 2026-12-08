@@ -48,7 +48,7 @@ public sealed class MatchPerformanceOverlay : MonoBehaviour
         if(runtime?.Summary!=null)foreach(var player in runtime.Summary.players){minions+=player.minions;towers+=player.towers;}
         int g0=GC.CollectionCount(0),g1=GC.CollectionCount(1),g2=GC.CollectionCount(2);
         int captures=runtime!=null?runtime.SnapshotCaptures:0;
-        string mode=runtime==null?"Solo / menu":runtime.Engine!=null?"Host / lokale simulatie":"Client — simulatie op host";
+        string mode=runtime==null?"Solo / menu":runtime.Session.IsAuthority?"Host / lokale borden + bots":"Client / eigen bordsimulatie";
         report=$"{mode}\nFPS: {frames/frameTotal:F0}   Frame gem.: {frameTotal*1000/frames:F2} ms\nLangste frame (0,5 s): {framePeak*1000:F2} ms\n"+
             $"Sim CPU/frame: {simTotal/frames:F3} ms   piek: {simPeak:F3} ms\nSim/tick: {(ticks>0?simTotal/ticks:0):F3} ms   ticks: {ticks}\n"+
             $"Bordweergave CPU/frame: {viewTotal/frames:F3} ms\nLaatste snapshot/netwerk-publicatie: {publishPeak:F3} ms\n"+
@@ -62,7 +62,7 @@ public sealed class MatchPerformanceOverlay : MonoBehaviour
         if(GUI.Button(new Rect(12,70,172,27),expanded?"Prestaties sluiten [Tab]":"Prestaties [Tab]"))expanded=!expanded;
         if(!expanded)return;
         GUI.Box(new Rect(12,100,440,321),GUIContent.none);
-        if(reportStyle==null)reportStyle=new GUIStyle(GUI.skin.label){fontSize=13,wordWrap=false};
+        if(reportStyle==null)reportStyle=new GUIStyle(GUI.skin.label){font=PlaytestUi.SoftFont,fontSize=13,wordWrap=false};
         GUI.Label(new Rect(24,110,420,274),report,reportStyle);
         CheapMinions=GUI.Toggle(new Rect(24,389,410,24),CheapMinions,"Goedkopere minions (animaties / blobschaduwen)");
     }

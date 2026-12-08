@@ -10,85 +10,121 @@ public sealed class HexMapDecorationsEditor : Editor
 
     public override void OnInspectorGUI()
     {
+        serializedObject.Update();
+        using (new EditorGUI.DisabledScope(true))
+            EditorGUILayout.PropertyField(serializedObject.FindProperty("m_Script"));
+        Field("seed");
+
+        EditorGUILayout.Space();
+        EditorGUILayout.LabelField("Clusters", EditorStyles.boldLabel);
+        Range("decorationsPerCluster", "Decorations per cluster", 0, 12, true);
+        Range("decorationScale", "Decoration scale", .01f, .5f, false);
+        Field("clusterSpread");
+        Field("compositionStrength");
+
+        EditorGUILayout.Space();
+        EditorGUILayout.LabelField("Composition weights", EditorStyles.boldLabel);
+        Field("treeWeight"); Field("rockWeight"); Field("flowerWeight"); Field("grassWeight");
+
+        EditorGUILayout.Space();
+        EditorGUILayout.LabelField("Prefabs", EditorStyles.boldLabel);
+        Field("trees"); Field("rocks"); Field("flowers"); Field("grass");
+        serializedObject.ApplyModifiedProperties();
+
+        EditorGUILayout.Space();
         var map = (HexMapDecorations)target;
         bool inPrefab = EditorUtility.IsPersistent(map) ||
                         PrefabStageUtility.GetPrefabStage(map.gameObject) != null;
-
         using (new EditorGUI.DisabledScope(inPrefab || EditorApplication.isPlayingOrWillChangePlaymode))
         {
-            if (GUILayout.Button("Randomize All Decorations"))
-                RandomizeAll(map);
+            if (GUILayout.Button("Generate from Seed")) GenerateAll(map, false);
+            if (GUILayout.Button("Randomize All Decorations")) GenerateAll(map, true);
         }
     }
 
-    private static void RandomizeAll(HexMapDecorations map)
+    private void Field(string name)
+        => EditorGUILayout.PropertyField(serializedObject.FindProperty(name), true);
+
+    private void Range(string name, string label, float lower, float upper, bool integer)
     {
+        SerializedProperty property = serializedObject.FindProperty(name);
+        Vector2 values = integer ? (Vector2)property.vector2IntValue : property.vector2Value;
+        float min = Mathf.Clamp(values.x, lower, upper);
+        float max = Mathf.Clamp(values.y, min, upper);
+        EditorGUILayout.LabelField(label, integer ? $"{min:0} - {max:0}" : $"{min:0.00} - {max:0.00}");
+        EditorGUI.BeginChangeCheck();
+        EditorGUILayout.MinMaxSlider(ref min, ref max, lower, upper);
+        if (!EditorGUI.EndChangeCheck()) return;
+        if (integer) property.vector2IntValue = new Vector2Int(Mathf.RoundToInt(min), Mathf.RoundToInt(max));
+        else property.vector2Value = new Vector2(min, max);
+    }
+
+    private static void GenerateAll(HexMapDecorations map, bool randomize)
+    {
+        if (!map.trees.Concat(map.rocks).Concat(map.flowers).Concat(map.grass)
+            .Any(p => p != null && PrefabUtility.IsPartOfPrefabAsset(p)))
+        {
+            Debug.LogWarning("Assign at least one decoration prefab before generating.", map);
+            return;
+        }
         HexTile[] tiles = map.GetComponentsInChildren<HexTile>(true);
         if (tiles.Length == 0)
         {
-            Debug.LogWarning("Place Hex Map Decorations on the map parent containing the Hex Tile objects.", map);
+            Debug.LogWarning("Place Hex Map Decorations on the map parent containing the hexes.", map);
             return;
         }
 
         Undo.IncrementCurrentGroup();
-        int undoGroup = Undo.GetCurrentGroup();
+        int group = Undo.GetCurrentGroup();
+        Undo.SetCurrentGroupName(UndoAction);
         try
         {
+            if (randomize)
+            {
+                Undo.RecordObject(map, UndoAction);
+                int nextSeed;
+                do nextSeed = System.Guid.NewGuid().GetHashCode() & int.MaxValue;
+                while (nextSeed == map.seed);
+                map.seed = nextSeed;
+                PrefabUtility.RecordPrefabInstancePropertyModifications(map);
+            }
+
             foreach (HexTile tile in tiles)
             {
-                if (tile.IsRiver) continue;
                 var decoration = tile.GetComponentInChildren<HexDecorations>(true);
+                if (tile.IsRiver)
+                {
+                    if (decoration != null) decoration.ClearGenerated();
+                    continue;
+                }
+                var data = new SerializedObject(tile);
                 if (decoration == null)
                 {
-                    var tileData = new SerializedObject(tile);
-                    var rootProperty = tileData.FindProperty("decorationRoot");
+                    var rootProperty = data.FindProperty("decorationRoot");
                     var root = rootProperty.objectReferenceValue as Transform;
                     if (root == null)
                     {
                         var child = new GameObject("Decorations");
-                        Undo.RegisterCreatedObjectUndo(child, UndoAction);
                         child.transform.SetParent(tile.transform, false);
-                        child.transform.localPosition = Vector3.up * Mathf.Max(.05f, tileData.FindProperty("height").floatValue);
+                        child.transform.localPosition = Vector3.up * Mathf.Max(.05f, data.FindProperty("height").floatValue);
+                        Undo.RegisterCreatedObjectUndo(child, UndoAction);
                         root = child.transform;
                         rootProperty.objectReferenceValue = root;
-                        tileData.ApplyModifiedProperties();
+                        data.ApplyModifiedProperties();
                     }
                     decoration = Undo.AddComponent<HexDecorations>(root.gameObject);
                 }
-                AssignMissingPrefabs(decoration, "trees", "Tree_");
-                AssignMissingPrefabs(decoration, "rocks", "Rock_");
-                AssignMissingPrefabs(decoration, "flowers", "Flowers_");
-                AssignMissingPrefabs(decoration, "grass", "Grass_");
-                decoration.Generate(randomize: true);
+                Vector2Int cell = data.FindProperty("gridPosition").vector2IntValue;
+                decoration.Generate(map, map.GetTileSeed(cell));
             }
-            EditorSceneManager.MarkSceneDirty(map.gameObject.scene);
 
-            Undo.SetCurrentGroupName(UndoAction);
-            Undo.CollapseUndoOperations(undoGroup);
+            EditorSceneManager.MarkSceneDirty(map.gameObject.scene);
+            Undo.CollapseUndoOperations(group);
         }
         catch
         {
-            Undo.RevertAllDownToGroup(undoGroup);
+            Undo.RevertAllDownToGroup(group);
             throw;
         }
     }
-    private static void AssignMissingPrefabs(HexDecorations decoration, string field, string prefix)
-    {
-        var data = new SerializedObject(decoration);
-        var choices = data.FindProperty(field);
-        for (int i = 0; i < choices.arraySize; i++)
-            if (choices.GetArrayElementAtIndex(i).objectReferenceValue != null) return;
-
-        const string folder = "Assets/ThirdParty/SimpleNaturePack/Prefabs";
-        var prefabs = AssetDatabase.FindAssets("t:Prefab", new[] { folder })
-            .Select(AssetDatabase.GUIDToAssetPath)
-            .Where(path => System.IO.Path.GetFileName(path).StartsWith(prefix, System.StringComparison.Ordinal))
-            .OrderBy(path => path)
-            .Select(AssetDatabase.LoadAssetAtPath<GameObject>).ToArray();
-        choices.arraySize = prefabs.Length;
-        for (int i = 0; i < prefabs.Length; i++)
-            choices.GetArrayElementAtIndex(i).objectReferenceValue = prefabs[i];
-        data.ApplyModifiedProperties();
-    }
-
 }

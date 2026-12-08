@@ -1,0 +1,429 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!1 &100
+GameObject:
+  m_ObjectHideFlags: 0
+  serializedVersion: 6
+  m_Component:
+  - component: {fileID: 101}
+  - component: {fileID: 90001}
+  - component: {fileID: 90002}
+  - component: {fileID: 90003}
+  - component: {fileID: 90004}
+  m_Layer: 0
+  m_Name: RK_T2_ArcaneBurst
+  m_TagString: Untagged
+  m_IsActive: 1
+--- !u!4 &101
+Transform:
+  m_ObjectHideFlags: 0
+  m_GameObject: {fileID: 100}
+  serializedVersion: 2
+  m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
+  m_LocalPosition: {x: 0, y: 0, z: 0}
+  m_LocalScale: {x: 0.7, y: 0.7, z: 0.7}
+  m_Children: 
+  - {fileID: 103}
+  - {fileID: 107}
+  - {fileID: 111}
+  - {fileID: 115}
+  - {fileID: 119}
+  - {fileID: 123}
+  - {fileID: 127}
+  - {fileID: 131}
+  m_Father: {fileID: 0}
+--- !u!1 &102
+GameObject:
+  m_ObjectHideFlags: 0
+  serializedVersion: 6
+  m_Component:
+  - component: {fileID: 103}
+  - component: {fileID: 104}
+  - component: {fileID: 105}
+  m_Layer: 0
+  m_Name: Stone Foundation
+  m_TagString: Untagged
+  m_IsActive: 1
+--- !u!4 &103
+Transform:
+  m_ObjectHideFlags: 0
+  m_GameObject: {fileID: 102}
+  serializedVersion: 2
+  m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
+  m_LocalPosition: {x: 0, y: 0, z: 0}
+  m_LocalScale: {x: 1, y: 1, z: 1}
+  m_Children: []
+  m_Father: {fileID: 101}
+--- !u!33 &104
+MeshFilter:
+  m_ObjectHideFlags: 0
+  m_GameObject: {fileID: 102}
+  m_Mesh: {fileID: 4300000, guid: 748dfa3e59dff822933b8d767ee5c4f3, type: 2}
+--- !u!23 &105
+MeshRenderer:
+  m_ObjectHideFlags: 0
+  m_GameObject: {fileID: 102}
+  m_Enabled: 1
+  m_CastShadows: 1
+  m_ReceiveShadows: 1
+  m_Materials:
+  - {fileID: 2100000, guid: cb5654eaf49413c44abb64de73918347, type: 2}
+  m_RenderingLayerMask: 1
+  m_ScaleInLightmap: 1
+  m_SortingLayerID: 0
+  m_SortingOrder: 0
+--- !u!1 &106
+GameObject:
+  m_ObjectHideFlags: 0
+  serializedVersion: 6
+  m_Component:
+  - component: {fileID: 107}
+  - component: {fileID: 108}
+  - component: {fileID: 109}
+  m_Layer: 0
+  m_Name: Golden Bindings
+  m_TagString: Untagged
+  m_IsActive: 1
+--- !u!4 &107
+Transform:
+  m_ObjectHideFlags: 0
+  m_GameObject: {fileID: 106}
+  serializedVersion: 2
+  m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
+  m_LocalPosition: {x: 0, y: 0, z: 0}
+  m_LocalScale: {x: 1, y: 1, z: 1}
+  m_Children: []
+  m_Father: {fileID: 101}
+--- !u!33 &108
+MeshFilter:
+  m_ObjectHideFlags: 0
+  m_GameObject: {fileID: 106}
+  m_Mesh: {fileID: 4300000, guid: 525c4b1ed4196295632d3614331f89a1, type: 2}
+--- !u!23 &109
+MeshRenderer:
+  m_ObjectHideFlags: 0
+  m_GameObject: {fileID: 106}
+  m_Enabled: 1
+  m_CastShadows: 1
+  m_ReceiveShadows: 1
+  m_Materials:
+  - {fileID: 2100000, guid: d02b2cf321089d78a993c0a196d018b6, type: 2}
+  m_RenderingLayerMask: 1
+  m_ScaleInLightmap: 1
+  m_SortingLayerID: 0
+  m_SortingOrder: 0
+--- !u!1 &110
+GameObject:
+  m_ObjectHideFlags: 0
+  serializedVersion: 6
+  m_Component:
+  - component: {fileID: 111}
+  - component: {fileID: 112}
+  - component: {fileID: 113}
+  m_Layer: 0
+  m_Name: Orb Pedestal
+  m_TagString: Untagged
+  m_IsActive: 1
+--- !u!4 &111
+Transform:
+  m_ObjectHideFlags: 0
+  m_GameObject: {fileID: 110}
+  serializedVersion: 2
+  m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
+  m_LocalPosition: {x: 0, y: 0, z: 0}
+  m_LocalScale: {x: 1, y: 1, z: 1}
+  m_Children: []
+  m_Father: {fileID: 101}
+--- !u!33 &112
+MeshFilter:
+  m_ObjectHideFlags: 0
+  m_GameObject: {fileID: 110}
+  m_Mesh: {fileID: 4300000, guid: dbf82615b550884b74dc8321b89cdd4e, type: 2}
+--- !u!23 &113
+MeshRenderer:
+  m_ObjectHideFlags: 0
+  m_GameObject: {fileID: 110}
+  m_Enabled: 1
+  m_CastShadows: 1
+  m_ReceiveShadows: 1
+  m_Materials:
+  - {fileID: 2100000, guid: cb5654eaf49413c44abb64de73918347, type: 2}
+  m_RenderingLayerMask: 1
+  m_ScaleInLightmap: 1
+  m_SortingLayerID: 0
+  m_SortingOrder: 0
+--- !u!1 &114
+GameObject:
+  m_ObjectHideFlags: 0
+  serializedVersion: 6
+  m_Component:
+  - component: {fileID: 115}
+  - component: {fileID: 116}
+  - component: {fileID: 117}
+  m_Layer: 0
+  m_Name: Rotating Crescents
+  m_TagString: Untagged
+  m_IsActive: 1
+--- !u!4 &115
+Transform:
+  m_ObjectHideFlags: 0
+  m_GameObject: {fileID: 114}
+  serializedVersion: 2
+  m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
+  m_LocalPosition: {x: 0, y: 0, z: 0}
+  m_LocalScale: {x: 1, y: 1, z: 1}
+  m_Children: []
+  m_Father: {fileID: 101}
+--- !u!33 &116
+MeshFilter:
+  m_ObjectHideFlags: 0
+  m_GameObject: {fileID: 114}
+  m_Mesh: {fileID: 4300000, guid: 514425d50b23e362c0384e8cb3f69126, type: 2}
+--- !u!23 &117
+MeshRenderer:
+  m_ObjectHideFlags: 0
+  m_GameObject: {fileID: 114}
+  m_Enabled: 1
+  m_CastShadows: 1
+  m_ReceiveShadows: 1
+  m_Materials:
+  - {fileID: 2100000, guid: cb5654eaf49413c44abb64de73918347, type: 2}
+  m_RenderingLayerMask: 1
+  m_ScaleInLightmap: 1
+  m_SortingLayerID: 0
+  m_SortingOrder: 0
+--- !u!1 &118
+GameObject:
+  m_ObjectHideFlags: 0
+  serializedVersion: 6
+  m_Component:
+  - component: {fileID: 119}
+  - component: {fileID: 120}
+  - component: {fileID: 121}
+  m_Layer: 0
+  m_Name: Crescent Gold Tips
+  m_TagString: Untagged
+  m_IsActive: 1
+--- !u!4 &119
+Transform:
+  m_ObjectHideFlags: 0
+  m_GameObject: {fileID: 118}
+  serializedVersion: 2
+  m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
+  m_LocalPosition: {x: 0, y: 0, z: 0}
+  m_LocalScale: {x: 1, y: 1, z: 1}
+  m_Children: []
+  m_Father: {fileID: 101}
+--- !u!33 &120
+MeshFilter:
+  m_ObjectHideFlags: 0
+  m_GameObject: {fileID: 118}
+  m_Mesh: {fileID: 4300000, guid: acf5fcd3191843b2390d2215ff6cae57, type: 2}
+--- !u!23 &121
+MeshRenderer:
+  m_ObjectHideFlags: 0
+  m_GameObject: {fileID: 118}
+  m_Enabled: 1
+  m_CastShadows: 1
+  m_ReceiveShadows: 1
+  m_Materials:
+  - {fileID: 2100000, guid: d02b2cf321089d78a993c0a196d018b6, type: 2}
+  m_RenderingLayerMask: 1
+  m_ScaleInLightmap: 1
+  m_SortingLayerID: 0
+  m_SortingOrder: 0
+--- !u!1 &122
+GameObject:
+  m_ObjectHideFlags: 0
+  serializedVersion: 6
+  m_Component:
+  - component: {fileID: 123}
+  - component: {fileID: 124}
+  - component: {fileID: 125}
+  m_Layer: 0
+  m_Name: Orb Glow
+  m_TagString: Untagged
+  m_IsActive: 1
+--- !u!4 &123
+Transform:
+  m_ObjectHideFlags: 0
+  m_GameObject: {fileID: 122}
+  serializedVersion: 2
+  m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
+  m_LocalPosition: {x: 0, y: 0, z: 0}
+  m_LocalScale: {x: 1, y: 1, z: 1}
+  m_Children: []
+  m_Father: {fileID: 101}
+--- !u!33 &124
+MeshFilter:
+  m_ObjectHideFlags: 0
+  m_GameObject: {fileID: 122}
+  m_Mesh: {fileID: 4300000, guid: 390b5cf3e5e238688169c79123f2fa5d, type: 2}
+--- !u!23 &125
+MeshRenderer:
+  m_ObjectHideFlags: 0
+  m_GameObject: {fileID: 122}
+  m_Enabled: 1
+  m_CastShadows: 1
+  m_ReceiveShadows: 1
+  m_Materials:
+  - {fileID: 2100000, guid: 1b14844139a01d76ebd6e9810b52c6d5, type: 2}
+  m_RenderingLayerMask: 1
+  m_ScaleInLightmap: 1
+  m_SortingLayerID: 0
+  m_SortingOrder: 0
+--- !u!1 &126
+GameObject:
+  m_ObjectHideFlags: 0
+  serializedVersion: 6
+  m_Component:
+  - component: {fileID: 127}
+  - component: {fileID: 128}
+  - component: {fileID: 129}
+  m_Layer: 0
+  m_Name: Blue banner
+  m_TagString: Untagged
+  m_IsActive: 1
+--- !u!4 &127
+Transform:
+  m_ObjectHideFlags: 0
+  m_GameObject: {fileID: 126}
+  serializedVersion: 2
+  m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
+  m_LocalPosition: {x: 0, y: 0, z: 0}
+  m_LocalScale: {x: 1, y: 1, z: 1}
+  m_Children: []
+  m_Father: {fileID: 101}
+--- !u!33 &128
+MeshFilter:
+  m_ObjectHideFlags: 0
+  m_GameObject: {fileID: 126}
+  m_Mesh: {fileID: 4300000, guid: df9da85b699429c70d864b453b0c7f31, type: 2}
+--- !u!23 &129
+MeshRenderer:
+  m_ObjectHideFlags: 0
+  m_GameObject: {fileID: 126}
+  m_Enabled: 1
+  m_CastShadows: 1
+  m_ReceiveShadows: 1
+  m_Materials:
+  - {fileID: 2100000, guid: 94a93787cdb709086227ac25e688052d, type: 2}
+  m_RenderingLayerMask: 1
+  m_ScaleInLightmap: 1
+  m_SortingLayerID: 0
+  m_SortingOrder: 0
+--- !u!1 &130
+GameObject:
+  m_ObjectHideFlags: 0
+  serializedVersion: 6
+  m_Component:
+  - component: {fileID: 131}
+  - component: {fileID: 132}
+  - component: {fileID: 133}
+  m_Layer: 0
+  m_Name: Golden rune emblem
+  m_TagString: Untagged
+  m_IsActive: 1
+--- !u!4 &131
+Transform:
+  m_ObjectHideFlags: 0
+  m_GameObject: {fileID: 130}
+  serializedVersion: 2
+  m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
+  m_LocalPosition: {x: 0, y: 0, z: 0}
+  m_LocalScale: {x: 1, y: 1, z: 1}
+  m_Children: []
+  m_Father: {fileID: 101}
+--- !u!33 &132
+MeshFilter:
+  m_ObjectHideFlags: 0
+  m_GameObject: {fileID: 130}
+  m_Mesh: {fileID: 4300000, guid: 16ffb71d7b81fcdd2f022f00e3728d80, type: 2}
+--- !u!23 &133
+MeshRenderer:
+  m_ObjectHideFlags: 0
+  m_GameObject: {fileID: 130}
+  m_Enabled: 1
+  m_CastShadows: 1
+  m_ReceiveShadows: 1
+  m_Materials:
+  - {fileID: 2100000, guid: d02b2cf321089d78a993c0a196d018b6, type: 2}
+  m_RenderingLayerMask: 1
+  m_ScaleInLightmap: 1
+  m_SortingLayerID: 0
+  m_SortingOrder: 0
+--- !u!114 &90001
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_GameObject: {fileID: 100}
+  m_Enabled: 1
+  m_Script: {fileID: 11500000, guid: df6094e46319d06449b6dfe60a0274c9, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: 
+  projectilePreset: {fileID: 11400000, guid: 4c97f669955631923b1f1557197b7789, type: 2}
+  projectileMuzzle: {fileID: 99002}
+  definition: {fileID: 11400000, guid: 4ca4ce9283ce8c081773146f02796dec, type: 2}
+  generatedRoot: {fileID: 101}
+  occupantSocket: {fileID: 101}
+--- !u!114 &90002
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_GameObject: {fileID: 100}
+  m_Enabled: 1
+  m_Script: {fileID: 11500000, guid: 1366a6f1d7264c50a49f551a9f2185a3, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: 
+  kind: 18
+--- !u!114 &90003
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_GameObject: {fileID: 100}
+  m_Enabled: 1
+  m_Script: {fileID: 11500000, guid: 1572ebc754a34de593e2573a2ef1ce03, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: 
+  rotatingParts: 
+  - Rotating Crescents
+  - Crescent Gold Tips
+  - Orb Glow
+  degreesPerSecond: 24
+  rotationAxis: {x: 0, y: 1, z: 0}
+  risingRings: []
+  chargeDriven: 1
+  dramaticCharge: 1
+  chargeSpinTopSpeed: 1000
+  chargeStopAt: 0.9
+  releaseFlashDuration: 0.16
+--- !u!1 &99001
+GameObject:
+  m_ObjectHideFlags: 0
+  serializedVersion: 6
+  m_Component:
+  - component: {fileID: 99002}
+  m_Layer: 0
+  m_Name: Arcane Orb Muzzle
+  m_TagString: Untagged
+  m_IsActive: 1
+--- !u!4 &99002
+Transform:
+  m_ObjectHideFlags: 0
+  m_GameObject: {fileID: 99001}
+  serializedVersion: 2
+  m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
+  m_LocalPosition: {x: 0, y: 1.63, z: 0}
+  m_LocalScale: {x: 1, y: 1, z: 1}
+  m_Children: []
+  m_Father: {fileID: 101}
+--- !u!114 &90004
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_GameObject: {fileID: 100}
+  m_Enabled: 1
+  m_Script: {fileID: 11500000, guid: 12bae3e1299c4f11a5dad3a3f10d2bcd, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: 
+  damage: 150
+  range: 3
+  shotsPerSecond: 0.2857143
+  arrowSpeed: 10
+  minimumRange: 0

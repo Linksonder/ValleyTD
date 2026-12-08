@@ -69,7 +69,8 @@ namespace ValleyTD.Match
             }
             if(board.Towers.Any(t=>t)||!engine.CanBuild)
             {
-                var choices=engine.SummonIds.Where(id=>{var offer=engine.SummonOffer(id);return offer.enabled&&offer.unlockWave<=engine.Clock.Round&&offer.price<=board.Gold&&offer.price<=summonGold+0.000001;}).ToArray();
+                var choices=board.MinionOffers.Where(id=>{var offer=engine.SummonOffer(id);return board.StockFor(id)>0&&offer.enabled&&offer.unlockWave<=engine.Clock.Round&&offer.price<=board.Gold&&offer.price<=summonGold+0.000001;}).ToArray();
+                if(choices.Length==0&&board.MinionStock.All(n=>n==0)&&board.Gold>=engine.Rules.refreshPrice)Execute(engine,player,new PlayerCommand{kind=CommandKind.RefreshMinions});
                 if(choices.Length>0)Execute(engine,player,new PlayerCommand{kind=CommandKind.Summon,count=1,monsterId=choices[random.Next(choices.Length)]});
             }
         }
@@ -125,8 +126,8 @@ namespace ValleyTD.Match
             bool summon = command.kind == CommandKind.Summon;
             int price = summon ? engine.SummonOffer(command.monsterId).price * command.count :
                 command.kind == CommandKind.Buy ? board.OfferPrice(board.Offers[command.offer]) :
-                command.kind == CommandKind.Refresh ? engine.Rules.refreshPrice :
-                command.kind == CommandKind.BuyNormalHex || command.kind == CommandKind.BuyPlaceNormalHex ? board.MazeRules.normalHexPrice : 0;
+                (command.kind == CommandKind.Refresh||command.kind == CommandKind.RefreshMinions) ? engine.Rules.refreshPrice :
+                command.kind == CommandKind.BuyNormalHex || command.kind == CommandKind.BuyPlaceNormalHex ? board.NormalHexPrice : 0;
             if (price > (summon ? summonGold : defenseGold) + 0.000001) return false;
             int before = board.Gold;
             if (!engine.Execute(player, command)) return false;

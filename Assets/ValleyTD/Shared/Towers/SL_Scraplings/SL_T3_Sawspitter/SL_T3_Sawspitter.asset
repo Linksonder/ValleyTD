@@ -15,7 +15,7 @@ MonoBehaviour:
   definition:
     id: scrapling_sawspitter
     name: Scrapling Sawspitter
-    description: Spinning scrap saws pierce every creature along a fixed firing lane.
+    description: Launches spinning saws that pierce enemies in a straight line.
     prefabResource: Towers/Scraplings/Sawspitter
     kind: 33
     trait: 4
@@ -31,7 +31,7 @@ MonoBehaviour:
     blessingDamage: 0
     interval: 1.05
     blessingRange: 3.5
-    range: 1
+    range: 2
     minimumRange: 0
     upgrades:
     - name: Empower

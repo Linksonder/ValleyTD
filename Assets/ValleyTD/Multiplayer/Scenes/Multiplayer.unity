@@ -20,11 +20,11 @@ RenderSettings:
   m_FogDensity: 0.01
   m_LinearFogStart: 0
   m_LinearFogEnd: 300
-  m_AmbientSkyColor: {r: 0.212, g: 0.227, b: 0.259, a: 1}
-  m_AmbientEquatorColor: {r: 0.114, g: 0.125, b: 0.133, a: 1}
-  m_AmbientGroundColor: {r: 0.047, g: 0.043, b: 0.035, a: 1}
+  m_AmbientSkyColor: {r: 0.19556998, g: 0.21770999, b: 0.23984998, a: 0.369}
+  m_AmbientEquatorColor: {r: 0.15867, g: 0.17343, b: 0.17711999, a: 0.369}
+  m_AmbientGroundColor: {r: 0.084869996, g: 0.08118, b: 0.077489994, a: 0.369}
   m_AmbientIntensity: 1
-  m_AmbientMode: 0
+  m_AmbientMode: 1
   m_SubtractiveShadowColor: {r: 0.42, g: 0.478, b: 0.627, a: 1}
   m_SkyboxMaterial: {fileID: 10304, guid: 0000000000000000f000000000000000, type: 0}
   m_HaloStrength: 0.5
@@ -119,6 +119,78 @@ NavMeshSettings:
     debug:
       m_Flags: 0
   m_NavMeshData: {fileID: 0}
+--- !u!1001 &6459368
+PrefabInstance:
+  m_ObjectHideFlags: 0
+  serializedVersion: 2
+  m_Modification:
+    serializedVersion: 3
+    m_TransformParent: {fileID: 40228276}
+    m_Modifications:
+    - target: {fileID: 8783306491908617939, guid: f02116c209ecd9e488fc4d2cd8996133, type: 3}
+      propertyPath: m_Name
+      value: Rock_04 (1)
+      objectReference: {fileID: 0}
+    - target: {fileID: 8783306491909106419, guid: f02116c209ecd9e488fc4d2cd8996133, type: 3}
+      propertyPath: m_LocalScale.x
+      value: 2.688274
+      objectReference: {fileID: 0}
+    - target: {fileID: 8783306491909106419, guid: f02116c209ecd9e488fc4d2cd8996133, type: 3}
+      propertyPath: m_LocalScale.y
+      value: 2.688274
+      objectReference: {fileID: 0}
+    - target: {fileID: 8783306491909106419, guid: f02116c209ecd9e488fc4d2cd8996133, type: 3}
+      propertyPath: m_LocalScale.z
+      value: 2.688274
+      objectReference: {fileID: 0}
+    - target: {fileID: 8783306491909106419, guid: f02116c209ecd9e488fc4d2cd8996133, type: 3}
+      propertyPath: m_LocalPosition.x
+      value: 8.6874
+      objectReference: {fileID: 0}
+    - target: {fileID: 8783306491909106419, guid: f02116c209ecd9e488fc4d2cd8996133, type: 3}
+      propertyPath: m_LocalPosition.y
+      value: -1.2197
+      objectReference: {fileID: 0}
+    - target: {fileID: 8783306491909106419, guid: f02116c209ecd9e488fc4d2cd8996133, type: 3}
+      propertyPath: m_LocalPosition.z
+      value: 10.322
+      objectReference: {fileID: 0}
+    - target: {fileID: 8783306491909106419, guid: f02116c209ecd9e488fc4d2cd8996133, type: 3}
+      propertyPath: m_LocalRotation.w
+      value: -0.2722066
+      objectReference: {fileID: 0}
+    - target: {fileID: 8783306491909106419, guid: f02116c209ecd9e488fc4d2cd8996133, type: 3}
+      propertyPath: m_LocalRotation.x
+      value: -0.42232886
+      objectReference: {fileID: 0}
+    - target: {fileID: 8783306491909106419, guid: f02116c209ecd9e488fc4d2cd8996133, type: 3}
+      propertyPath: m_LocalRotation.y
+      value: -0.219442
+      objectReference: {fileID: 0}
+    - target: {fileID: 8783306491909106419, guid: f02116c209ecd9e488fc4d2cd8996133, type: 3}
+      propertyPath: m_LocalRotation.z
+      value: -0.83629376
+      objectReference: {fileID: 0}
+    - target: {fileID: 8783306491909106419, guid: f02116c209ecd9e488fc4d2cd8996133, type: 3}
+      propertyPath: m_LocalEulerAnglesHint.x
+      value: -172.119
+      objectReference: {fileID: 0}
+    - target: {fileID: 8783306491909106419, guid: f02116c209ecd9e488fc4d2cd8996133, type: 3}
+      propertyPath: m_LocalEulerAnglesHint.y
+      value: -123.517
+      objectReference: {fileID: 0}
+    - target: {fileID: 8783306491909106419, guid: f02116c209ecd9e488fc4d2cd8996133, type: 3}
+      propertyPath: m_LocalEulerAnglesHint.z
+      value: -40.296997
+      objectReference: {fileID: 0}
+    m_RemovedComponents: []
+    m_RemovedGameObjects: []
+    m_AddedGameObjects: []
+    m_AddedComponents:
+    - targetCorrespondingSourceObject: {fileID: 8783306491908617939, guid: f02116c209ecd9e488fc4d2cd8996133, type: 3}
+      insertIndex: -1
+      addedObject: {fileID: 1671009370}
+  m_SourcePrefab: {fileID: 100100000, guid: f02116c209ecd9e488fc4d2cd8996133, type: 3}
 --- !u!1 &40228274
 GameObject:
   m_ObjectHideFlags: 0
@@ -176,7 +248,7 @@ Camera:
   m_Depth: -1000
   m_CullingMask:
     serializedVersion: 2
-    m_Bits: 0
+    m_Bits: 1
   m_RenderingPath: -1
   m_TargetTexture: {fileID: 0}
   m_TargetDisplay: 0
@@ -200,7 +272,10 @@ Transform:
   m_LocalPosition: {x: 0, y: 0, z: 0}
   m_LocalScale: {x: 1, y: 1, z: 1}
   m_ConstrainProportionsScale: 0
-  m_Children: []
+  m_Children:
+  - {fileID: 1763717062}
+  - {fileID: 1671009369}
+  - {fileID: 1827264101}
   m_Father: {fileID: 0}
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
 --- !u!114 &40228277
@@ -288,12 +363,14 @@ MonoBehaviour:
       stackLimit: 20
       normalHexPrice: 5
       powerBonus: 0.25
-      reachBonus: 0.2
+      reachBonus: 1
       hasteBonus: 0.2
       noFitGold: 10
     keepBotsAliveForTesting: 0
     keepPlayersAliveForTesting: 0
     openingFreeRaises: 0
+    earlyPreparationRounds: 3
+    earlyPreparationSeconds: 45
     buildSeconds: 5
     rotationSeconds: 3
     combatSeconds: 25
@@ -331,6 +408,1054 @@ MonoBehaviour:
       progressionStatGrowthMultiplier: 0
       progression: []
     towerProgression:
+      shardUpgrades:
+        secondTowerAffinity: 3
+        thirdTowerAffinity: 6
+        upgradeAffinity: 0300000006000000090000000c000000
+        affinityPerShard: 0
+        maxUpgradesPerTower: 3
+        destroyTowerPrice: 10
+        requireTargetAffinity: 0
+        upgradeOfferChance: 0.8
+        specialWeight: 0.35
+        legendaryWeight: 0.1
+        additionalAttacksConsumeResource: 0
+        hexRadiusWorld: 1.732
+        baseCriticalChance: 0.05
+        baseCriticalMultiplier: 1.5
+        heatCapacity: 10
+        coolingRate: 2
+        heatPerAttack: 4
+        seedCapacity: 6
+        seedGrowthRate: 1
+        seedDamagePerSeed: 0.25
+        seedsAreStoredShots: 1
+        seedShotIntervalMultiplier: 0.35
+        poisonDuration: 4
+        poisonTickInterval: 1
+        poisonDamageFraction: 0.2
+        definitions:
+        - id: holy_weapon
+          name: Holy Weapon
+          description: Each attack deals 5 additional light damage.
+          iconResource: 
+          shardTraits: 00000000
+          tier: 0
+          required: 1
+          goldCost: 10
+          slotConsumption: 1
+          functional: 1
+          grants: 0
+          duration: 3
+          spreadRadius: 3
+          spreadTargets: 1
+          maxStacks: 1
+          weight: 1
+          modifiers:
+          - stat: 17
+            value: 5
+        - id: blessing
+          name: Blessing
+          description: +10% damage and attack speed.
+          iconResource: 
+          shardTraits: 00000000
+          tier: 0
+          required: 1
+          goldCost: 10
+          slotConsumption: 1
+          functional: 1
+          grants: 0
+          duration: 3
+          spreadRadius: 3
+          spreadTargets: 1
+          maxStacks: 1
+          weight: 1
+          modifiers:
+          - stat: 0
+            value: 0.1
+          - stat: 1
+            value: 0.1
+        - id: inspiration
+          name: Inspiration
+          description: Adjacent towers gain +5% attack speed.
+          iconResource: 
+          shardTraits: 00000000
+          tier: 0
+          required: 0
+          goldCost: 10
+          slotConsumption: 1
+          functional: 1
+          grants: 8
+          duration: 3
+          spreadRadius: 3
+          spreadTargets: 1
+          maxStacks: 1
+          weight: 1
+          modifiers:
+          - stat: 22
+            value: 0.05
+        - id: divine_reach
+          name: Divine Reach
+          description: +1 attack range.
+          iconResource: 
+          shardTraits: 00000000
+          tier: 0
+          required: 1
+          goldCost: 10
+          slotConsumption: 1
+          functional: 1
+          grants: 0
+          duration: 3
+          spreadRadius: 3
+          spreadTargets: 1
+          maxStacks: 1
+          weight: 1
+          modifiers:
+          - stat: 2
+            value: 1
+        - id: holy_mark
+          name: Holy Mark
+          description: 'Attacks mark enemies: +5% damage from all sources for 2 seconds.'
+          iconResource: 
+          shardTraits: 00000000
+          tier: 0
+          required: 1
+          goldCost: 10
+          slotConsumption: 1
+          functional: 1
+          grants: 4
+          duration: 2
+          spreadRadius: 3
+          spreadTargets: 1
+          maxStacks: 1
+          weight: 1
+          modifiers:
+          - stat: 20
+            value: 0.05
+        - id: greater_blessing
+          name: Greater Blessing
+          description: Adjacent towers gain +10% damage and attack speed.
+          iconResource: 
+          shardTraits: 00000000
+          tier: 1
+          required: 0
+          goldCost: 10
+          slotConsumption: 1
+          functional: 1
+          grants: 8
+          duration: 3
+          spreadRadius: 3
+          spreadTargets: 1
+          maxStacks: 1
+          weight: 1
+          modifiers:
+          - stat: 22
+            value: 0.1
+          - stat: 23
+            value: 0.1
+        - id: radiant_reach
+          name: Radiant Reach
+          description: +1 aura radius.
+          iconResource: 
+          shardTraits: 00000000
+          tier: 1
+          required: 8
+          goldCost: 10
+          slotConsumption: 1
+          functional: 1
+          grants: 0
+          duration: 3
+          spreadRadius: 3
+          spreadTargets: 1
+          maxStacks: 1
+          weight: 1
+          modifiers:
+          - stat: 8
+            value: 1
+        - id: sanctuary
+          name: Sanctuary
+          description: Incoming buffs are 25% stronger.
+          iconResource: 
+          shardTraits: 00000000
+          tier: 1
+          required: 1
+          goldCost: 10
+          slotConsumption: 1
+          functional: 1
+          grants: 0
+          duration: 3
+          spreadRadius: 3
+          spreadTargets: 1
+          maxStacks: 1
+          weight: 1
+          modifiers:
+          - stat: 21
+            value: 0.25
+        - id: judgment
+          name: Judgment
+          description: Marked enemies take 10% more damage from this tower.
+          iconResource: 
+          shardTraits: 00000000
+          tier: 1
+          required: 1
+          goldCost: 10
+          slotConsumption: 1
+          functional: 1
+          grants: 0
+          duration: 3
+          spreadRadius: 3
+          spreadTargets: 1
+          maxStacks: 1
+          weight: 1
+          modifiers:
+          - stat: 28
+            value: 0.1
+        - id: divine_socket
+          name: Divine Socket
+          description: Adds one upgrade slot; consumes no slot.
+          iconResource: 
+          shardTraits: 00000000
+          tier: 2
+          required: 0
+          goldCost: 10
+          slotConsumption: 0
+          functional: 1
+          grants: 0
+          duration: 3
+          spreadRadius: 3
+          spreadTargets: 1
+          maxStacks: 1
+          weight: 1
+          modifiers:
+          - stat: 27
+            value: 1
+        - id: ascension
+          name: Ascension
+          description: Adds two upgrade slots; consumes no slot.
+          iconResource: 
+          shardTraits: 00000000
+          tier: 3
+          required: 0
+          goldCost: 10
+          slotConsumption: 0
+          functional: 1
+          grants: 0
+          duration: 3
+          spreadRadius: 3
+          spreadTargets: 1
+          maxStacks: 1
+          weight: 1
+          modifiers:
+          - stat: 27
+            value: 2
+        - id: frenzy
+          name: Frenzy
+          description: +25% attack speed.
+          iconResource: 
+          shardTraits: 01000000
+          tier: 0
+          required: 1
+          goldCost: 10
+          slotConsumption: 1
+          functional: 1
+          grants: 0
+          duration: 3
+          spreadRadius: 3
+          spreadTargets: 1
+          maxStacks: 1
+          weight: 1
+          modifiers:
+          - stat: 1
+            value: 0.25
+        - id: predator
+          name: Predator
+          description: +15 percentage points critical chance.
+          iconResource: 
+          shardTraits: 01000000
+          tier: 0
+          required: 1
+          goldCost: 10
+          slotConsumption: 1
+          functional: 1
+          grants: 0
+          duration: 3
+          spreadRadius: 3
+          spreadTargets: 1
+          maxStacks: 1
+          weight: 1
+          modifiers:
+          - stat: 3
+            value: 0.15
+        - id: savage_strike
+          name: Savage Strike
+          description: +50 percentage points critical multiplier.
+          iconResource: 
+          shardTraits: 01000000
+          tier: 0
+          required: 1
+          goldCost: 10
+          slotConsumption: 1
+          functional: 1
+          grants: 0
+          duration: 3
+          spreadRadius: 3
+          spreadTargets: 1
+          maxStacks: 1
+          weight: 1
+          modifiers:
+          - stat: 4
+            value: 0.5
+        - id: double_strike
+          name: Double Strike
+          description: 20% chance to attack twice.
+          iconResource: 
+          shardTraits: 01000000
+          tier: 0
+          required: 128
+          goldCost: 10
+          slotConsumption: 1
+          functional: 1
+          grants: 0
+          duration: 3
+          spreadRadius: 3
+          spreadTargets: 1
+          maxStacks: 1
+          weight: 1
+          modifiers:
+          - stat: 13
+            value: 0.2
+        - id: bloodlust
+          name: Bloodlust
+          description: Kills grant +30% attack speed for 3 seconds.
+          iconResource: 
+          shardTraits: 01000000
+          tier: 0
+          required: 1
+          goldCost: 10
+          slotConsumption: 1
+          functional: 1
+          grants: 0
+          duration: 3
+          spreadRadius: 3
+          spreadTargets: 1
+          maxStacks: 1
+          weight: 1
+          modifiers:
+          - stat: 25
+            value: 0.3
+        - id: momentum
+          name: Momentum
+          description: Consecutive attacks stack attack speed, up to 30%. Stack size/reset
+            timing pending.
+          iconResource: 
+          shardTraits: 01000000
+          tier: 1
+          required: 1
+          goldCost: 10
+          slotConsumption: 1
+          functional: 0
+          grants: 0
+          duration: 3
+          spreadRadius: 3
+          spreadTargets: 1
+          maxStacks: 1
+          weight: 1
+          modifiers:
+          - stat: 1
+            value: 0.3
+        - id: multishot
+          name: Multishot
+          description: Fire one additional projectile. Target selection pending.
+          iconResource: 
+          shardTraits: 01000000
+          tier: 1
+          required: 256
+          goldCost: 10
+          slotConsumption: 1
+          functional: 0
+          grants: 0
+          duration: 3
+          spreadRadius: 3
+          spreadTargets: 1
+          maxStacks: 1
+          weight: 1
+          modifiers:
+          - stat: 13
+            value: 1
+        - id: killing_spree
+          name: Killing Spree
+          description: Kills temporarily grant +20 percentage points critical chance.
+            Duration pending.
+          iconResource: 
+          shardTraits: 01000000
+          tier: 1
+          required: 1
+          goldCost: 10
+          slotConsumption: 1
+          functional: 0
+          grants: 0
+          duration: 3
+          spreadRadius: 3
+          spreadTargets: 1
+          maxStacks: 1
+          weight: 1
+          modifiers:
+          - stat: 3
+            value: 0.2
+        - id: ricochet
+          name: Ricochet
+          description: Projectiles bounce to one additional enemy. Bounce range/damage
+            pending.
+          iconResource: 
+          shardTraits: 01000000
+          tier: 1
+          required: 256
+          goldCost: 10
+          slotConsumption: 1
+          functional: 0
+          grants: 0
+          duration: 3
+          spreadRadius: 3
+          spreadTargets: 1
+          maxStacks: 1
+          weight: 1
+          modifiers:
+          - stat: 13
+            value: 1
+        - id: executioner
+          name: Executioner
+          description: Execute enemies below 5% health.
+          iconResource: 
+          shardTraits: 01000000
+          tier: 1
+          required: 1
+          goldCost: 10
+          slotConsumption: 1
+          functional: 1
+          grants: 0
+          duration: 3
+          spreadRadius: 3
+          spreadTargets: 1
+          maxStacks: 1
+          weight: 1
+          modifiers:
+          - stat: 14
+            value: 0.05
+        - id: relentless
+          name: Relentless
+          description: Critical hits have a 25% chance to trigger another attack.
+          iconResource: 
+          shardTraits: 01000000
+          tier: 2
+          required: 1
+          goldCost: 10
+          slotConsumption: 1
+          functional: 0
+          grants: 0
+          duration: 3
+          spreadRadius: 3
+          spreadTargets: 1
+          maxStacks: 1
+          weight: 1
+          modifiers:
+          - stat: 13
+            value: 0.25
+        - id: unleashed
+          name: Unleashed
+          description: Critical hits stack attack speed until combat ends. Stack
+            size/cap pending.
+          iconResource: 
+          shardTraits: 01000000
+          tier: 3
+          required: 1
+          goldCost: 10
+          slotConsumption: 1
+          functional: 0
+          grants: 0
+          duration: 3
+          spreadRadius: 3
+          spreadTargets: 1
+          maxStacks: 1
+          weight: 1
+          modifiers:
+          - stat: 1
+            value: 0
+        - id: toxic_weapon
+          name: Toxic Weapon
+          description: Attacks poison for 3 damage per second for 4 seconds.
+          iconResource: 
+          shardTraits: 03000000
+          tier: 0
+          required: 1
+          goldCost: 10
+          slotConsumption: 1
+          functional: 1
+          grants: 1556
+          duration: 4
+          spreadRadius: 3
+          spreadTargets: 1
+          maxStacks: 1
+          weight: 1
+          modifiers:
+          - stat: 18
+            value: 3
+        - id: rapid_growth
+          name: Rapid Growth
+          description: +25% resource recovery.
+          iconResource: 
+          shardTraits: 03000000
+          tier: 0
+          required: 32
+          goldCost: 10
+          slotConsumption: 1
+          functional: 1
+          grants: 0
+          duration: 3
+          spreadRadius: 3
+          spreadTargets: 1
+          maxStacks: 1
+          weight: 1
+          modifiers:
+          - stat: 11
+            value: 0.25
+        - id: persistence
+          name: Persistence
+          description: +30% debuff and damage-over-time duration.
+          iconResource: 
+          shardTraits: 03000000
+          tier: 0
+          required: 4
+          goldCost: 10
+          slotConsumption: 1
+          functional: 1
+          grants: 0
+          duration: 3
+          spreadRadius: 3
+          spreadTargets: 1
+          maxStacks: 1
+          weight: 1
+          modifiers:
+          - stat: 6
+            value: 0.3
+        - id: contagion
+          name: Contagion
+          description: Poison spreads to one nearby enemy on death.
+          iconResource: 
+          shardTraits: 03000000
+          tier: 0
+          required: 1024
+          goldCost: 10
+          slotConsumption: 1
+          functional: 1
+          grants: 0
+          duration: 3
+          spreadRadius: 3
+          spreadTargets: 1
+          maxStacks: 1
+          weight: 1
+          modifiers:
+          - stat: 15
+            value: 0
+        - id: potency
+          name: Potency
+          description: +30% damage-over-time damage.
+          iconResource: 
+          shardTraits: 03000000
+          tier: 1
+          required: 512
+          goldCost: 10
+          slotConsumption: 1
+          functional: 1
+          grants: 0
+          duration: 3
+          spreadRadius: 3
+          spreadTargets: 1
+          maxStacks: 1
+          weight: 1
+          modifiers:
+          - stat: 26
+            value: 0.3
+        - id: accelerated_decay
+          name: Accelerated Decay
+          description: Damage-over-time effects tick 25% faster.
+          iconResource: 
+          shardTraits: 03000000
+          tier: 1
+          required: 512
+          goldCost: 10
+          slotConsumption: 1
+          functional: 1
+          grants: 0
+          duration: 3
+          spreadRadius: 3
+          spreadTargets: 1
+          maxStacks: 1
+          weight: 1
+          modifiers:
+          - stat: 9
+            value: 0.25
+        - id: proliferation
+          name: Proliferation
+          description: Poison spreads to two additional targets on death.
+          iconResource: 
+          shardTraits: 03000000
+          tier: 1
+          required: 1024
+          goldCost: 10
+          slotConsumption: 1
+          functional: 1
+          grants: 0
+          duration: 3
+          spreadRadius: 3
+          spreadTargets: 2
+          maxStacks: 1
+          weight: 1
+          modifiers:
+          - stat: 15
+            value: 0
+        - id: recycling
+          name: Recycling
+          description: Killing affected enemies restores resource. Restore amount
+            pending.
+          iconResource: 
+          shardTraits: 03000000
+          tier: 1
+          required: 544
+          goldCost: 10
+          slotConsumption: 1
+          functional: 0
+          grants: 0
+          duration: 3
+          spreadRadius: 3
+          spreadTargets: 1
+          maxStacks: 1
+          weight: 1
+          modifiers:
+          - stat: 11
+            value: 0
+        - id: infestation
+          name: Infestation
+          description: Poison stacks up to three times.
+          iconResource: 
+          shardTraits: 03000000
+          tier: 2
+          required: 512
+          goldCost: 10
+          slotConsumption: 1
+          functional: 0
+          grants: 0
+          duration: 3
+          spreadRadius: 3
+          spreadTargets: 1
+          maxStacks: 1
+          weight: 1
+          modifiers:
+          - stat: 18
+            value: 0
+        - id: epidemic
+          name: Epidemic
+          description: Dying enemies spread this tower's damage-over-time effects.
+            Radius/target cap pending.
+          iconResource: 
+          shardTraits: 03000000
+          tier: 3
+          required: 512
+          goldCost: 10
+          slotConsumption: 1
+          functional: 0
+          grants: 0
+          duration: 3
+          spreadRadius: 3
+          spreadTargets: 1
+          maxStacks: 1
+          weight: 1
+          modifiers:
+          - stat: 26
+            value: 0
+        - id: heavy_weapon
+          name: Heavy Weapon
+          description: +30% attack damage.
+          iconResource: 
+          shardTraits: 04000000
+          tier: 0
+          required: 1
+          goldCost: 10
+          slotConsumption: 1
+          functional: 1
+          grants: 0
+          duration: 3
+          spreadRadius: 3
+          spreadTargets: 1
+          maxStacks: 1
+          weight: 1
+          modifiers:
+          - stat: 0
+            value: 0.3
+        - id: expansion
+          name: Expansion
+          description: +1 hex AOE radius.
+          iconResource: 
+          shardTraits: 04000000
+          tier: 0
+          required: 2
+          goldCost: 10
+          slotConsumption: 1
+          functional: 1
+          grants: 0
+          duration: 3
+          spreadRadius: 3
+          spreadTargets: 1
+          maxStacks: 1
+          weight: 1
+          modifiers:
+          - stat: 5
+            value: 1
+        - id: overcapacity
+          name: Overcapacity
+          description: +25% resource capacity.
+          iconResource: 
+          shardTraits: 04000000
+          tier: 0
+          required: 32
+          goldCost: 10
+          slotConsumption: 1
+          functional: 1
+          grants: 0
+          duration: 3
+          spreadRadius: 3
+          spreadTargets: 1
+          maxStacks: 1
+          weight: 1
+          modifiers:
+          - stat: 10
+            value: 0.25
+        - id: opening_shot
+          name: Opening Shot
+          description: First attack against each enemy deals 50% bonus damage.
+          iconResource: 
+          shardTraits: 04000000
+          tier: 0
+          required: 1
+          goldCost: 10
+          slotConsumption: 1
+          functional: 1
+          grants: 0
+          duration: 3
+          spreadRadius: 3
+          spreadTargets: 1
+          maxStacks: 1
+          weight: 1
+          modifiers:
+          - stat: 24
+            value: 0.5
+        - id: incendiary_rounds
+          name: Incendiary Rounds
+          description: Attacks burn for 5 damage per second for 3 seconds.
+          iconResource: 
+          shardTraits: 04000000
+          tier: 0
+          required: 1
+          goldCost: 10
+          slotConsumption: 1
+          functional: 1
+          grants: 532
+          duration: 3
+          spreadRadius: 3
+          spreadTargets: 1
+          maxStacks: 1
+          weight: 1
+          modifiers:
+          - stat: 19
+            value: 5
+        - id: heavy_caliber
+          name: Heavy Caliber
+          description: +60% damage, -20% attack speed.
+          iconResource: 
+          shardTraits: 04000000
+          tier: 1
+          required: 1
+          goldCost: 10
+          slotConsumption: 1
+          functional: 1
+          grants: 0
+          duration: 3
+          spreadRadius: 3
+          spreadTargets: 1
+          maxStacks: 1
+          weight: 1
+          modifiers:
+          - stat: 0
+            value: 0.6
+          - stat: 1
+            value: -0.2
+        - id: efficiency
+          name: Efficiency
+          description: 20% less heat generation or resource consumption.
+          iconResource: 
+          shardTraits: 04000000
+          tier: 1
+          required: 32
+          goldCost: 10
+          slotConsumption: 1
+          functional: 1
+          grants: 0
+          duration: 3
+          spreadRadius: 3
+          spreadTargets: 1
+          maxStacks: 1
+          weight: 1
+          modifiers:
+          - stat: 12
+            value: 0.2
+        - id: collateral_damage
+          name: Collateral Damage
+          description: +30% damage to secondary AOE targets.
+          iconResource: 
+          shardTraits: 04000000
+          tier: 1
+          required: 2
+          goldCost: 10
+          slotConsumption: 1
+          functional: 0
+          grants: 0
+          duration: 3
+          spreadRadius: 3
+          spreadTargets: 1
+          maxStacks: 1
+          weight: 1
+          modifiers:
+          - stat: 0
+            value: 0.3
+        - id: piercing_rounds
+          name: Piercing Rounds
+          description: Projectiles penetrate additional enemies. Count/width pending.
+          iconResource: 
+          shardTraits: 04000000
+          tier: 1
+          required: 256
+          goldCost: 10
+          slotConsumption: 1
+          functional: 0
+          grants: 0
+          duration: 3
+          spreadRadius: 3
+          spreadTargets: 1
+          maxStacks: 1
+          weight: 1
+          modifiers:
+          - stat: 13
+            value: 0
+        - id: overdrive
+          name: Overdrive
+          description: Up to +50% damage based on resource depletion.
+          iconResource: 
+          shardTraits: 04000000
+          tier: 1
+          required: 32
+          goldCost: 10
+          slotConsumption: 1
+          functional: 0
+          grants: 0
+          duration: 3
+          spreadRadius: 3
+          spreadTargets: 1
+          maxStacks: 1
+          weight: 1
+          modifiers:
+          - stat: 16
+            value: 0.5
+        - id: chain_reaction
+          name: Chain Reaction
+          description: Kills explode. Explosion damage/radius pending.
+          iconResource: 
+          shardTraits: 04000000
+          tier: 2
+          required: 1
+          goldCost: 10
+          slotConsumption: 1
+          functional: 0
+          grants: 0
+          duration: 3
+          spreadRadius: 3
+          spreadTargets: 1
+          maxStacks: 1
+          weight: 1
+          modifiers:
+          - stat: 5
+            value: 0
+        - id: meltdown
+          name: Meltdown
+          description: Overheating releases an AOE attack. Damage/radius pending.
+          iconResource: 
+          shardTraits: 04000000
+          tier: 3
+          required: 64
+          goldCost: 10
+          slotConsumption: 1
+          functional: 0
+          grants: 0
+          duration: 3
+          spreadRadius: 3
+          spreadTargets: 1
+          maxStacks: 1
+          weight: 1
+          modifiers:
+          - stat: 0
+            value: 0
+        - id: arcane_infusion
+          name: Arcane Infusion
+          description: Each attack adds 5 magic damage, preserving its original damage type.
+          iconResource: 
+          shardTraits: 02000000
+          tier: 0
+          required: 1
+          goldCost: 10
+          slotConsumption: 1
+          functional: 1
+          grants: 0
+          duration: 3
+          maximum: 0.5
+          tickInterval: 1
+          runeStacks: 3
+          spreadRadius: 3
+          spreadTargets: 1
+          maxStacks: 1
+          weight: 1
+          modifiers:
+          - stat: 29
+            value: 5
+        - id: spell_echo
+          name: Spell Echo
+          description: Every fifth attack repeats for free. Echoes cannot trigger another Echo.
+          iconResource: 
+          shardTraits: 02000000
+          tier: 1
+          required: 1
+          goldCost: 10
+          slotConsumption: 1
+          functional: 1
+          grants: 0
+          duration: 3
+          maximum: 0.5
+          tickInterval: 1
+          runeStacks: 3
+          spreadRadius: 3
+          spreadTargets: 1
+          maxStacks: 1
+          weight: 1
+          modifiers:
+          - stat: 30
+            value: 5
+        - id: arcane_focus
+          name: Arcane Focus
+          description: Gain 10% damage per consecutive second attacking the same target, up to 50%.
+          iconResource: 
+          shardTraits: 02000000
+          tier: 1
+          required: 1
+          goldCost: 10
+          slotConsumption: 1
+          functional: 1
+          grants: 0
+          duration: 3
+          maximum: 0.5
+          tickInterval: 1
+          runeStacks: 3
+          spreadRadius: 3
+          spreadTargets: 1
+          maxStacks: 1
+          weight: 1
+          modifiers:
+          - stat: 31
+            value: 0.1
+        - id: runic_inscription
+          name: Runic Inscription
+          description: Attacks apply a Rune after impact. Later non-magic hits consume one for 24 magic damage; up to 3 stacks.
+          iconResource: 
+          shardTraits: 02000000
+          tier: 0
+          required: 1
+          goldCost: 10
+          slotConsumption: 1
+          functional: 1
+          grants: 0
+          duration: 3
+          maximum: 0.5
+          tickInterval: 1
+          runeStacks: 3
+          spreadRadius: 3
+          spreadTargets: 1
+          maxStacks: 1
+          weight: 1
+          modifiers:
+          - stat: 32
+            value: 24
+        - id: unstable_energy
+          name: Unstable Energy
+          description: Every 5 seconds, the next attack adds 100% of its damage as magic damage.
+          iconResource: 
+          shardTraits: 02000000
+          tier: 2
+          required: 1
+          goldCost: 10
+          slotConsumption: 1
+          functional: 1
+          grants: 0
+          duration: 5
+          maximum: 0.5
+          tickInterval: 1
+          runeStacks: 3
+          spreadRadius: 3
+          spreadTargets: 1
+          maxStacks: 1
+          weight: 1
+          modifiers:
+          - stat: 33
+            value: 1
+        - id: arcane_corruption
+          name: Arcane Corruption
+          description: Each damage instance, including poison and burn ticks, adds an independent 3-second stack dealing 2 magic damage per second. Corruption cannot trigger itself.
+          iconResource: 
+          shardTraits: 02000000
+          tier: 2
+          required: 1
+          goldCost: 10
+          slotConsumption: 1
+          functional: 1
+          grants: 0
+          duration: 3
+          maximum: 0.5
+          tickInterval: 1
+          runeStacks: 3
+          spreadRadius: 3
+          spreadTargets: 1
+          maxStacks: 1
+          weight: 1
+          modifiers:
+          - stat: 34
+            value: 2
+        - id: spell_resonance
+          name: Spell Resonance
+          description: Kills collect one Rune, even if the killing hit consumed its last Rune. The next attack adds 30 magic damage per stored Rune.
+          iconResource: 
+          shardTraits: 02000000
+          tier: 3
+          required: 1
+          goldCost: 10
+          slotConsumption: 1
+          functional: 1
+          grants: 0
+          duration: 3
+          maximum: 0.5
+          tickInterval: 1
+          runeStacks: 3
+          spreadRadius: 3
+          spreadTargets: 1
+          maxStacks: 1
+          weight: 1
+          modifiers:
+          - stat: 35
+            value: 30
       shardsPerLevel: 0200000005000000
       damageByLevel:
       - 1
@@ -339,13 +1464,13 @@ MonoBehaviour:
       forms:
       - id: justicar_watchtower
         name: Justicar Watchtower
-        description: Steady light arrows from the Paladin watchtower.
+        description: Fires steady arrows at a single enemy.
         prefabResource: Towers/Roster/JusticarWatchtower
         kind: 5
         trait: 0
         tier: 1
         attack: 0
-        splashRadius: 1.15
+        splashRadius: 1
         slowMultiplier: 1
         slowDuration: 0
         card: 6
@@ -355,223 +1480,7 @@ MonoBehaviour:
         blessingDamage: 0
         interval: 1
         blessingRange: 3.5
-        range: 4
-        minimumRange: 0
-        upgrades:
-        - name: Empower
-          damageBonus: 0.1
-          attackSpeedBonus: 0.1
-        evolution: 0
-        sourceKind: 5
-        sourceLevel: 1
-      - id: sunspire_beacon
-        name: Sunspire Beacon
-        description: Solar crystal pulses strike clustered creatures.
-        prefabResource: Towers/Justicars/SunspireBeacon
-        kind: 25
-        trait: 0
-        tier: 1
-        attack: 2
-        splashRadius: 1.2
-        slowMultiplier: 1
-        slowDuration: 0
-        card: 26
-        price: 16
-        affinityRequired: 0
-        damage: 12
-        blessingDamage: 0
-        interval: 1.8
-        blessingRange: 3.5
-        range: 4
-        minimumRange: 0
-        upgrades:
-        - name: Empower
-          damageBonus: 0.1
-          attackSpeedBonus: 0.1
-        evolution: 0
-        sourceKind: 5
-        sourceLevel: 1
-      - id: sanctuary_of_grace
-        name: Sanctuary of Grace
-        description: Blesses a nearby attacker with extra damage on its next shot.
-        prefabResource: Towers/Justicars/SanctuaryOfGrace
-        kind: 26
-        trait: 0
-        tier: 1
-        attack: 4
-        splashRadius: 1.15
-        slowMultiplier: 1
-        slowDuration: 0
-        card: 27
-        price: 18
-        affinityRequired: 0
-        damage: 0
-        blessingDamage: 12
-        interval: 2.5
-        blessingRange: 4
-        range: 0
-        minimumRange: 0
-        upgrades:
-        - name: Empower
-          damageBonus: 0.1
-          attackSpeedBonus: 0.1
-        evolution: 0
-        sourceKind: 5
-        sourceLevel: 1
-      - id: dawn_mortar
-        name: Dawn Mortar
-        description: Slow, low-damage holy blasts against clustered creatures.
-        prefabResource: Towers/Roster/DawnMortar
-        kind: 8
-        trait: 0
-        tier: 1
-        attack: 2
-        splashRadius: 1.15
-        slowMultiplier: 1
-        slowDuration: 0
-        card: 9
-        price: 12
-        affinityRequired: 0
-        damage: 8
-        blessingDamage: 0
-        interval: 2.2
-        blessingRange: 3.5
-        range: 4
-        minimumRange: 0
-        upgrades:
-        - name: Empower
-          damageBonus: 0.1
-          attackSpeedBonus: 0.1
-        evolution: 0
-        sourceKind: 5
-        sourceLevel: 1
-      - id: sun_arbalest
-        name: Sun Arbalest
-        description: Long-range light bolts deliver heavy single-target damage.
-        prefabResource: Towers/Roster/SunArbalest
-        kind: 6
-        trait: 0
-        tier: 2
-        attack: 0
-        splashRadius: 1.5
-        slowMultiplier: 1
-        slowDuration: 0
-        card: 7
-        price: 28
-        affinityRequired: 10
-        damage: 160
-        blessingDamage: 0
-        interval: 1.6
-        blessingRange: 3.5
-        range: 5
-        minimumRange: 0
-        upgrades:
-        - name: Empower
-          damageBonus: 0.1
-          attackSpeedBonus: 0.1
-        evolution: 0
-        sourceKind: 5
-        sourceLevel: 1
-      - id: votive_chapel
-        name: Votive Chapel
-        description: Blesses a nearby attacker; its next attack gains bonus damage.
-        prefabResource: Towers/Roster/VotiveChapel
-        kind: 7
-        trait: 0
-        tier: 2
-        attack: 4
-        splashRadius: 1.5
-        slowMultiplier: 1
-        slowDuration: 0
-        card: 8
-        price: 24
-        affinityRequired: 10
-        damage: 0
-        blessingDamage: 48
-        interval: 2
-        blessingRange: 4
-        range: 0
-        minimumRange: 0
-        upgrades:
-        - name: Empower
-          damageBonus: 0.1
-          attackSpeedBonus: 0.1
-        evolution: 0
-        sourceKind: 5
-        sourceLevel: 1
-      - id: judgment
-        name: Judgment
-        description: Repeated holy explosions punish dense groups.
-        prefabResource: Towers/Roster/Judgment
-        kind: 9
-        trait: 0
-        tier: 2
-        attack: 2
-        splashRadius: 1.5
-        slowMultiplier: 1
-        slowDuration: 0
-        card: 10
-        price: 30
-        affinityRequired: 10
-        damage: 30
-        blessingDamage: 0
-        interval: 1.8
-        blessingRange: 3.5
-        range: 4
-        minimumRange: 0
-        upgrades:
-        - name: Empower
-          damageBonus: 0.1
-          attackSpeedBonus: 0.1
-        evolution: 0
-        sourceKind: 5
-        sourceLevel: 1
-      - id: high_justicar
-        name: High Justicar
-        description: A champion fires precise, powerful light arrows.
-        prefabResource: Towers/Roster/HighJusticar
-        kind: 10
-        trait: 0
-        tier: 3
-        attack: 0
-        splashRadius: 2
-        slowMultiplier: 1
-        slowDuration: 0
-        card: 11
-        price: 70
-        affinityRequired: 30
-        damage: 450
-        blessingDamage: 0
-        interval: 1.2
-        blessingRange: 3.5
-        range: 6
-        minimumRange: 0
-        upgrades:
-        - name: Empower
-          damageBonus: 0.1
-          attackSpeedBonus: 0.1
-        evolution: 0
-        sourceKind: 5
-        sourceLevel: 1
-      - id: solar_bastion
-        name: Solar Bastion
-        description: Large solar blasts clear a wide circle around their target.
-        prefabResource: Towers/Roster/SolarBastion
-        kind: 11
-        trait: 0
-        tier: 3
-        attack: 2
-        splashRadius: 2
-        slowMultiplier: 1
-        slowDuration: 0
-        card: 12
-        price: 75
-        affinityRequired: 30
-        damage: 150
-        blessingDamage: 0
-        interval: 2.4
-        blessingRange: 3.5
-        range: 5
+        range: 2
         minimumRange: 0
         upgrades:
         - name: Empower
@@ -582,7 +1491,7 @@ MonoBehaviour:
         sourceLevel: 1
       - id: wildfang
         name: Wildfang Lookout
-        description: Fast nature arrows from a timber lookout.
+        description: Rapid nature arrows wear down a single enemy.
         prefabResource: Towers/Roster/Wildfang
         kind: 1
         trait: 1
@@ -597,235 +1506,14 @@ MonoBehaviour:
         damage: 10
         blessingDamage: 0
         interval: 0.4
+        range: 2
         blessingRange: 3.5
-        range: 4
-        minimumRange: 0
-        upgrades:
-        - name: Empower
-          damageBonus: 0.1
-          attackSpeedBonus: 0.1
-        evolution: 0
-        sourceKind: 5
-        sourceLevel: 1
-      - id: fang_ballista
-        name: Fang Ballista
-        description: Heavy Wildfang bolts from a timber ballista.
-        prefabResource: Towers/Wildfang/FangBallista
-        kind: 27
-        trait: 1
-        tier: 1
-        attack: 0
-        splashRadius: 1.15
-        slowMultiplier: 1
-        slowDuration: 0
-        card: 28
-        price: 16
-        affinityRequired: 0
-        damage: 28
-        blessingDamage: 0
-        interval: 1.5
-        blessingRange: 3.5
-        range: 5
-        minimumRange: 0
-        upgrades:
-        - name: Empower
-          damageBonus: 0.1
-          attackSpeedBonus: 0.1
-        evolution: 0
-        sourceKind: 5
-        sourceLevel: 1
-      - id: falcon_roost
-        name: Falcon Roost
-        description: A high Wildfang nest watches a wide stretch of the lane.
-        prefabResource: Towers/Wildfang/FalconRoost
-        kind: 28
-        trait: 1
-        tier: 1
-        attack: 0
-        splashRadius: 1.15
-        slowMultiplier: 1
-        slowDuration: 0
-        card: 29
-        price: 18
-        affinityRequired: 0
-        damage: 14
-        blessingDamage: 0
-        interval: 0.65
-        blessingRange: 3.5
-        range: 5
-        minimumRange: 0
-        upgrades:
-        - name: Empower
-          damageBonus: 0.1
-          attackSpeedBonus: 0.1
-        evolution: 0
-        sourceKind: 5
-        sourceLevel: 1
-      - id: thorn_piercer
-        name: Thorn Piercer
-        description: Slow, heavy thorns pierce every creature along the firing line.
-        prefabResource: Towers/Roster/ThornPiercer
-        kind: 12
-        trait: 1
-        tier: 1
-        attack: 1
-        splashRadius: 1.15
-        slowMultiplier: 1
-        slowDuration: 0
-        card: 13
-        price: 12
-        affinityRequired: 0
-        damage: 28
-        blessingDamage: 0
-        interval: 1.8
-        blessingRange: 3.5
-        range: 5
-        minimumRange: 0
-        upgrades:
-        - name: Empower
-          damageBonus: 0.1
-          attackSpeedBonus: 0.1
-        evolution: 0
-        sourceKind: 5
-        sourceLevel: 1
-      - id: snarefang
-        name: Snarefang
-        description: Barbed arrows slow their target and help hold the front line.
-        prefabResource: Towers/Roster/Snarefang
-        kind: 13
-        trait: 1
-        tier: 2
-        attack: 0
-        splashRadius: 1.5
-        slowMultiplier: 0.6
-        slowDuration: 1.5
-        card: 14
-        price: 24
-        affinityRequired: 10
-        damage: 60
-        blessingDamage: 0
-        interval: 0.75
-        blessingRange: 3.5
-        range: 4
-        minimumRange: 0
-        upgrades:
-        - name: Empower
-          damageBonus: 0.1
-          attackSpeedBonus: 0.1
-        evolution: 0
-        sourceKind: 5
-        sourceLevel: 1
-      - id: briar_volley
-        name: Briar Volley
-        description: Briars burst around the target, punishing compact packs.
-        prefabResource: Towers/Roster/BriarVolley
-        kind: 14
-        trait: 1
-        tier: 2
-        attack: 2
-        splashRadius: 1.5
-        slowMultiplier: 1
-        slowDuration: 0
-        card: 15
-        price: 26
-        affinityRequired: 10
-        damage: 22
-        blessingDamage: 0
-        interval: 1.4
-        blessingRange: 3.5
-        range: 4
-        minimumRange: 0
-        upgrades:
-        - name: Empower
-          damageBonus: 0.1
-          attackSpeedBonus: 0.1
-        evolution: 0
-        sourceKind: 5
-        sourceLevel: 1
-      - id: huntmaster
-        name: Huntmaster
-        description: A long-range greatbow punches through a column of creatures.
-        prefabResource: Towers/Roster/Huntmaster
-        kind: 15
-        trait: 1
-        tier: 2
-        attack: 1
-        splashRadius: 1.5
-        slowMultiplier: 1
-        slowDuration: 0
-        card: 16
-        price: 28
-        affinityRequired: 10
-        damage: 95
-        blessingDamage: 0
-        interval: 2
-        blessingRange: 3.5
-        range: 6
-        minimumRange: 0
-        upgrades:
-        - name: Empower
-          damageBonus: 0.1
-          attackSpeedBonus: 0.1
-        evolution: 0
-        sourceKind: 5
-        sourceLevel: 1
-      - id: elderfang
-        name: Elderfang
-        description: Ancient hunters fire a relentless stream of arrows.
-        prefabResource: Towers/Roster/Elderfang
-        kind: 16
-        trait: 1
-        tier: 3
-        attack: 0
-        splashRadius: 2
-        slowMultiplier: 1
-        slowDuration: 0
-        card: 17
-        price: 65
-        affinityRequired: 30
-        damage: 90
-        blessingDamage: 0
-        interval: 0.25
-        blessingRange: 3.5
-        range: 5
-        minimumRange: 0
-        upgrades:
-        - name: Empower
-          damageBonus: 0.1
-          attackSpeedBonus: 0.1
-        evolution: 0
-        sourceKind: 5
-        sourceLevel: 1
-      - id: worldthorn
-        name: Worldthorn
-        description: Enormous thorns spear a long line of enemies.
-        prefabResource: Towers/Roster/Worldthorn
-        kind: 17
-        trait: 1
-        tier: 3
-        attack: 1
-        splashRadius: 2
-        slowMultiplier: 1
-        slowDuration: 0
-        card: 18
-        price: 75
-        affinityRequired: 30
-        damage: 420
-        blessingDamage: 0
-        interval: 2.2
-        blessingRange: 3.5
-        range: 7
-        minimumRange: 0
-        upgrades:
-        - name: Empower
-          damageBonus: 0.1
-          attackSpeedBonus: 0.1
         evolution: 0
         sourceKind: 5
         sourceLevel: 1
       - id: runekeeper
         name: Runekeeper
-        description: A focused arcane beam holds one target while it stays in range.
+        description: Locks a magic beam onto one enemy while it stays in range.
         prefabResource: Towers/Roster/Runekeeper
         kind: 2
         trait: 2
@@ -841,169 +1529,7 @@ MonoBehaviour:
         blessingDamage: 0
         interval: 0.25
         blessingRange: 3.5
-        range: 4
-        minimumRange: 0
-        upgrades:
-        - name: Empower
-          damageBonus: 0.1
-          attackSpeedBonus: 0.1
-        evolution: 0
-        sourceKind: 5
-        sourceLevel: 1
-      - id: arcane_burst
-        name: Arcane Burst
-        description: Low-damage arcane detonations for compact early waves.
-        prefabResource: Towers/Roster/ArcaneBurst
-        kind: 18
-        trait: 2
-        tier: 1
-        attack: 2
-        splashRadius: 1.15
-        slowMultiplier: 1
-        slowDuration: 0
-        card: 19
-        price: 12
-        affinityRequired: 0
-        damage: 6
-        blessingDamage: 0
-        interval: 1.8
-        blessingRange: 3.5
-        range: 4
-        minimumRange: 0
-        upgrades:
-        - name: Empower
-          damageBonus: 0.1
-          attackSpeedBonus: 0.1
-        evolution: 0
-        sourceKind: 5
-        sourceLevel: 1
-      - id: frost_rune
-        name: Frost Rune
-        description: A chilling beam slows one creature while dealing steady damage.
-        prefabResource: Towers/Roster/FrostRune
-        kind: 19
-        trait: 2
-        tier: 2
-        attack: 3
-        splashRadius: 1.5
-        slowMultiplier: 0.6
-        slowDuration: 1.5
-        card: 20
-        price: 24
-        affinityRequired: 10
-        damage: 18
-        blessingDamage: 0
-        interval: 0.25
-        blessingRange: 3.5
-        range: 4
-        minimumRange: 0
-        upgrades:
-        - name: Empower
-          damageBonus: 0.1
-          attackSpeedBonus: 0.1
-        evolution: 0
-        sourceKind: 5
-        sourceLevel: 1
-      - id: storm_glyph
-        name: Storm Glyph
-        description: Area storms strike the target and nearby creatures.
-        prefabResource: Towers/Roster/StormGlyph
-        kind: 20
-        trait: 2
-        tier: 2
-        attack: 2
-        splashRadius: 1.5
-        slowMultiplier: 1
-        slowDuration: 0
-        card: 21
-        price: 28
-        affinityRequired: 10
-        damage: 22
-        blessingDamage: 0
-        interval: 1.5
-        blessingRange: 3.5
-        range: 4
-        minimumRange: 0
-        upgrades:
-        - name: Empower
-          damageBonus: 0.1
-          attackSpeedBonus: 0.1
-        evolution: 0
-        sourceKind: 5
-        sourceLevel: 1
-      - id: arcane_lance
-        name: Arcane Lance
-        description: A slow arcane projectile pierces a long line of enemies.
-        prefabResource: Towers/Roster/ArcaneLance
-        kind: 21
-        trait: 2
-        tier: 2
-        attack: 1
-        splashRadius: 1.5
-        slowMultiplier: 1
-        slowDuration: 0
-        card: 22
-        price: 28
-        affinityRequired: 10
-        damage: 100
-        blessingDamage: 0
-        interval: 2.1
-        blessingRange: 3.5
-        range: 6
-        minimumRange: 0
-        upgrades:
-        - name: Empower
-          damageBonus: 0.1
-          attackSpeedBonus: 0.1
-        evolution: 0
-        sourceKind: 5
-        sourceLevel: 1
-      - id: prism_beam
-        name: Prism Beam
-        description: An intensified beam delivers rapid, concentrated damage.
-        prefabResource: Towers/Roster/PrismBeam
-        kind: 22
-        trait: 2
-        tier: 3
-        attack: 3
-        splashRadius: 2
-        slowMultiplier: 1
-        slowDuration: 0
-        card: 23
-        price: 65
-        affinityRequired: 30
-        damage: 50
-        blessingDamage: 0
-        interval: 0.15
-        blessingRange: 3.5
-        range: 5
-        minimumRange: 0
-        upgrades:
-        - name: Empower
-          damageBonus: 0.1
-          attackSpeedBonus: 0.1
-        evolution: 0
-        sourceKind: 5
-        sourceLevel: 1
-      - id: cataclysm
-        name: Cataclysm
-        description: Slow, wide arcane blasts devastate tightly packed groups.
-        prefabResource: Towers/Roster/Cataclysm
-        kind: 23
-        trait: 2
-        tier: 3
-        attack: 2
-        splashRadius: 2
-        slowMultiplier: 1
-        slowDuration: 0
-        card: 24
-        price: 75
-        affinityRequired: 30
-        damage: 130
-        blessingDamage: 0
-        interval: 2.2
-        blessingRange: 3.5
-        range: 5
+        range: 2
         minimumRange: 0
         upgrades:
         - name: Empower
@@ -1014,12 +1540,12 @@ MonoBehaviour:
         sourceLevel: 1
       - id: sporeborn
         name: Sporeborn
-        description: Purple spores burst on their target and damage nearby creatures.
+        description: Poisons one enemy, favouring targets that aren't poisoned.
         prefabResource: Towers/SporebornTower
         kind: 24
         trait: 3
         tier: 1
-        attack: 2
+        attack: 0
         splashRadius: 1.1
         slowMultiplier: 1
         slowDuration: 0
@@ -1030,7 +1556,7 @@ MonoBehaviour:
         blessingDamage: 0
         interval: 1.6
         blessingRange: 3.5
-        range: 4
+        range: 2
         minimumRange: 0
         upgrades:
         - name: Empower
@@ -1039,7 +1565,289 @@ MonoBehaviour:
         evolution: 0
         sourceKind: 5
         sourceLevel: 1
+      - id: sunspire_beacon
+        name: Sunspire Beacon
+        description: Lights a crowded hex, damaging enemies and making them take more damage.
+          damage and 40% more damage from towers.
+        prefabResource: Towers/Justicars/SunspireBeacon
+        kind: 25
+        trait: 0
+        tier: 2
+        attack: 5
+        splashRadius: 1.2
+        slowMultiplier: 1
+        slowDuration: 0
+        card: 26
+        price: 16
+        affinityRequired: 10
+        damage: 4
+        blessingDamage: 0
+        interval: 1
+        blessingRange: 3.5
+        range: 2
+        minimumRange: 0
+        upgrades:
+        - name: Empower
+          damageBonus: 0.1
+          attackSpeedBonus: 0.1
+        evolution: 0
+        sourceKind: 5
+        sourceLevel: 1
+      - id: sanctuary_of_grace
+        name: Sanctuary of Grace
+        description: Boosts the damage and attack speed of adjacent towers.
+        prefabResource: Towers/Justicars/SanctuaryOfGrace
+        kind: 26
+        trait: 0
+        tier: 3
+        attack: 4
+        splashRadius: 1.15
+        slowMultiplier: 1
+        slowDuration: 0
+        card: 27
+        price: 18
+        affinityRequired: 20
+        damage: 0
+        blessingDamage: 0
+        interval: 2.5
+        range: 0
+        blessingRange: 0
+        evolution: 0
+        sourceKind: 5
+        sourceLevel: 1
+      - id: fang_ballista
+        name: Fang Ballista
+        description: Fires heavy bolts that pierce enemies along a straight line.
+        prefabResource: Towers/Wildfang/FangBallista
+        kind: 27
+        trait: 1
+        tier: 2
+        attack: 1
+        splashRadius: 1.15
+        slowMultiplier: 1
+        slowDuration: 0
+        card: 28
+        price: 16
+        affinityRequired: 10
+        damage: 28
+        blessingDamage: 0
+        interval: 1.5
+        range: 2
+        blessingRange: 3.5
+        evolution: 0
+        sourceKind: 5
+        sourceLevel: 1
+      - id: falcon_roost
+        name: Falcon Roost
+        description: Picks off individual enemies with quick nature shots.
+        prefabResource: Towers/Wildfang/FalconRoost
+        kind: 28
+        trait: 1
+        tier: 3
+        attack: 0
+        splashRadius: 1.15
+        slowMultiplier: 1
+        slowDuration: 0
+        card: 29
+        price: 18
+        affinityRequired: 20
+        damage: 14
+        blessingDamage: 0
+        interval: 0.65
+        range: 2
+        blessingRange: 3.5
+        evolution: 0
+        sourceKind: 5
+        sourceLevel: 1
+      - id: spiral_totem
+        name: Spiral Totem
+        description: Fires poisonous spores at individual enemies.
+        prefabResource: Towers/Sporeborn/SpiralTotem
+        kind: 29
+        trait: 3
+        tier: 2
+        attack: 0
+        splashRadius: 1.3
+        slowMultiplier: 1
+        slowDuration: 0
+        card: 30
+        price: 16
+        affinityRequired: 10
+        damage: 12
+        blessingDamage: 0
+        interval: 1.8
+        range: 2
+        blessingRange: 3.5
+        evolution: 0
+        sourceKind: 5
+        sourceLevel: 1
+      - id: spore_mortar
+        name: Spore Mortar
+        description: Lobs a heavy poisonous spore at one enemy.
+        prefabResource: Towers/Sporeborn/SporeMortar
+        kind: 30
+        trait: 3
+        tier: 3
+        attack: 0
+        splashRadius: 1.5
+        slowMultiplier: 1
+        slowDuration: 0
+        card: 31
+        price: 18
+        affinityRequired: 20
+        damage: 18
+        blessingDamage: 0
+        interval: 2.1
+        range: 2
+        minimumRange: 0
+        blessingRange: 3.5
+        evolution: 0
+        sourceKind: 5
+        sourceLevel: 1
+      - id: scrapling_boltwatch
+        name: Scrapling Boltwatch
+        description: Fires heavy scrap bolts at a single enemy.
+          creatures.
+        prefabResource: Towers/Scraplings/Boltwatch
+        kind: 31
+        trait: 4
+        tier: 1
+        attack: 0
+        splashRadius: 1.15
+        slowMultiplier: 1
+        slowDuration: 0
+        card: 37
+        price: 10
+        affinityRequired: 0
+        damage: 24
+        blessingDamage: 0
+        interval: 1.2
+        blessingRange: 3.5
+        range: 2
+        minimumRange: 0
+        upgrades:
+        - name: Empower
+          damageBonus: 0.1
+          attackSpeedBonus: 0.1
+        evolution: 0
+        sourceKind: 5
+        sourceLevel: 1
+      - id: scrapling_boomcannon
+        name: Scrapling Boomcannon
+        description: Lobs explosive shells into groups of enemies.
+        prefabResource: Towers/Scraplings/Boomcannon
+        kind: 32
+        trait: 4
+        tier: 2
+        attack: 2
+        splashRadius: 1.3
+        slowMultiplier: 1
+        slowDuration: 0
+        card: 39
+        price: 16
+        affinityRequired: 10
+        damage: 32
+        blessingDamage: 0
+        interval: 2.3
+        range: 3
+        minimumRange: 1
+        blessingRange: 3.5
+        evolution: 0
+        sourceKind: 5
+        sourceLevel: 1
+      - id: scrapling_sawspitter
+        name: Scrapling Sawspitter
+        description: Launches spinning saws that pierce enemies in a straight line.
+        prefabResource: Towers/Scraplings/Sawspitter
+        kind: 33
+        trait: 4
+        tier: 3
+        attack: 1
+        splashRadius: 1.15
+        slowMultiplier: 1
+        slowDuration: 0
+        card: 40
+        price: 18
+        affinityRequired: 20
+        damage: 30
+        blessingDamage: 0
+        interval: 1.05
+        blessingRange: 3.5
+        range: 2
+        minimumRange: 0
+        upgrades:
+        - name: Empower
+          damageBonus: 0.1
+          attackSpeedBonus: 0.1
+        evolution: 0
+        sourceKind: 5
+        sourceLevel: 1
+      - id: arcane_burst
+        name: Arcane Burst
+        description: Charges a powerful magic orb, with a small blast around its target.
+        prefabResource: Towers/Runekeepers/ArcaneBurst
+        kind: 18
+        trait: 2
+        tier: 2
+        attack: 2
+        splashRadius: 1.1
+        slowMultiplier: 1
+        slowDuration: 0
+        card: 19
+        price: 16
+        affinityRequired: 3
+        damage: 150
+        blessingDamage: 0
+        interval: 3.5
+        blessingRange: 3.5
+        range: 3
+        minimumRange: 0
+        chargeDuration: 3.5
+        splashDamageFraction: 0.12
+        runeDamage: 24
+        maxRuneStacks: 3
+        upgrades:
+        - name: Empower
+          damageBonus: 0.1
+          attackSpeedBonus: 0.1
+        evolution: 0
+        sourceKind: 5
+        sourceLevel: 1
+      - id: rune_weaver
+        name: Rune Weaver
+        description: Marks nearby enemies with Runes that non-magical hits detonate.
+        prefabResource: Towers/Runekeepers/RuneWeaver
+        kind: 34
+        trait: 2
+        tier: 3
+        attack: 6
+        splashRadius: 1.15
+        slowMultiplier: 1
+        slowDuration: 0
+        card: 86
+        price: 18
+        affinityRequired: 6
+        damage: 0
+        blessingDamage: 0
+        interval: 3
+        blessingRange: 3.5
+        range: 2
+        minimumRange: 0
+        chargeDuration: 3
+        pulseDuration: 1.2
+        splashDamageFraction: 0.12
+        runeDamage: 24
+        maxRuneStacks: 3
+        upgrades:
+        - name: Empower
+          damageBonus: 0.1
+          attackSpeedBonus: 0.1
+        evolution: 0
+        sourceKind: 5
+        sourceLevel: 1
   randomizeSeed: 1
+  journalMap: {fileID: 7861803775183637651, guid: a0f0e779e5772c2409c75f492a1bbaff, type: 3}
+  journalLightingProfile: {fileID: 11400000, guid: 6fa375ee2445b57438a63e9a6bce9d45, type: 2}
 --- !u!4 &241498239
 Transform:
   m_ObjectHideFlags: 0
@@ -1055,6 +1863,214 @@ Transform:
   m_Children: []
   m_Father: {fileID: 0}
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
+--- !u!1001 &1404457794
+PrefabInstance:
+  m_ObjectHideFlags: 0
+  serializedVersion: 2
+  m_Modification:
+    serializedVersion: 3
+    m_TransformParent: {fileID: 40228276}
+    m_Modifications:
+    - target: {fileID: 8783306491908617939, guid: f02116c209ecd9e488fc4d2cd8996133, type: 3}
+      propertyPath: m_Name
+      value: Rock_04
+      objectReference: {fileID: 0}
+    - target: {fileID: 8783306491909106419, guid: f02116c209ecd9e488fc4d2cd8996133, type: 3}
+      propertyPath: m_LocalScale.x
+      value: 2.4779
+      objectReference: {fileID: 0}
+    - target: {fileID: 8783306491909106419, guid: f02116c209ecd9e488fc4d2cd8996133, type: 3}
+      propertyPath: m_LocalScale.y
+      value: 2.4779
+      objectReference: {fileID: 0}
+    - target: {fileID: 8783306491909106419, guid: f02116c209ecd9e488fc4d2cd8996133, type: 3}
+      propertyPath: m_LocalScale.z
+      value: 2.4779
+      objectReference: {fileID: 0}
+    - target: {fileID: 8783306491909106419, guid: f02116c209ecd9e488fc4d2cd8996133, type: 3}
+      propertyPath: m_LocalPosition.x
+      value: -10.76
+      objectReference: {fileID: 0}
+    - target: {fileID: 8783306491909106419, guid: f02116c209ecd9e488fc4d2cd8996133, type: 3}
+      propertyPath: m_LocalPosition.y
+      value: -1.49
+      objectReference: {fileID: 0}
+    - target: {fileID: 8783306491909106419, guid: f02116c209ecd9e488fc4d2cd8996133, type: 3}
+      propertyPath: m_LocalPosition.z
+      value: 15.23
+      objectReference: {fileID: 0}
+    - target: {fileID: 8783306491909106419, guid: f02116c209ecd9e488fc4d2cd8996133, type: 3}
+      propertyPath: m_LocalRotation.w
+      value: -0.007944211
+      objectReference: {fileID: 0}
+    - target: {fileID: 8783306491909106419, guid: f02116c209ecd9e488fc4d2cd8996133, type: 3}
+      propertyPath: m_LocalRotation.x
+      value: -0.46878698
+      objectReference: {fileID: 0}
+    - target: {fileID: 8783306491909106419, guid: f02116c209ecd9e488fc4d2cd8996133, type: 3}
+      propertyPath: m_LocalRotation.y
+      value: -0.08218994
+      objectReference: {fileID: 0}
+    - target: {fileID: 8783306491909106419, guid: f02116c209ecd9e488fc4d2cd8996133, type: 3}
+      propertyPath: m_LocalRotation.z
+      value: -0.8794433
+      objectReference: {fileID: 0}
+    - target: {fileID: 8783306491909106419, guid: f02116c209ecd9e488fc4d2cd8996133, type: 3}
+      propertyPath: m_LocalEulerAnglesHint.x
+      value: -172.119
+      objectReference: {fileID: 0}
+    - target: {fileID: 8783306491909106419, guid: f02116c209ecd9e488fc4d2cd8996133, type: 3}
+      propertyPath: m_LocalEulerAnglesHint.y
+      value: -123.517
+      objectReference: {fileID: 0}
+    - target: {fileID: 8783306491909106419, guid: f02116c209ecd9e488fc4d2cd8996133, type: 3}
+      propertyPath: m_LocalEulerAnglesHint.z
+      value: -5.2730103
+      objectReference: {fileID: 0}
+    m_RemovedComponents: []
+    m_RemovedGameObjects: []
+    m_AddedGameObjects: []
+    m_AddedComponents:
+    - targetCorrespondingSourceObject: {fileID: 8783306491908617939, guid: f02116c209ecd9e488fc4d2cd8996133, type: 3}
+      insertIndex: -1
+      addedObject: {fileID: 1763717063}
+  m_SourcePrefab: {fileID: 100100000, guid: f02116c209ecd9e488fc4d2cd8996133, type: 3}
+--- !u!1 &1671009368 stripped
+GameObject:
+  m_CorrespondingSourceObject: {fileID: 8783306491908617939, guid: f02116c209ecd9e488fc4d2cd8996133, type: 3}
+  m_PrefabInstance: {fileID: 6459368}
+  m_PrefabAsset: {fileID: 0}
+--- !u!4 &1671009369 stripped
+Transform:
+  m_CorrespondingSourceObject: {fileID: 8783306491909106419, guid: f02116c209ecd9e488fc4d2cd8996133, type: 3}
+  m_PrefabInstance: {fileID: 6459368}
+  m_PrefabAsset: {fileID: 0}
+--- !u!114 &1671009370
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1671009368}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 9455635d1d0042b390edb2f6c745d4d5, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: 
+  degreesPerSecond: {x: 0, y: 19, z: 0}
+  rotationSpace: 1
+  useUnscaledTime: 1
+--- !u!1 &1763717061 stripped
+GameObject:
+  m_CorrespondingSourceObject: {fileID: 8783306491908617939, guid: f02116c209ecd9e488fc4d2cd8996133, type: 3}
+  m_PrefabInstance: {fileID: 1404457794}
+  m_PrefabAsset: {fileID: 0}
+--- !u!4 &1763717062 stripped
+Transform:
+  m_CorrespondingSourceObject: {fileID: 8783306491909106419, guid: f02116c209ecd9e488fc4d2cd8996133, type: 3}
+  m_PrefabInstance: {fileID: 1404457794}
+  m_PrefabAsset: {fileID: 0}
+--- !u!114 &1763717063
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1763717061}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 9455635d1d0042b390edb2f6c745d4d5, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: 
+  degreesPerSecond: {x: 0, y: 22, z: 0}
+  rotationSpace: 1
+  useUnscaledTime: 1
+--- !u!1 &1827264100
+GameObject:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  serializedVersion: 6
+  m_Component:
+  - component: {fileID: 1827264101}
+  - component: {fileID: 1827264102}
+  - component: {fileID: 1827264103}
+  m_Layer: 0
+  m_Name: Menu Background Guide (1920x1080 - build island in front)
+  m_TagString: EditorOnly
+  m_Icon: {fileID: 0}
+  m_NavMeshLayer: 0
+  m_StaticEditorFlags: 0
+  m_IsActive: 1
+--- !u!4 &1827264101
+Transform:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1827264100}
+  serializedVersion: 2
+  m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
+  m_LocalPosition: {x: 0, y: 0, z: 20}
+  m_LocalScale: {x: 41.05602, y: 23.09401, z: 1}
+  m_ConstrainProportionsScale: 0
+  m_Children: []
+  m_Father: {fileID: 40228276}
+  m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
+--- !u!33 &1827264102
+MeshFilter:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1827264100}
+  m_Mesh: {fileID: 10210, guid: 0000000000000000e000000000000000, type: 0}
+--- !u!23 &1827264103
+MeshRenderer:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1827264100}
+  m_Enabled: 0
+  m_CastShadows: 0
+  m_ReceiveShadows: 0
+  m_DynamicOccludee: 0
+  m_StaticShadowCaster: 0
+  m_MotionVectors: 0
+  m_LightProbeUsage: 0
+  m_ReflectionProbeUsage: 0
+  m_RayTracingMode: 0
+  m_RayTraceProcedural: 0
+  m_RayTracingAccelStructBuildFlagsOverride: 0
+  m_RayTracingAccelStructBuildFlags: 1
+  m_SmallMeshCulling: 1
+  m_RenderingLayerMask: 1
+  m_RendererPriority: 0
+  m_Materials:
+  - {fileID: 2100000, guid: 6a257e6c58e8414bb29d2e15dfe9ba5a, type: 2}
+  m_StaticBatchInfo:
+    firstSubMesh: 0
+    subMeshCount: 0
+  m_StaticBatchRoot: {fileID: 0}
+  m_ProbeAnchor: {fileID: 0}
+  m_LightProbeVolumeOverride: {fileID: 0}
+  m_ScaleInLightmap: 1
+  m_ReceiveGI: 0
+  m_PreserveUVs: 0
+  m_IgnoreNormalsForChartDetection: 0
+  m_ImportantGI: 0
+  m_StitchLightmapSeams: 0
+  m_SelectedEditorRenderState: 3
+  m_MinimumChartSize: 4
+  m_AutoUVMaxDistance: 0.5
+  m_AutoUVMaxAngle: 89
+  m_LightmapParameters: {fileID: 0}
+  m_SortingLayerID: 0
+  m_SortingLayer: 0
+  m_SortingOrder: 0
+  m_AdditionalVertexStreams: {fileID: 0}
 --- !u!1660057539 &9223372036854775807
 SceneRoots:
   m_ObjectHideFlags: 0

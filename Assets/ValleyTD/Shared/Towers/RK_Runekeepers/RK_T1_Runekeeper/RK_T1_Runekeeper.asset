@@ -15,7 +15,7 @@ MonoBehaviour:
   definition:
     id: runekeeper
     name: Runekeeper
-    description: A focused arcane beam holds one target while it stays in range.
+    description: Locks a magic beam onto one enemy while it stays in range.
     prefabResource: Towers/Roster/Runekeeper
     kind: 2
     trait: 2

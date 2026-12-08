@@ -22,7 +22,7 @@ public sealed partial class MatchSession : MonoBehaviour
     [Serializable] private sealed class JoinIdentity { public string token,name; }
     [Serializable] public sealed class LobbyState { public string matchId,reason;public SessionPhase phase;public Player[] players=Array.Empty<Player>(); }
     [Serializable] private sealed class ReadyCommand { public bool ready; }
-    private const string StateMessage="match.lobby.v25",ReadyMessage="match.ready.v25",Protocol="valley-match/26:";
+    private const string StateMessage="match.lobby.v25",ReadyMessage="match.ready.v25",Protocol="valley-match/33:";
     private string playerName="Player";
     private readonly Dictionary<ulong,string> approvedNames=new Dictionary<ulong,string>();
     private static string CleanName(string value)
@@ -42,12 +42,27 @@ public sealed partial class MatchSession : MonoBehaviour
     private readonly HashSet<ulong> pending=new HashSet<ulong>();
     private string address="127.0.0.1",portText="7777",status="";
     private bool registered,closing,boardLoading,returnPending,localSimulation,testMode,autoReady;
+    private AsyncOperation boardLoadOperation;
+    private float loadingStarted;
     private bool directSoloScene;
     private string LoadedBoardScene => !directSoloScene && localSimulation && PlayerCount == 1 ? "Singleplayer" : boardScene;
     private float deadline,exitAt,nextAddress;
     private string[] hostAddresses=Array.Empty<string>();
     private MatchRuntime runtime;
     private GUIStyle titleStyle,bodyStyle,buttonStyle,fieldStyle,menuStyle;
+    private GUIStyle sectionStyle,hintStyle,subtitleStyle;
+    private GUIStyle menuActionStyle,menuJournalStyle,menuTabStyle,selectedMenuTabStyle,menuHeadingStyle,menuTitleStyle,menuInfoStyle;
+    private Vector2 menuActionScroll;
+    private int menuTab;
+    [SerializeField] private HexMap journalMap;
+    [SerializeField] private UnityEngine.Rendering.VolumeProfile journalLightingProfile;
+    private TowerShop menuJournal;
+    private void OpenMenuJournal(bool maze)
+    {
+        if(menuJournal!=null)Destroy(menuJournal.gameObject);
+        menuJournal=TowerShop.CreateMenuJournal(journalMap,maze,journalLightingProfile);
+        menuJournal.transform.SetParent(transform,false);
+    }
     public SessionPhase Phase=>state.phase;
     public int PlayerCount=>state.players.Length;
     private int Capacity=>6;
@@ -68,7 +83,7 @@ public sealed partial class MatchSession : MonoBehaviour
     {
         DontDestroyOnLoad(gameObject);if(rules==null)rules=new MatchRules();rules.UpgradeLegacyOpening();rules.openingFreeRaises=0;
         transport=gameObject.AddComponent<UnityTransport>();network=gameObject.AddComponent<NetworkManager>();
-        network.NetworkConfig=new NetworkConfig{NetworkTransport=transport,EnableSceneManagement=false,ConnectionApproval=true,PlayerPrefab=null,TickRate=30,ClientConnectionBufferTimeout=10,ProtocolVersion=26};
+        network.NetworkConfig=new NetworkConfig{NetworkTransport=transport,EnableSceneManagement=false,ConnectionApproval=true,PlayerPrefab=null,TickRate=30,ClientConnectionBufferTimeout=10,ProtocolVersion=33};
         network.ConnectionApprovalCallback+=Approve;network.OnClientConnectedCallback+=Connected;network.OnClientDisconnectCallback+=Disconnected;network.OnTransportFailure+=TransportFailed;
         portText=defaultPort.ToString(CultureInfo.InvariantCulture);
         playerName=CleanName(PlayerPrefs.GetString("ValleyTD.PlayerName","Player"));
@@ -212,12 +227,20 @@ public sealed partial class MatchSession : MonoBehaviour
     private IEnumerator LoadBoard()
     {
         double loadStarted=Time.realtimeSinceStartupAsDouble;
-        boardLoading=true;var operation=SceneManager.LoadSceneAsync(LoadedBoardScene,LoadSceneMode.Additive);yield return operation;boardLoading=false;
+        boardLoading=true;loadingStarted=Time.unscaledTime;
+        // Paint the loading screen before starting scene deserialization.
+        yield return null;
+        yield return new WaitForEndOfFrame();
+        if(closing||state.phase!=SessionPhase.Playing){boardLoading=false;yield break;}
+        boardLoadOperation=SceneManager.LoadSceneAsync(LoadedBoardScene,LoadSceneMode.Additive);
+        yield return boardLoadOperation;
+        boardLoadOperation=null;
         Debug.Log($"TD_PERF scene_load scene={LoadedBoardScene} ms={(Time.realtimeSinceStartupAsDouble-loadStarted)*1000:F1}");
-        if(closing||state.phase!=SessionPhase.Playing){StopBoard();yield break;}
+        if(closing||state.phase!=SessionPhase.Playing){boardLoading=false;StopBoard();yield break;}
         Scene scene=SceneManager.GetSceneByName(LoadedBoardScene);SceneManager.SetActiveScene(scene);
         runtime=gameObject.AddComponent<MatchRuntime>();
         try{runtime.Initialize(this,scene);}catch(Exception e){Debug.LogException(e);Failure("The match could not initialize: "+e.Message);}
+        finally{boardLoading=false;}
     }
     private void StopBoard()
     {
@@ -232,7 +255,7 @@ public sealed partial class MatchSession : MonoBehaviour
             var player=state.players.FirstOrDefault(p=>!p.bot&&p.clientId==id);if(player==null)return;
             if(state.phase==SessionPhase.Playing)
             {
-                player.bot=true;player.ready=true;runtime?.Engine?.EnableBot(player.board);Broadcast();
+                player.bot=true;player.ready=true;runtime?.TakeOverBoard(player.board);Broadcast();
             }
             else{state.players=state.players.Where(p=>p!=player).ToArray();for(int i=0;i<PlayerCount;i++){state.players[i].board=i;if(!state.players[i].bot)state.players[i].ready=false;}Broadcast();}
         }
@@ -269,62 +292,166 @@ public sealed partial class MatchSession : MonoBehaviour
     }
     private void OnApplicationQuit(){closing=true;_=LeaveOnlineAsync();if(network!=null&&network.IsListening)network.Shutdown();}
     private void OnDestroy(){if(network==null)return;network.ConnectionApprovalCallback-=Approve;network.OnClientConnectedCallback-=Connected;network.OnClientDisconnectCallback-=Disconnected;network.OnTransportFailure-=TransportFailed;}
-    // Keep label styling while using IMGUI's text selection and clipboard shortcuts.
-    // Discard the return value so typing never changes the displayed game state.
+    // Informational labels should not compete with editable fields for keyboard focus.
     private static void SelectableMenuText(string text,GUIStyle style)
     {
-        bool enabled=GUI.enabled;
-        GUI.enabled=true;
-        GUILayout.TextArea(text??"",style);
-        GUI.enabled=enabled;
+        GUILayout.Label(text??"",style);
+    }
+    private void MenuSection(string title,string hint=null)
+    {
+        GUILayout.Space(18);GUILayout.Label(title,sectionStyle);
+        if(!string.IsNullOrEmpty(hint))GUILayout.Label(hint,hintStyle);
+        GUILayout.Space(6);
+    }
+    private void DrawPlayMenu()
+    {
+        GUILayout.Label("PLAY",menuHeadingStyle);GUILayout.Space(22);
+        if(GUILayout.Button("Start solo game",menuActionStyle))StartSimulation(1);
+        GUILayout.Space(20);
+        if(GUILayout.Button("Play against "+(Capacity-1)+" bots",menuActionStyle))StartSimulation(Capacity);
+        GUILayout.Space(14);GUILayout.Label("Build a maze. Discover your favorite towers.",hintStyle);
+    }
+    private void DrawLanMenu()
+    {
+        MenuSection("LOCAL NETWORK","Connect with players on the same network. The host shares their IP address.");
+        GUILayout.BeginHorizontal();
+        GUILayout.BeginVertical();GUILayout.Label("Host address",hintStyle);GUI.SetNextControlName("LAN address");address=GUILayout.TextField(address,64,fieldStyle);GUILayout.EndVertical();
+        GUILayout.Space(12);GUILayout.BeginVertical(GUILayout.Width(100));GUILayout.Label("Port",hintStyle);GUI.SetNextControlName("LAN port");portText=GUILayout.TextField(portText,5,fieldStyle);GUILayout.EndVertical();
+        GUILayout.EndHorizontal();GUILayout.Space(10);
+        bool validPort=ushort.TryParse(portText,out var port)&&port>0;
+        GUI.enabled=!returnPending&&!onlineBusy&&validPort;
+        GUILayout.BeginHorizontal();
+        if(GUILayout.Button("Host LAN game",buttonStyle))StartHost();
+        GUI.enabled=!returnPending&&!onlineBusy&&validPort&&!string.IsNullOrWhiteSpace(address);
+        if(GUILayout.Button("Join LAN game",buttonStyle))Join();
+        GUILayout.EndHorizontal();GUI.enabled=!returnPending&&!onlineBusy;
+        if(!validPort)GUILayout.Label("Enter a port between 1 and 65535.",hintStyle);
+    }
+    private void DrawStyledMainMenu()
+    {
+        // One design-space transform keeps the frame, text and hit targets aligned at every resolution.
+        var oldMatrix=GUI.matrix;bool oldEnabled=GUI.enabled;
+        float scale=Mathf.Min(Screen.width/1600f,Screen.height/1000f);
+        GUI.matrix=oldMatrix*Matrix4x4.TRS(new Vector3((Screen.width-940*scale)*.5f,(Screen.height-880*scale)*.5f,0),Quaternion.identity,Vector3.one*scale);
+        try
+        {
+            PlaytestUi.MenuFrame(new Rect(0,0,940,880));
+            GUI.Label(new Rect(60,40,820,65),"VALLEY BATTLES",menuTitleStyle);
+            GUI.Label(new Rect(60,106,820,30),"Build your defense. Break their line.",new GUIStyle(subtitleStyle){fontSize=22});
+            PlaytestUi.MenuRule(new Rect(135,121,90,1),.6f);PlaytestUi.MenuRule(new Rect(715,121,90,1),.6f);
+            GUI.enabled=!returnPending&&!onlineBusy;
+            GUILayout.BeginArea(new Rect(68,166,804,46));GUILayout.BeginHorizontal();
+            GUILayout.Label("PLAYER NAME",new GUIStyle(sectionStyle){fontSize=19,alignment=TextAnchor.MiddleLeft},GUILayout.Width(150),GUILayout.Height(42));
+            GUI.SetNextControlName("Player name");playerName=GUILayout.TextField(playerName,10,fieldStyle,GUILayout.Height(42));
+            GUILayout.EndHorizontal();GUILayout.EndArea();
+            GUILayout.BeginArea(new Rect(68,236,804,54));GUILayout.BeginHorizontal();
+            string[] tabs={"Solo & practice","Online","LAN"};
+            for(int i=0;i<tabs.Length;i++)
+                if(GUILayout.Button(tabs[i],menuTab==i?selectedMenuTabStyle:menuTabStyle)&&menuTab!=i){menuTab=i;menuActionScroll=Vector2.zero;GUI.FocusControl(null);}
+            GUILayout.EndHorizontal();GUILayout.EndArea();
+            PlaytestUi.MenuRule(new Rect(524,322,1,382),.45f);PlaytestUi.MenuDiamond(new Vector2(524,513),8);
+            GUILayout.BeginArea(new Rect(68,320,428,396));
+            menuActionScroll=GUILayout.BeginScrollView(menuActionScroll,false,false,GUIStyle.none,GUI.skin.verticalScrollbar);
+            if(menuTab==0)DrawPlayMenu();else if(menuTab==1)DrawOnlineMenu();else DrawLanMenu();
+            GUILayout.EndScrollView();GUILayout.EndArea();
+            GUI.enabled=!returnPending&&!onlineBusy;
+            GUILayout.BeginArea(new Rect(552,320,320,396));
+            GUILayout.Label("JOURNALS",menuHeadingStyle);GUILayout.Space(12);
+            if(GUILayout.Button("Tower Journal",menuJournalStyle))OpenMenuJournal(false);
+            GUILayout.Space(10);
+            if(GUILayout.Button("Maze Journal",menuJournalStyle))OpenMenuJournal(true);
+            GUILayout.Space(24);GUILayout.Label("GAME INFO",menuHeadingStyle);GUILayout.Space(10);
+            GUILayout.Label("Up to "+Capacity+" players",menuInfoStyle);
+            GUILayout.Label(rules.startingGold+" starting gold",menuInfoStyle);
+            GUILayout.Label(rules.buildSeconds.ToString("0.#")+"s opening preparation",menuInfoStyle);
+            GUILayout.EndArea();
+            GUI.enabled=true;
+            if(!string.IsNullOrWhiteSpace(status))GUI.Label(new Rect(68,734,804,44),status,bodyStyle);
+            GUI.enabled=!returnPending&&!onlineBusy;
+            if(GUI.Button(new Rect(68,792,804,52),"Quit game",menuJournalStyle))QuitGame();
+        }
+        finally{GUI.matrix=oldMatrix;GUI.enabled=oldEnabled;}
+    }
+    private void DrawLoadingScreen()
+    {
+        var matrix=GUI.matrix;var color=GUI.color;int depth=GUI.depth;
+        try
+        {
+            GUI.depth=-10000;GUI.matrix=Matrix4x4.identity;
+            GUI.color=new Color(.025f,.055f,.065f);GUI.DrawTexture(new Rect(0,0,Screen.width,Screen.height),Texture2D.whiteTexture);GUI.color=Color.white;
+            float scale=Mathf.Min(Screen.width/760f,Screen.height/460f);
+            GUI.matrix=Matrix4x4.TRS(new Vector3((Screen.width-760*scale)*.5f,(Screen.height-460*scale)*.5f,0),Quaternion.identity,Vector3.one*scale);
+            PlaytestUi.MenuFrame(new Rect(30,40,700,380));
+            GUI.Label(new Rect(70,87,620,64),"PREPARING YOUR REALM",new GUIStyle(titleStyle){fontSize=30});
+            GUI.Label(new Rect(90,166,580,32),boardLoadOperation!=null?"Loading the islands…":"Preparing the battlefield…",new GUIStyle(subtitleStyle){fontSize=19});
+            float elapsed=Time.unscaledTime-loadingStarted;
+            for(int i=0;i<3;i++)PlaytestUi.MenuDiamond(new Vector2(352+i*28,224),i==(int)(elapsed*3)%3?16:9);
+            PlaytestUi.MenuRule(new Rect(160,265,440,4),.18f);
+            if(boardLoadOperation!=null)PlaytestUi.MenuRule(new Rect(160,265,440*Mathf.Clamp01(boardLoadOperation.progress/.9f),4));
+            string[] tips={"Leave room to grow your maze.","Combine tower traits to strengthen your build.","Refresh the shop to discover new options."};
+            GUI.Label(new Rect(100,311,560,60),tips[(int)(elapsed/5)%tips.Length],new GUIStyle(bodyStyle){fontSize=19,alignment=TextAnchor.MiddleCenter});
+        }
+        finally{GUI.matrix=matrix;GUI.color=color;GUI.depth=depth;}
     }
     private void OnGUI()
     {
         if(testMode)return;
         if(titleStyle==null)
         {
-            titleStyle=new GUIStyle(GUI.skin.label){fontSize=32,alignment=TextAnchor.MiddleCenter,fontStyle=FontStyle.Bold};titleStyle.normal.textColor=new Color(1,.79f,.4f);
-            bodyStyle=new GUIStyle(GUI.skin.label){fontSize=14,wordWrap=true};bodyStyle.normal.textColor=new Color(.85f,.86f,.8f);
-            buttonStyle=new GUIStyle(GUI.skin.button){fontSize=16,fixedHeight=34};fieldStyle=new GUIStyle(GUI.skin.textField){fontSize=17,fixedHeight=30};
+            titleStyle=new GUIStyle(GUI.skin.label){font=PlaytestUi.SoftFont,fontSize=42,alignment=TextAnchor.MiddleCenter,fontStyle=FontStyle.Bold};titleStyle.normal.textColor=new Color(1,.79f,.4f);
+            bodyStyle=new GUIStyle(GUI.skin.label){font=PlaytestUi.SoftFont,fontSize=14,wordWrap=true};bodyStyle.normal.textColor=new Color(.85f,.86f,.8f);
+            buttonStyle=new GUIStyle(GUI.skin.button){font=PlaytestUi.SoftFont,fontSize=17,fixedHeight=42};fieldStyle=new GUIStyle(GUI.skin.textField){font=PlaytestUi.SoftFont,fontSize=18,fixedHeight=38};
             menuStyle=new GUIStyle(GUI.skin.box);PlaytestUi.Menu(menuStyle,buttonStyle,fieldStyle);
+            sectionStyle=new GUIStyle(bodyStyle){fontSize=17,fontStyle=FontStyle.Bold};sectionStyle.normal.textColor=new Color(1,.82f,.48f);
+            hintStyle=new GUIStyle(bodyStyle){fontSize=13};hintStyle.normal.textColor=new Color(.62f,.70f,.71f);
+            subtitleStyle=new GUIStyle(hintStyle){alignment=TextAnchor.MiddleCenter};
+            menuTitleStyle=new GUIStyle(titleStyle){fontSize=54};
+            menuHeadingStyle=new GUIStyle(sectionStyle){fontSize=27,fixedHeight=40};
+            menuInfoStyle=new GUIStyle(bodyStyle){fontSize=20,fixedHeight=34};
+            menuActionStyle=new GUIStyle(buttonStyle){fontSize=25,fixedHeight=64};
+            menuJournalStyle=new GUIStyle(buttonStyle){fontSize=23,fixedHeight=52};
+            menuTabStyle=new GUIStyle(buttonStyle){fontSize=23,fixedHeight=48};
+            selectedMenuTabStyle=new GUIStyle(menuTabStyle);selectedMenuTabStyle.normal.background=buttonStyle.hover.background;selectedMenuTabStyle.normal.textColor=new Color(1,.93f,.66f);
         }
+        if(boardLoading){DrawLoadingScreen();return;}
         if(state.phase==SessionPhase.Playing)
         {
             if(GUI.Button(new Rect(Screen.width-126,10,114,28),"Leave match",buttonStyle))ReturnToMenu();
             if(network.IsHost)GUI.Label(new Rect(12,12,300,36),onlineMode?"Online host":"Host: "+hostAddresses.FirstOrDefault()+":"+portText,bodyStyle);return;
         }
-        var old=GUI.color;GUI.color=new Color(.025f,.045f,.05f);GUI.DrawTexture(new Rect(0,0,Screen.width,Screen.height),Texture2D.whiteTexture);GUI.color=old;
-        float width=Mathf.Min(520,Screen.width-24),height=Mathf.Min(820,Screen.height-24);GUILayout.BeginArea(new Rect((Screen.width-width)/2,(Screen.height-height)/2,width,height),menuStyle);
-        menuScroll=GUILayout.BeginScrollView(menuScroll);
-        SelectableMenuText("VALLEY BATTLES",titleStyle);SelectableMenuText("BUILD YOUR DEFENSE. BREAK THEIR LINE.",bodyStyle);GUILayout.Space(12);SelectableMenuText("Up to 6 players · "+rules.startingGold+" start gold · "+rules.buildSeconds+"s build",bodyStyle);GUI.enabled=!returnPending;
-        if(state.phase==SessionPhase.Menu)
+        if(menuJournal!=null)
         {
-            SelectableMenuText("Your name (max 10 characters)",bodyStyle);playerName=GUILayout.TextField(playerName,10,fieldStyle);
-            DrawOnlineMenu();GUI.enabled=!returnPending&&!onlineBusy;
-            SelectableMenuText("Host address",bodyStyle);address=GUILayout.TextField(address,64,fieldStyle);SelectableMenuText("Port",bodyStyle);portText=GUILayout.TextField(portText,5,fieldStyle);
-            if(GUILayout.Button("Host LAN match",buttonStyle))StartHost();if(GUILayout.Button("Join match",buttonStyle))Join();
-            int practiceCount=Capacity;
-            if(GUILayout.Button("You + "+(practiceCount-1)+" bots",buttonStyle))StartSimulation(practiceCount);if(GUILayout.Button("Watch "+practiceCount+" bots",buttonStyle))StartSimulation(practiceCount,true);
-            if(GUILayout.Button("Solo",buttonStyle))StartSimulation(1);
-            GUILayout.Space(10);SelectableMenuText(status,bodyStyle);
-            GUILayout.Space(8);if(GUILayout.Button("Quit Game",buttonStyle))QuitGame();
+            // IMGUI renders over overlay canvases: do not paint the menu behind a journal here.
+            if(menuJournal.MenuJournalOpen&&state.phase==SessionPhase.Menu)return;
+            Destroy(menuJournal.gameObject);menuJournal=null;
         }
-        else
+        // The Lobby Background camera renders the authored menu scenery behind these controls.
+        if(state.phase==SessionPhase.Menu){DrawStyledMainMenu();return;}
+        float width=Mathf.Min(660,Screen.width-24),height=Mathf.Min(790,Screen.height-24);GUILayout.BeginArea(new Rect((Screen.width-width)/2,(Screen.height-height)/2,width,height),menuStyle);
+        menuScroll=GUILayout.BeginScrollView(menuScroll);
+        GUILayout.Space(8);GUILayout.Label("VALLEY BATTLES",titleStyle);GUILayout.Label("Build your defense. Break their line.",subtitleStyle);GUILayout.Space(12);
+        GUI.enabled=!returnPending&&!onlineBusy;
         {
+            MenuSection(state.phase==SessionPhase.Lobby?"LOBBY  ·  "+PlayerCount+" / "+Capacity+" PLAYERS":"CONNECTING");
             SelectableMenuText(status,bodyStyle);
             DrawOnlineLobby();
-            if(network.IsHost&&!onlineMode){SelectableMenuText("Lokaal IP: "+hostAddresses.FirstOrDefault()+" · Poort "+portText,bodyStyle);if(GUILayout.Button("Copy IP"))GUIUtility.systemCopyBuffer=hostAddresses.FirstOrDefault()??"";}
-            foreach(var player in state.players)SelectableMenuText(PlayerName(player)+" — "+(player.ready?"Ready":"Niet ready"),bodyStyle);
+            if(network.IsHost&&!onlineMode){SelectableMenuText("Local IP: "+hostAddresses.FirstOrDefault()+" · Port "+portText,bodyStyle);if(GUILayout.Button("Copy IP address",buttonStyle))GUIUtility.systemCopyBuffer=hostAddresses.FirstOrDefault()??"";}
+            GUILayout.Space(12);
+            foreach(var player in state.players)
+            {
+                GUILayout.BeginHorizontal();GUILayout.Label(PlayerName(player),bodyStyle);GUILayout.FlexibleSpace();GUILayout.Label(player.ready?"Ready":"Not ready",hintStyle);GUILayout.EndHorizontal();GUILayout.Space(5);
+            }
+            GUILayout.Space(12);
             if(state.phase==SessionPhase.Lobby)
             {
-                var me=state.players.FirstOrDefault(p=>!p.bot&&p.clientId==network.LocalClientId);if(me!=null&&GUILayout.Button(me.ready?"Niet ready":"Ready",buttonStyle))SetReady(!me.ready);
+                var me=state.players.FirstOrDefault(p=>!p.bot&&p.clientId==network.LocalClientId);if(me!=null&&GUILayout.Button(me.ready?"Mark as not ready":"I'm ready",buttonStyle))SetReady(!me.ready);
                 if(network.IsServer)
                 {
-                    GUI.enabled=!onlineBusy&&PlayerCount+pending.Count<Capacity;if(GUILayout.Button("+ Bot",buttonStyle))AddBot();
-                    GUI.enabled=!onlineBusy&&PlayerCount>=2&&state.players.All(p=>p.ready);if(GUILayout.Button("Start match",buttonStyle))StartMatch();GUI.enabled=true;
+                    GUI.enabled=!returnPending&&!onlineBusy&&PlayerCount+pending.Count<Capacity;if(GUILayout.Button("Add bot",buttonStyle))AddBot();
+                    GUI.enabled=!returnPending&&!onlineBusy&&PlayerCount>=2&&state.players.All(p=>p.ready);if(GUILayout.Button("Start match",buttonStyle))StartMatch();
                 }
             }
-            if(GUILayout.Button("Back to menu",buttonStyle))ReturnToMenu();
+            GUILayout.Space(12);GUI.enabled=!returnPending&&!onlineBusy;if(GUILayout.Button("Back to menu",buttonStyle))ReturnToMenu();
         }
         GUI.enabled=true;GUILayout.EndScrollView();GUILayout.EndArea();
     }

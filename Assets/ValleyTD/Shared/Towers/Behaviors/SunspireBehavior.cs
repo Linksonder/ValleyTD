@@ -32,7 +32,7 @@ namespace ValleyTD.Towers.Behaviors
     {
         public int sourceCell,cell,damage;
         public float remaining;
-        [NonSerialized] internal float age,nextPulse=1f,expiresAt=SunspireBehavior.Duration;
+        [NonSerialized] internal float age,nextPulse=1f,expiresAt=SunspireBehavior.Duration,pulseInterval=1f;
     }
 
     /// <summary>Shared patch lifetime/pulse logic. A hex can hold only one illumination.</summary>
@@ -47,21 +47,21 @@ namespace ValleyTD.Towers.Behaviors
         public void ClearSource(int source)=>patches.RemoveAll(p=>p.sourceCell==source);
         // Returns true only when a new target is selected, so staying on the
         // busiest hex does not repeatedly deal the initial damage burst.
-        public bool Select(int source,int cell,int damage)
+        public bool Select(int source,int cell,int damage,float duration=SunspireBehavior.Duration,float pulseInterval=1f)
         {
             if(IsIlluminated(cell,source))return false;
             foreach(var patch in patches)if(patch.sourceCell==source&&patch.cell==cell)
             {
-                patch.damage=damage;patch.remaining=SunspireBehavior.Duration;
-                patch.expiresAt=patch.age+SunspireBehavior.Duration;return false;
+                patch.damage=damage;patch.remaining=duration;patch.pulseInterval=pulseInterval;
+                patch.expiresAt=patch.age+duration;return false;
             }
-            ClearSource(source);return Add(source,cell,damage);
+            ClearSource(source);return Add(source,cell,damage,duration,pulseInterval);
         }
-        public bool Add(int source,int cell,int damage)
+        public bool Add(int source,int cell,int damage,float duration=SunspireBehavior.Duration,float pulseInterval=1f)
         {
             if(IsIlluminated(cell))return false;
             ClearSource(source);
-            patches.Add(new IlluminatedHex{sourceCell=source,cell=cell,damage=damage,remaining=SunspireBehavior.Duration});return true;
+            patches.Add(new IlluminatedHex{sourceCell=source,cell=cell,damage=damage,remaining=duration,expiresAt=duration,pulseInterval=pulseInterval,nextPulse=pulseInterval});return true;
         }
         public void Advance(float dt,Func<int,bool> sourceActive,Action<IlluminatedHex> pulse)
         {
@@ -71,7 +71,7 @@ namespace ValleyTD.Towers.Behaviors
                 if(!sourceActive(patch.sourceCell)){patches.RemoveAt(i);continue;}
                 patch.age+=dt;patch.remaining=Mathf.Max(0,patch.expiresAt-patch.age);
                 while(patch.nextPulse<patch.expiresAt&&patch.nextPulse<=patch.age+.00001f)
-                {pulse(patch);patch.nextPulse+=1f;}
+                {pulse(patch);patch.nextPulse+=patch.pulseInterval;}
                 if(patch.remaining<=0)patches.RemoveAt(i);
             }
         }

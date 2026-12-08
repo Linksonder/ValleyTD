@@ -15,12 +15,12 @@ MonoBehaviour:
   definition:
     id: sporeborn
     name: Sporeborn
-    description: Purple spores burst on their target and damage nearby creatures.
+    description: Poisons one enemy, favouring targets that aren't poisoned.
     prefabResource: Towers/SporebornTower
     kind: 24
     trait: 3
     tier: 1
-    attack: 2
+    attack: 0
     splashRadius: 1.1
     slowMultiplier: 1
     slowDuration: 0
@@ -31,7 +31,7 @@ MonoBehaviour:
     blessingDamage: 0
     interval: 1.6
     blessingRange: 3.5
-    range: 3
+    range: 2
     minimumRange: 0
     upgrades:
     - name: Empower

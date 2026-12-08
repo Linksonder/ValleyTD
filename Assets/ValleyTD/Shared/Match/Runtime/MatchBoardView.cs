@@ -29,6 +29,7 @@ public sealed class MatchBoardView : MonoBehaviour
     public void InvalidateVisual(){visual?.Invalidate();}
     public void RefreshPresentation(){ApplyCurrent();}
     public bool SendingPanelOpen { get; set; }
+    public bool BlocksShopHotkeys=>shop==null||shop.BlocksShopHotkeys;
     public bool WorldOverview { get; set; }
     public int ViewedPlayer=>viewed;
     public bool IsOffense { get; private set; }
@@ -95,7 +96,7 @@ public sealed class MatchBoardView : MonoBehaviour
     {
         bool measure=measureBoard;
         double started=measure?Time.realtimeSinceStartupAsDouble:0,visualMs=0,waitMs=measure?(started-boardRequestedAt)*1000:0;
-        if(runtime.Engine!=null)
+        if(runtime.OwnsBoard(viewed))
         {
             IsReady=true;var board=runtime.Engine.Boards[viewed];
             visual.ApplyLive(board,viewed,runtime.Sequence,runtime.Engine.Rules.tickSeconds);
@@ -104,7 +105,7 @@ public sealed class MatchBoardView : MonoBehaviour
             if(measure)LogBoardTiming(started,waitMs,visualMs);
             return;
         }
-        var snapshot=runtime.GetBoard(viewed);IsReady=snapshot!=null&&snapshot.sequence>=requestedSequence;
+        var snapshot=runtime.GetBoard(viewed);IsReady=snapshot!=null;
         if(IsReady)
         {
             visual.Apply(snapshot,runtime.Engine!=null?runtime.Engine.Rules.tickSeconds:.2f*runtime.SimulationSpeed);

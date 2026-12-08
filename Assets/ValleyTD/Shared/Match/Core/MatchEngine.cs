@@ -5,6 +5,29 @@ using UnityEngine;
 
 namespace ValleyTD.Match
 {
+    [Serializable] public sealed class BoardResumeState
+    {
+        public float[] heights,damage,speed;
+        public TowerUpgradeState[] upgradeStates;
+        public ShardUpgradeSelection upgradeSelection;
+        public int upgradeRevision;
+        public bool[] towers,sold;
+        public TowerKind[] kinds;
+        public OfferKind[] offers;
+        public int[] levels,shards,blessings,traitShards,unlocked,giftCells,stored,choices,giftRewards;
+        public InventoryStack[] inventory;
+        public HexEmpowerment[] empowerment;
+        public int gold,lives,income,hexBoxes,giftsGranted,giftsClaimed,hexBoxesOpened,pendingPiece,equipped,pendingGift,giftsSkipped;
+        public bool hexPending;
+        public int normalHexesBought;
+        public float shopRefreshRemaining=15;
+        public string[] minionOffers;
+        public int[] minionStock;
+        public float[] runeCharges;
+        public int[] runePulses;
+        public int hexPlacements;
+    }
+    [Serializable] public sealed class RuneMark { public int damage,sourceCell; }
     public sealed class SimMinion
     {
         public string monsterId="orc";
@@ -12,6 +35,8 @@ namespace ValleyTD.Match
         public int spawnRound;
         public int id,attacker,cell,next=-1,previousCell=-1,hp=50,maxHp=50;
         public float visualScale=1;
+        public int corruptionStacks;
+        public readonly List<RuneMark> runes=new List<RuneMark>();
         public float speed=.9f,slowMultiplier=1,slowRemaining;
         public float MovementSpeed=>speed*(slowRemaining>0?slowMultiplier:1);
         public float groundRadius=.14f,lane;
@@ -31,7 +56,7 @@ namespace ValleyTD.Match
         public Vector3 from,to;
         public float duration,age,remaining;
         internal TowerAttack attack;
-        internal int damage;
+        internal int damage,magicDamage;
         internal int sourceCell;
         internal TowerFormDefinition form;
         internal SimMinion trackingTarget;
@@ -39,6 +64,34 @@ namespace ValleyTD.Match
     }
     public sealed partial class BoardSimulation
     {
+        public int[] PendingGiftRewards=>giftRewards.ToArray();
+        public void RestoreResumeState(BoardResumeState state)
+        {
+            if(state==null)return;
+            Array.Copy(state.heights,Heights,Heights.Length);Array.Copy(state.towers,Towers,Towers.Length);Array.Copy(state.kinds,TowerKinds,TowerKinds.Length);
+            Array.Copy(state.sold,Sold,Sold.Length);Array.Copy(state.offers,Offers,Offers.Length);
+            TowerLevels=state.levels;TowerShards=state.shards;Blessings=state.blessings;TowerDamageBonus=state.damage;TowerSpeedBonus=state.speed;
+            if(state.upgradeStates!=null)UpgradeStates=state.upgradeStates.Select(u=>u.Copy()).ToArray();
+            UpgradeSelection=state.upgradeSelection?.Copy();UpgradeRevision=state.upgradeRevision;
+            TraitShards=state.traitShards;UnlockedAffinities=state.unlocked;Inventory=state.inventory;EmpoweredHexes=state.empowerment;GiftEmpoweredCells=state.giftCells;
+            StoredHexPieces.Clear();StoredHexPieces.AddRange(state.stored);HexBoxChoices=state.choices;
+            giftRewards.Clear();foreach(int reward in state.giftRewards)giftRewards.Enqueue(reward);
+            Gold=state.gold;Lives=state.lives;Income=state.income;HexBoxes=state.hexBoxes;GiftsGranted=state.giftsGranted;GiftsClaimed=state.giftsClaimed;
+            NormalHexesBought=state.normalHexesBought;
+            ShopRefreshRemaining=state.shopRefreshRemaining;
+            RuneCharges=state.runeCharges;RunePulses=state.runePulses;
+            MinionOffers=state.minionOffers??Array.Empty<string>();MinionStock=state.minionStock??Array.Empty<int>();HexPlacements=state.hexPlacements;
+            HexBoxesOpened=state.hexBoxesOpened;PendingHexPiece=state.pendingPiece;EquippedHexIndex=state.equipped;PendingGiftChoice=state.pendingGift;GiftsSkipped=state.giftsSkipped;HexBoxPending=state.hexPending;
+            RefreshAffinity();Distances=Flow(-1);RebuildHordeRoute();RouteRevision++;
+        }
+        public void RestorePeerMinions(IEnumerable<SimMinion> creatures)
+        {
+            foreach(var m in Minions)UnindexCrowd(m);
+            Minions.Clear();waitingToEnter.Clear();priorityToEnter.Clear();
+            foreach(var m in creatures){m.crowdOrder=m.id;Spawned=Math.Max(Spawned,m.id+1);Minions.Add(m);IndexCrowd(m);}
+        }
+        readonly HashSet<long> openingHits=new HashSet<long>();
+        readonly Dictionary<int,(float remaining,float bonus)> enemyMarks=new Dictionary<int,(float,float)>();
         public const float RaiseHeightIncrement = 0.8f;
         public readonly BoardDefinition Definition;
         public int SpawnCell { get; private set; }
@@ -59,6 +112,11 @@ namespace ValleyTD.Match
         private int killFeedbackSequence;
         public int IncomePayments {get;private set;}
         public int LastIncomePayment {get;private set;}
+        public string[] MinionOffers {get;private set;}=Array.Empty<string>();
+        public int[] MinionStock {get;private set;}=Array.Empty<int>();
+        public int HexPlacements {get;private set;}
+        public int StockFor(string id){int i=Array.IndexOf(MinionOffers,id);return i>=0?MinionStock[i]:0;}
+        public void RollMinions(string[] pool){MinionOffers=pool.OrderBy(_=>random.Next()).Take(5).ToArray();MinionStock=MinionOffers.Select(_=>5).ToArray();}
         public int SummonPurchases {get;private set;}
         public string LastPurchasedMonster {get;private set;}
         public int Gold,Lives,Income;
@@ -76,6 +134,7 @@ namespace ValleyTD.Match
         public event Action<int,int,bool> TowerDamageApplied;
         private void Emit(string kind,string source,int amount=0,SimMinion minion=null,int count=1,int lifeLoss=0)
         {
+            if(kind=="terrain"&&source=="hex-piece"||kind=="purchase"&&(source=="normal-hex"||source=="raise")||kind=="inventory-place"&&source==OfferKind.RaiseHex.ToString())HexPlacements++;
             if(Observed==null)return;
             Observed(new SimulationEvent{kind=kind,source=source,amount=amount,count=count,board=BoardId,round=CurrentRound,time=EventTime,
                 monsterId=minion?.monsterId,spawnRound=minion?.spawnRound??CurrentRound,attacker=minion?.attacker??-1,gold=Gold,lives=Lives,lifeLoss=lifeLoss});
@@ -83,6 +142,7 @@ namespace ValleyTD.Match
         public void AddIncome(int amount){if(amount>0){IncomePayments++;LastIncomePayment=amount;}Gold+=amount;Emit("income","round",amount);}
         public void PaySummon(int price,int count,string monsterId="orc",bool combat=false,int target=-1,int incomeGain=0)
         {
+            int stockIndex=Array.IndexOf(MinionOffers,monsterId);if(stockIndex>=0)MinionStock[stockIndex]-=count;
             SummonPurchases+=count;LastPurchasedMonster=monsterId;
             Gold-=price*count;
             var queue=combat?combatSummonQueue:summonQueue;
@@ -136,10 +196,11 @@ namespace ValleyTD.Match
         }
         public void Eliminate()
         {
-            if(IgnoreZeroLives)return;
+            if(IgnoreZeroLives||Eliminated)return;
             Eliminated=true;Lives=0;
             foreach(var m in Minions)UnindexCrowd(m);
             Minions.Clear();waitingToEnter.Clear();priorityToEnter.Clear();
+            summonQueue.Clear();combatSummonQueue.Clear();
             foreach (var shot in Shots)
             {
                 shot.trackingTarget = null;
@@ -152,13 +213,14 @@ namespace ValleyTD.Match
         public bool CanRaise(int cell)
         {
             if(cell<0||cell>=Heights.Length||Definition.Cells[cell].river||cell==SpawnCell||cell==GoalCell||(!Definition.FixedPortalRoute&&Definition.Portals.Contains(cell))||Heights[cell]>=1000)return false;
-            if(Minions.Any(m=>m.cell==cell||m.next==cell||TouchesHex(m.position,cell,m.groundRadius)))return false;
+            if(Minions.Any(m=>m.hp>0&&(m.cell==cell||TouchesHex(m.position,cell,m.groundRadius))))return false;
             if(!Mathf.Approximately(Heights[cell],1f))return true;
-            int[] proposed=Flow(cell);return proposed[SpawnCell]>=0&&(Definition.FixedPortalRoute||Definition.Portals.All(p=>proposed[p]>=0))&&Minions.All(m=>proposed[m.cell]>=0&&(m.next<0||proposed[m.next]>=0));
+            int[] proposed=Flow(cell);return proposed[SpawnCell]>=0&&(Definition.FixedPortalRoute||Definition.Portals.All(p=>proposed[p]>=0))&&Minions.All(m=>m.hp<=0||proposed[m.cell]>=0);
         }
         public bool CanBuild(int cell)=>cell>=0&&cell<Heights.Length&&!Definition.Cells[cell].river&&Heights[cell]>1.01f&&!Towers[cell];
         public bool Buy(int offer,int cell)
         {
+            if(offer>=0&&offer<Offers.Length&&UpgradeOffer(Offers[offer])!=null)return ApplyShopUpgrade(offer,cell);
             if(offer>=0&&offer<Offers.Length&&Offers[offer]==OfferKind.HexBox)
             {if(Sold[offer]||PendingHexPiece>=0||!BuyHexBox())return false;Sold[offer]=true;return true;}
             if(offer>=0&&offer<Offers.Length&&IsShard(Offers[offer]))
@@ -177,18 +239,39 @@ namespace ValleyTD.Match
             if(OpeningRaisesRemaining>0){OpeningRaisesRemaining--;if(OpeningRaisesRemaining==0){Roll();Emit("opening-complete","free-refresh",0);}}
             return true;
         }
+        public const float ShopRefreshInterval=15;
+        public float ShopRefreshRemaining {get;private set;}=ShopRefreshInterval;
+        public int ShopRevision {get;private set;}
+        public bool ShopPlacementActive {get;private set;}
+        public void SetShopPlacement(bool active) => ShopPlacementActive=active;
+        public void TickShop(float dt)
+        {
+            // Offers persist until manually refreshed.
+        }
         public bool Refresh(){if(GiftBlocking||PendingHexPiece>=0||Gold<rules.refreshPrice)return false;Gold-=rules.refreshPrice;Roll();Emit("purchase","refresh",-rules.refreshPrice);return true;}
         private void Roll()
         {
+            ShopPlacementActive=false;
+            ShopRefreshRemaining=ShopRefreshInterval;ShopRevision++;
             var baseCards=Progression.forms.Where(f=>TowerProgressionSettings.IsBaseCard(f.card)).Select(f=>f.card).ToList();
             // Reserve one slot for finished towers, shards and hex offers.
             var starters=baseCards.OrderBy(_=>random.Next()).Take(Offers.Length-1).ToList();
-            var extras=new[]{OfferKind.SunspireBeacon,OfferKind.SanctuaryOfGrace,OfferKind.FangBallista,OfferKind.FalconRoost,OfferKind.SpiralTotem,OfferKind.SporeMortar,OfferKind.ScraplingBoomcannon,OfferKind.ScraplingSawspitter};
-            if(starters.Count<Offers.Length)starters.Add(extras[random.Next(extras.Length)]);
-            var shardTraits=Enumerable.Range(0,TowerStats.TraitCount).Where(t=>UnlockedAffinities[t]>=10).ToArray();
-            if(shardTraits.Length>0&&random.NextDouble()<.2)starters[starters.Count-1]=ShardCard(shardTraits[random.Next(shardTraits.Length)]);
-            if(!MazeRules.enabled&&random.NextDouble()<.45)starters[starters.Count-1]=OfferKind.HexBox;
-            if(!MazeRules.enabled&&random.NextDouble()<HexPieces.SingleHexShopChance)starters[starters.Count-1]=OfferKind.RaiseHex;
+            var extras=Progression.forms.Where(f=>TowerProgressionSettings.IsPlayableCard(f.card)&&!TowerProgressionSettings.IsBaseCard(f.card)&&UnlockedAffinities[f.trait]>=f.affinityRequired).Select(f=>f.card).ToArray();
+            if(starters.Count<Offers.Length)starters.Add(extras.Length>0?extras[random.Next(extras.Length)]:baseCards[random.Next(baseCards.Count)]);
+            var upgradeRules=Progression.shardUpgrades;
+            var upgradePool=upgradeRules.definitions.Select((d,i)=>new{d,i}).Where(x=>x.d.functional&&UnlockedAffinities[x.d.shardTraits[0]]>=upgradeRules.upgradeAffinity[(int)x.d.tier]).ToArray();
+            if(upgradePool.Length>0&&random.NextDouble()<upgradeRules.upgradeOfferChance)
+            {
+                double Weight(ShardUpgradeDefinition d)=>d.weight*(d.tier==UpgradeTier.Special?upgradeRules.specialWeight:d.tier==UpgradeTier.Mastery?upgradeRules.legendaryWeight:1);
+                double roll=random.NextDouble()*upgradePool.Sum(x=>Weight(x.d));var chosen=upgradePool[upgradePool.Length-1];
+                foreach(var entry in upgradePool)if((roll-=Weight(entry.d))<=0){chosen=entry;break;}
+                // Keep the unlocked advanced-tower slot; upgrades replace a starter instead.
+                int upgradeSlot=extras.Length>0?random.Next(starters.Count-1):starters.Count-1;
+                starters[upgradeSlot]=ShardUpgradeRules.UpgradeCard(chosen.i);
+            }
+            bool hasUpgrade=starters.Any(o=>upgradeRules.Offer(o)!=null);
+            if(!hasUpgrade&&!MazeRules.enabled&&random.NextDouble()<.45)starters[starters.Count-1]=OfferKind.HexBox;
+            if(!hasUpgrade&&!MazeRules.enabled&&random.NextDouble()<HexPieces.SingleHexShopChance)starters[starters.Count-1]=OfferKind.RaiseHex;
             while(starters.Count<Offers.Length)starters.Add(baseCards[random.Next(baseCards.Count)]);
             for(int i=0;i<Offers.Length;i++){Sold[i]=false;Offers[i]=starters[i];}
             for(int i=Offers.Length-1;i>0;i--){int j=random.Next(i+1);var temp=Offers[i];Offers[i]=Offers[j];Offers[j]=temp;}
@@ -207,7 +290,7 @@ namespace ValleyTD.Match
             minion.maxHp=(int)Math.Min(1000000000d,minion.maxHp*(double)healthMultiplier);minion.visualScale=visualScale;
             minion.hp=minion.maxHp;
             minion.speed=speedOverride??(assault?attack.attackSpeed:stats.speed)*speedScale;
-            minion.slowMultiplier=1;minion.slowRemaining=0;minion.monsterId=monsterId;minion.killGold=assault?attack.attackKillGold:stats.killGold;minion.leakDamage=assault?attack.attackLeakDamage:stats.leakDamage;
+            minion.corruptionStacks=0;minion.runes.Clear();minion.slowMultiplier=1;minion.slowRemaining=0;minion.monsterId=monsterId;minion.killGold=assault?attack.attackKillGold:stats.killGold;minion.leakDamage=assault?attack.attackLeakDamage:stats.leakDamage;
             minion.spawnRound=round>0?round:CurrentRound;
             minion.position=Definition.Ground(SpawnCell);minion.yaw=0;minion.facingVelocity=Vector3.zero;minion.flockBias=Vector3.zero;minion.blockedSeconds=0;minion.rerouteCooldown=0;minion.groundRadius=stats.groundRadius;
             minion.previousCell=-1;minion.crowdOrder=Spawned++;minion.lane=0;minion.laneDecisionRemaining=0;
@@ -217,6 +300,8 @@ namespace ValleyTD.Match
         {
             foreach(var m in Minions)m.slowRemaining=Mathf.Max(0,m.slowRemaining-dt);
             MoveHorde(dt);
+            TickRuneWaves(dt);TickArcaneTimers(dt);TickTowerResources(dt);TickPoison(dt);TickCorruption(dt);
+            foreach(int id in enemyMarks.Keys.ToArray()){var mark=enemyMarks[id];if(mark.remaining<=dt)enemyMarks.Remove(id);else enemyMarks[id]=(mark.remaining-dt,mark.bonus);}
             TickIllumination(dt);
             TickBlessings(dt);
             foreach(var bucket in spatial.Values){bucket.Clear();bucketPool.Push(bucket);}spatial.Clear();
@@ -227,19 +312,20 @@ namespace ValleyTD.Match
             AdvanceShots(dt);
             for(int cell=0;cell<Towers.Length;cell++)
             {
+                if(Towers[cell]&&(TowerKinds[cell]==TowerKind.ArcaneBurst||TowerKinds[cell]==TowerKind.RuneWeaver)){TickRunekeeper(cell,dt);continue;}
                 if(Towers[cell]&&TowerKinds[cell]==TowerKind.SunspireBeacon)continue;
                 if(Towers[cell]&&Progression.Find(TowerKinds[cell])?.attack==TowerAttack.Support)continue;
                 bool laser=Progression.Find(TowerKinds[cell])?.attack==TowerAttack.Beam;
                 float previousCooldown=cooldown[cell];
                 cooldown[cell]-=dt;
                 if(!Towers[cell]){BeamTargets[cell]=0;laserLocks[cell]=null;continue;}
-                if(!laser&&cooldown[cell]>.00001f)continue;
+                if(!ResourceReady(cell)||!laser&&cooldown[cell]>.00001f)continue;
                 var kind=TowerKinds[cell];var form=Progression.Find(kind);int range=AttackRange(cell),minimum=form?.minimumRange??0;float worldReach=HexRange.WorldReach(range);
                 Vector3 position=Definition.Cells[cell].position;var key=Bucket(position);SimMinion target=laser?laserLocks[cell]:null;float nearest=float.PositiveInfinity;
                 if(target!=null&&(target.id!=BeamTargets[cell]||target.hp<=0||!HexRange.Contains(position,target.position,range,minimum)))target=null;
                 int reach=Mathf.CeilToInt(worldReach/2f);
                 if(target==null)for(int x=-reach;x<=reach;x++)for(int y=-reach;y<=reach;y++)if(spatial.TryGetValue(key+new Vector2Int(x,y),out var bucket))foreach(var m in bucket)
-                {float dx=m.position.x-position.x,dz=m.position.z-position.z,distance=dx*dx+dz*dz;if(m.hp>0&&HexRange.Contains(position,m.position,range,minimum)&&distance<=nearest){target=m;nearest=distance;}}
+                {float dx=m.position.x-position.x,dz=m.position.z-position.z,distance=dx*dx+dz*dz;if(m.hp>0&&HexRange.Contains(position,m.position,range,minimum)&&(target==null||form?.trait==3&&IsPoisoned(target)&&!IsPoisoned(m)||(form?.trait!=3||IsPoisoned(target)==IsPoisoned(m))&&distance<=nearest)){target=m;nearest=distance;}}
                 if(target==null){BeamTargets[cell]=0;laserLocks[cell]=null;cooldown[cell]=0;continue;}
                 if(laser)
                 {
@@ -247,7 +333,8 @@ namespace ValleyTD.Match
                     BeamTargets[cell]=target.id;BeamEnds[cell]=target.position+Vector3.up*.3f;laserLocks[cell]=target;
                     if(cooldown[cell]>.00001f)continue;
                 }
-                int attackDamage=AttackDamage(cell);
+                int attackDamage=Mathf.RoundToInt(AttackDamage(cell)*SpendAttackResource(cell,target.id));
+                int magic=PrepareArcaneAttack(cell,target,ref attackDamage,out bool echo);
                 Vector3 end=target.position+Vector3.up*.3f;
                 TowerAttack attack = TowerStats.ProjectileAttack(kind, form);
                 if (attack == TowerAttack.Pierce)
@@ -256,22 +343,78 @@ namespace ValleyTD.Match
                     if(direction.sqrMagnitude<.00001f)direction=Vector2.up;
                     end=new Vector3(position.x+direction.x*worldReach,target.position.y+.3f,position.z+direction.y*worldReach);
                 }
-                if (attack != TowerAttack.Splash && attack != TowerAttack.Pierce)
-                    Damage(target, attackDamage, cell, form);
+                int casts=(random.NextDouble()<Mathf.Clamp01(Modifier(cell,UpgradeStat.DoubleCast))?2:1)+(echo?1:0);
+                for(int cast=0;cast<casts;cast++)
+                {
+                    if(cast>0&&!(echo&&cast==casts-1)&&Progression.shardUpgrades.additionalAttacksConsumeResource){if(!ResourceReady(cell))break;SpendAttackResource(cell,target.id);}
+                    if(attack!=TowerAttack.Splash&&attack!=TowerAttack.Pierce)Damage(target,attackDamage,cell,form,cast==0?magic:Mathf.RoundToInt(Modifier(cell,UpgradeStat.ArcaneInfusion)),true);
+                    if(!laser)LaunchShot(kind,attack,form,attackDamage,cell,target,
+                        position+Vector3.up*(Heights[cell]+TowerStats.MuzzleHeight(kind)),end,cast==0?magic:Mathf.RoundToInt(Modifier(cell,UpgradeStat.ArcaneInfusion)));
+                }
                 float interval=AttackInterval(cell);
-                // Carry tick overshoot for the aura so +20% remains +20% at the normal .1s tick.
                 cooldown[cell]=laser||InfluenceSpeedBonus(cell)>0&&previousCooldown>0?cooldown[cell]+interval:interval;
-                if(!laser)
-                    LaunchShot(kind, attack, form, attackDamage, cell, target,
-                        position + Vector3.up * (Heights[cell] + TowerStats.MuzzleHeight(kind)), end);
                 TowerAttacked?.Invoke(cell);
             }
             for(int cell=0;cell<BeamTargets.Length;cell++)if(laserLocks[cell]!=null&&laserLocks[cell].hp<=0){BeamTargets[cell]=0;laserLocks[cell]=null;}
             for(int i=Minions.Count-1;i>=0;i--)if(Minions[i].hp==0){var m=Minions[i];UnindexCrowd(m);Minions.RemoveAt(i);minionPool.Push(m);}
         }
 
+        public float[] RuneCharges {get;private set;}
+        public int[] RunePulses {get;private set;}
+        sealed class RuneWave
+        {
+            public int source,runeDamage,maxStacks,magic;public Vector3 center;public float age,radius,duration;
+            public readonly HashSet<int> hit=new HashSet<int>();
+        }
+        readonly List<RuneWave> runeWaves=new List<RuneWave>();
+        void TickRuneWaves(float dt)
+        {
+            for(int i=runeWaves.Count-1;i>=0;i--)
+            {
+                var wave=runeWaves[i];float inner=wave.radius*Mathf.Clamp01(wave.age/wave.duration);
+                wave.age+=dt;float outer=wave.radius*Mathf.Clamp01(wave.age/wave.duration);
+                foreach(var m in Minions)
+                {
+                    if(m.hp<=0||wave.hit.Contains(m.id))continue;
+                    float distance=Mathf.Sqrt(FlatDistanceSquared(m.position,wave.center));
+                    if(distance-m.groundRadius>outer||distance+m.groundRadius<inner)continue;
+                    wave.hit.Add(m.id);
+                    if(m.runes.Count<wave.maxStacks)m.runes.Add(new RuneMark{damage=wave.runeDamage,sourceCell=wave.source});
+                    if(wave.magic>0)DealTowerDamage(m,wave.magic,wave.source);
+                    if(m.hp>0)InscribeRune(m,wave.source);
+                }
+                if(wave.age>=wave.duration)runeWaves.RemoveAt(i);
+            }
+        }
+        private void TickRunekeeper(int cell,float dt)
+        {
+            if(RuneCharges==null){RuneCharges=new float[Towers.Length];RunePulses=new int[Towers.Length];}
+            var form=Progression.Find(TowerKinds[cell]);var position=Definition.Cells[cell].position;
+            int range=AttackRange(cell);SimMinion target=null;
+            foreach(var m in Minions)if(m.hp>0&&HexRange.Contains(position,m.position,range,form.minimumRange)&&
+                (target==null||m.hp>target.hp||m.hp==target.hp&&m.id<target.id))target=m;
+            if(target==null){RuneCharges[cell]=0;return;}
+            float speed=1+TowerSpeedBonus[cell]+InfluenceSpeedBonus(cell)+EmpowerSpeed(cell);
+            RuneCharges[cell]=Mathf.Min(1,RuneCharges[cell]+dt*speed/form.chargeDuration);
+            if(RuneCharges[cell]<1)return;
+            RuneCharges[cell]=0;RunePulses[cell]++;TowerAttacked?.Invoke(cell);
+            if(form.attack==TowerAttack.RunePulse)
+            {
+                int pulseDamage=0;int pulseMagic=PrepareArcaneAttack(cell,target,ref pulseDamage,out bool pulseEcho);
+                for(int cast=0;cast<(pulseEcho?2:1);cast++)runeWaves.Add(new RuneWave
+                {
+                    source=cell,center=position,radius=HexRange.WorldReach(range),duration=form.pulseDuration,
+                    runeDamage=form.runeDamage,maxStacks=form.maxRuneStacks,
+                    magic=cast==0?pulseMagic:Mathf.RoundToInt(Modifier(cell,UpgradeStat.ArcaneInfusion))
+                });
+                return;
+            }
+            int damage=AttackDamage(cell);int magic=PrepareArcaneAttack(cell,target,ref damage,out bool echo);
+            for(int cast=0;cast<(echo?2:1);cast++)LaunchShot(form.kind,TowerAttack.Splash,form,damage,cell,target,
+                position+Vector3.up*(Heights[cell]+1.0f),target.position+Vector3.up*.3f,cast==0?magic:Mathf.RoundToInt(Modifier(cell,UpgradeStat.ArcaneInfusion)));
+        }
         private void LaunchShot(TowerKind kind, TowerAttack attack, TowerFormDefinition form, int damage, int sourceCell, SimMinion target,
-            Vector3 from, Vector3 to)
+            Vector3 from, Vector3 to,int magic=0)
         {
             var shot = shotPool.Count > 0 ? shotPool.Pop() : new SimShot();
             shot.id = ++shotId;
@@ -279,7 +422,7 @@ namespace ValleyTD.Match
             shot.range = AttackRange(sourceCell);
             shot.attack = attack;
             shot.form = form;
-            shot.damage = damage;
+            shot.damage = damage;shot.magicDamage=magic;
             shot.sourceCell = sourceCell;
             bool tracks = TowerStats.TracksProjectileTarget(kind, attack);
             shot.targetId = tracks ? target.id : 0;
@@ -323,7 +466,7 @@ namespace ValleyTD.Match
 
         private void ResolveSplash(SimShot shot)
         {
-            float radius = shot.form?.splashRadius ?? TowerStats.SplashRadius;
+            float radius = (shot.form?.splashRadius ?? TowerStats.SplashRadius)+Modifier(shot.sourceCell,UpgradeStat.AreaRadius)*Progression.shardUpgrades.hexRadiusWorld;
             Vector3 padding = new Vector3(radius, 0f, radius);
             var target = shot.trackingTarget;
             Vector3 center = target != null && target.id == shot.targetId && target.hp > 0 && Minions.Contains(target)
@@ -335,7 +478,7 @@ namespace ValleyTD.Match
                 if (spatial.TryGetValue(new Vector2Int(x, y), out var bucket))
                     foreach (var victim in bucket)
                         if (FlatDistanceSquared(victim.position, center) <= radius * radius)
-                            Damage(victim, shot.damage, shot.sourceCell, shot.form);
+                            Damage(victim, shot.kind==TowerKind.ArcaneBurst&&victim.id!=shot.targetId?Mathf.RoundToInt(shot.damage*shot.form.splashDamageFraction):shot.damage, shot.sourceCell, shot.form,shot.kind==TowerKind.ArcaneBurst&&victim.id!=shot.targetId?Mathf.RoundToInt(shot.magicDamage*shot.form.splashDamageFraction):shot.magicDamage,true);
         }
 
         private void SweepPierce(SimShot shot, float previous)
@@ -366,15 +509,43 @@ namespace ValleyTD.Match
         }
         private static Vector2Int Bucket(Vector3 p)=>new Vector2Int(Mathf.FloorToInt(p.x/2f),Mathf.FloorToInt(p.z/2f));
         private static float FlatDistanceSquared(Vector3 a,Vector3 b){float x=a.x-b.x,z=a.z-b.z;return x*x+z*z;}
-        private void Damage(SimMinion victim,int amount,int sourceCell,TowerFormDefinition form=null)
+        private void Damage(SimMinion victim,int amount,int sourceCell,TowerFormDefinition form=null,int magic=0,bool inscription=false)
         {
             if(victim.hp<=0)return;
+            bool attackHit=form!=null;
+            if(attackHit&&Modifier(sourceCell,UpgradeStat.OpeningShot)>0&&openingHits.Add(((long)sourceCell<<32)|(uint)victim.id))amount=Mathf.RoundToInt(amount*(1+Modifier(sourceCell,UpgradeStat.OpeningShot)));
+            if(enemyMarks.TryGetValue(victim.id,out var mark)&&mark.remaining>0)amount=Mathf.RoundToInt(amount*(1+mark.bonus)*(1+Modifier(sourceCell,UpgradeStat.MarkedDamage)));
+            if(attackHit&&Modifier(sourceCell,UpgradeStat.Mark)>0)enemyMarks[victim.id]=(Progression.shardUpgrades.definitions.First(d=>d.id=="holy_mark").duration*(1+Modifier(sourceCell,UpgradeStat.EffectDuration)),Modifier(sourceCell,UpgradeStat.Mark));
             amount=Mathf.RoundToInt(amount*IlluminationDamageMultiplier(victim.position,sourceCell));
-            if(form!=null&&form.slowMultiplier<1){victim.slowMultiplier=victim.slowRemaining>0?Mathf.Min(victim.slowMultiplier,form.slowMultiplier):form.slowMultiplier;victim.slowRemaining=Mathf.Max(victim.slowRemaining,form.slowDuration);}
+            if(form!=null&&form.slowMultiplier<1)
+            {
+                float slow=Mathf.Clamp(1-(1-form.slowMultiplier)*(1+Modifier(sourceCell,UpgradeStat.EffectStrength)),.05f,1);
+                victim.slowMultiplier=victim.slowRemaining>0?Mathf.Min(victim.slowMultiplier,slow):slow;
+                victim.slowRemaining=Mathf.Max(victim.slowRemaining,form.slowDuration*(1+Modifier(sourceCell,UpgradeStat.EffectDuration)));
+            }
+            if(form?.trait==3||attackHit&&Modifier(sourceCell,UpgradeStat.PoisonDamage)>0)ApplyPoison(victim,amount,sourceCell);
+            if(attackHit&&Modifier(sourceCell,UpgradeStat.BurnDamage)>0)ApplyPoison(victim,amount,sourceCell,true);
+            if(amount>0&&victim.hp-amount<=victim.maxHp*Mathf.Clamp01(Modifier(sourceCell,UpgradeStat.Execute)))amount=victim.hp;
+            int runesBefore=victim.runes.Count;
+            RuneMark rune=null;
+            if((form??Progression.Find(TowerKinds[sourceCell]))?.trait!=2&&amount>0&&victim.runes.Count>0){rune=victim.runes[0];victim.runes.RemoveAt(0);}
+            DealTowerDamage(victim,amount,sourceCell,false,runesBefore);
+            // Direct magic damage bypasses Damage(), so Rune damage cannot consume another Rune.
+            if(rune!=null&&victim.hp>0)DealTowerDamage(victim,rune.damage,sourceCell,false,runesBefore);
+            if(magic>0&&victim.hp>0)DealTowerDamage(victim,magic,sourceCell,false,runesBefore);
+            if(inscription&&victim.hp>0)InscribeRune(victim,sourceCell);
+        }
+        private void DealTowerDamage(SimMinion victim,int amount,int sourceCell,bool corruption=false,int runesBefore=0)
+        {
+            if(victim.hp<=0||amount<=0)return;
             int applied=Mathf.Min(victim.hp,amount);
             victim.hp=Mathf.Max(0,victim.hp-amount);
+            if(!corruption&&applied>0&&victim.hp>0)ApplyCorruption(victim,sourceCell);
+            if(victim.hp==0&&Math.Max(runesBefore,victim.runes.Count)>0&&Modifier(sourceCell,UpgradeStat.SpellResonance)>0)
+            {var state=UpgradeStates[sourceCell];state.resonanceStored++;state.resonanceCollected++;state.resonanceOrigin=victim.position;}
             if(applied>0)TowerDamageApplied?.Invoke(sourceCell,applied,victim.hp==0);
-            if(victim.hp==0){if(RecentKills.Count==FeedbackCapacity)RecentKills.RemoveAt(0);RecentKills.Add(new KillFeedback{sequence=++killFeedbackSequence,amount=victim.killGold,position=victim.position,size=victim.visualScale});Gold+=victim.killGold;Emit("kill",victim.attacker<0?"computer":"player",victim.killGold,victim);}
+            if(victim.hp==0){enemyMarks.Remove(victim.id);openingHits.RemoveWhere(key=>(uint)key==(uint)victim.id);UpgradeStates[sourceCell].killSpeedRemaining=Progression.shardUpgrades.definitions.FirstOrDefault(d=>d.id=="bloodlust")?.duration??3;
+            if(RecentKills.Count==FeedbackCapacity)RecentKills.RemoveAt(0);RecentKills.Add(new KillFeedback{sequence=++killFeedbackSequence,amount=victim.killGold,position=victim.position,size=victim.visualScale});Gold+=victim.killGold;Emit("kill",victim.attacker<0?"computer":"player",victim.killGold,victim);}
         }
     }
     public sealed class MatchEngine
@@ -382,6 +553,22 @@ namespace ValleyTD.Match
         public readonly MatchRules Rules;
         public readonly BoardSimulation[] Boards;
         public readonly bool[] Bots;
+        // A null mask preserves standalone callers. Network peers only step owned boards.
+        public bool[] SimulatedBoards { get; set; }
+        public bool Simulates(int board)=>SimulatedBoards==null||SimulatedBoards[board];
+        public event Action<int,string,int,float> SummonDispatched;
+        public event Action<int,PortalTraveller> UnitEscaped;
+        public void ReceiveSummon(int target,int attacker,string monsterId,int round,float multiplier)
+        {
+            if(Simulates(target)&&!Boards[target].Eliminated)
+                Boards[target].Spawn(++minionId,attacker,multiplier,monsterId,round,true,true);
+        }
+        public void ReceiveTraveller(int target,PortalTraveller unit)
+        {
+            if(!Simulates(target)||Boards[target].Eliminated)return;
+            var continued=Boards[target].Spawn(++minionId,unit.attacker,monsterId:unit.monsterId,round:unit.spawnRound,healthOverride:unit.maxHp,speedOverride:unit.speed,visualScale:unit.visualScale);
+            continued.hp=unit.hp;continued.killGold=unit.killGold;continued.leakDamage=unit.leakDamage;continued.slowMultiplier=unit.slowMultiplier;continued.slowRemaining=unit.slowRemaining;
+        }
         public readonly PhaseClock Clock;
         public int[] Targets { get; private set; }
         public int TotalSpawned=>Boards.Sum(b=>b.Spawned);
@@ -397,7 +584,7 @@ namespace ValleyTD.Match
         private float combatElapsed;
         public MatchEngine(BoardDefinition definition,bool[] bots,MatchRules settings,MonsterCatalog catalog=null,int startRound=1)
         {
-            if(bots==null||bots.Length<1||bots.Length>8)throw new ArgumentException("Matches need 1 to 8 players.");
+            if(bots==null||bots.Length<1||bots.Length>6)throw new ArgumentException("Matches need 1 to 6 players.");
             Rules=settings.Copy();Rules.Validate();Bots=(bool[])bots.Clone();planner=new PortalRingPlanner(Rules.seed);Targets=bots.Length==1?new[]{-1}:planner.Next(bots.Length);
             this.catalog=catalog;
             if(Rules.waves.enabled&&catalog==null)throw new ArgumentException("Budgeted waves require a catalog.");
@@ -405,15 +592,21 @@ namespace ValleyTD.Match
             if(!waveTypes.Contains("orc"))throw new ArgumentException("Catalog must contain orc for the existing summon action.");
             Boards=new BoardSimulation[bots.Length];agents=new BotAgent[bots.Length];
             for(int i=0;i<bots.Length;i++){Boards[i]=new BoardSimulation(definition,Rules,unchecked(Rules.seed+i*7919),catalog){BoardId=i,CurrentRound=startRound-1,IgnoreZeroLives=Rules.keepPlayersAliveForTesting||Rules.keepBotsAliveForTesting&&bots[i],RelayEscapes=bots.Length>1};if(bots[i])agents[i]=new BotAgent(unchecked(Rules.seed+i*3571));}
+            int paidRound=startRound-1;
+            foreach(var b in Boards)b.AddIncome(b.Income);
             Clock=new PhaseClock(Rules,startRound);UpdateSpawnWindow();Clock.Changed+=phase=>
             {
                 UpdateSpawnWindow();
                 if(definition.Portals.Length==6&&phase==RoundPhase.PortalRotation)RotateTargets();
                 foreach(var b in Boards){b.CurrentRound=Clock.Round;b.EventTime=Clock.Elapsed;}
 
-                if(phase==RoundPhase.Rest)
+                if(Clock.Round!=paidRound)
+                {
+                    paidRound=Clock.Round;
                     foreach(var b in Boards)if(!b.Eliminated&&(b.Lives>0||b.IgnoreZeroLives))b.AddIncome(b.Income);
-                if(phase==RoundPhase.Combat)foreach(var b in Boards){b.WaveTimer=0;b.WaveSpawnIndex=0;b.PlannedSendTimer=0;b.PlannedSendInterval=Rules.combatSeconds/Math.Max(1,b.SavedSummons);}
+                }
+                if(phase==RoundPhase.Rest)foreach(var b in Boards)b.ResetUpgradeCombat();
+                if(phase==RoundPhase.Combat)foreach(var b in Boards){b.ResetUpgradeCombat();b.WaveTimer=0;b.WaveSpawnIndex=0;b.PlannedSendTimer=0;b.PlannedSendInterval=Rules.combatSeconds/Math.Max(1,b.SavedSummons);}
                 if(phase==RoundPhase.Combat)
                 {
                     combatElapsed=0;plannedSpawn=0;var entry=Clock.Entry;
@@ -463,22 +656,34 @@ namespace ValleyTD.Match
         public float OrcMultiplier=>Mathf.Pow(1f+Rules.orcGrowthPerRound,Mathf.Max(0,Clock.Round-1));
         public void EnableBot(int player)
         {
-            if(player<0||player>=Boards.Length)return;Bots[player]=true;Boards[player].IgnoreZeroLives=Rules.keepPlayersAliveForTesting||Rules.keepBotsAliveForTesting;
+            if(player<0||player>=Boards.Length)return;if(SimulatedBoards!=null)SimulatedBoards[player]=true;Bots[player]=true;Boards[player].IgnoreZeroLives=Rules.keepPlayersAliveForTesting||Rules.keepBotsAliveForTesting;
+            foreach(var minion in Boards[player].Minions)minionId=Math.Max(minionId,minion.id);
             if(agents[player]==null)agents[player]=new BotAgent(unchecked(Rules.seed+player*3571));
         }
         public bool Execute(int player,PlayerCommand command)
         {
             if(Finished||player<0||player>=Boards.Length||command==null||Boards[player].Eliminated||Boards[player].Lives<=0&&!Boards[player].IgnoreZeroLives)return false;var board=Boards[player];
+            if(command.kind==CommandKind.SetShopPlacement)
+            {
+                bool active=command.count!=0;
+                if(active&&(!CanBuild||board.GiftBlocking||board.PendingHexPiece>=0))return false;
+                board.SetShopPlacement(active);return true;
+            }
             if(board.GiftBlocking&&command.kind!=CommandKind.OpenGift&&command.kind!=CommandKind.PlaceHexPiece&&command.kind!=CommandKind.ChooseGiftPiece)return false;
             if(board.PendingHexPiece>=0&&command.kind!=CommandKind.PlaceHexPiece&&command.kind!=CommandKind.ReturnHexPiece)return false;
             switch(command.kind)
             {
                 case CommandKind.BuyPlaceNormalHex:return CanBuild&&board.BuyPlaceNormalHex(board.Definition.Index(command.x,command.y));
+                case CommandKind.DestroyHex:return CanBuild&&board.Trash(board.Definition.Index(command.x,command.y));
                 case CommandKind.BuyNormalHex:return CanBuild&&board.BuyNormalHex();
                 case CommandKind.PlaceInventoryItem:return CanBuild&&board.PlaceInventory(command.offer,board.Definition.Index(command.x,command.y));
                 case CommandKind.ChooseGiftPiece:return CanBuild&&board.ChooseGiftPiece(command.offer);
                 case CommandKind.Buy:return CanBuild&&board.Buy(command.offer,board.Definition.Index(command.x,command.y));
-                case CommandKind.Upgrade:return CanBuild&&board.Upgrade(board.Definition.Index(command.x,command.y),command.offer);
+                case CommandKind.MovePlacedObject:return CanBuild&&board.MovePlacedObject(board.Definition.Index(command.x,command.y),command.offer);
+                case CommandKind.DestroyTower:return CanBuild&&board.DestroyTower(board.Definition.Index(command.x,command.y));
+                case CommandKind.Upgrade:return false; // Retired direct upgrade command.
+                case CommandKind.BeginShardUpgrade:return CanBuild&&board.BeginShardUpgrade(board.Definition.Index(command.x,command.y),command.offer);
+                case CommandKind.ChooseShardUpgrade:return CanBuild&&board.ChooseShardUpgrade(board.Definition.Index(command.x,command.y),command.offer,command.count);
                 case CommandKind.Refresh:return CanBuild&&board.Refresh();
                 case CommandKind.StoreHexPiece:return CanBuild&&board.StoreHexPiece(command.offer);
                 case CommandKind.EquipHexPiece:return CanBuild&&board.EquipHexPiece(command.offer);
@@ -488,18 +693,27 @@ namespace ValleyTD.Match
                 case CommandKind.OpenHexBox:return CanBuild&&board.OpenHexBox();
                 case CommandKind.ChooseHexPiece:return CanBuild&&board.ChooseHexPiece(command.offer);
                 case CommandKind.PlaceHexPiece:return CanBuild&&board.PlaceHexPiece(board.Definition.Index(command.x,command.y));
+                case CommandKind.RefreshMinions:
+                    if(!CanBuild||board.Gold<Rules.refreshPrice||board.Eliminated)return false;
+                    board.Gold-=Rules.refreshPrice;RollMinions(board);return true;
                 case CommandKind.Summon:
-                    if(!CanBuild||Clock.Phase!=RoundPhase.Combat||Rules.waves.useStages&&Clock.Entry.kind!=StageRoundKind.Attack&&Clock.Entry.kind!=StageRoundKind.Boss||command.count<1||command.count>20||board.Queued>1000-command.count)return false;
+                    if(!CanBuild||!(Clock.Phase==RoundPhase.Build||Clock.Phase==RoundPhase.Rest||Clock.Phase==RoundPhase.Combat&&(!Rules.waves.useStages||Clock.Entry.kind==StageRoundKind.Attack||Clock.Entry.kind==StageRoundKind.Boss))||command.count<1||command.count>20||board.Queued>1000-command.count)return false;
                     string monsterId=string.IsNullOrEmpty(command.monsterId)?"orc":command.monsterId;
-                    if(!waveTypes.Contains(monsterId))return false;
+                    if(board.MinionOffers.Length==0)RollMinions(board);
+                    if(!waveTypes.Contains(monsterId)||board.StockFor(monsterId)<command.count)return false;
                     int target=Boards.Length==1?player:Targets[player];
                     if(target<0||Boards[target].Eliminated||Boards[target].Lives<=0&&!Boards[target].IgnoreZeroLives)return false;
                     var offer=SummonOffer(monsterId);
-                    if(!offer.enabled||Clock.Round<offer.unlockWave||(long)offer.price*command.count>board.Gold||(long)board.Income+(long)offer.incomeGain*command.count>int.MaxValue)return false;
+                    if(!offer.enabled||(Clock.Phase==RoundPhase.Build||Clock.Phase==RoundPhase.Rest?Clock.Round+1:Clock.Round)<offer.unlockWave||(long)offer.price*command.count>board.Gold||(long)board.Income+(long)offer.incomeGain*command.count>int.MaxValue)return false;
                     bool combat=Clock.Phase==RoundPhase.Combat;
-                    board.PaySummon(offer.price,command.count,monsterId,combat,target,offer.incomeGain);return true;
+                    board.PaySummon(offer.price,command.count,monsterId,combat,combat?target:-1,offer.incomeGain);return true;
                 default:return false;
             }
+        }
+        private void RollMinions(BoardSimulation board)
+        {
+            int round=Clock.Phase==RoundPhase.Build||Clock.Phase==RoundPhase.Rest?Clock.Round+1:Clock.Round;
+            board.RollMinions(waveTypes.Where(id=>{var offer=SummonOffer(id);return offer.enabled&&offer.unlockWave<=round;}).ToArray());
         }
         public MultiplayerMonsterOffer SummonOffer(string id)
         {
@@ -514,8 +728,14 @@ namespace ValleyTD.Match
         private void Dispatch(BoardSimulation board,bool priority,float multiplier)
         {
             var order=board.TakeSummon();
+            if(order.target<0)order.target=Boards.Length==1?board.BoardId:Targets[board.BoardId];
+            int steps=0;
+            while(order.target>=0&&Boards[order.target].Eliminated&&steps++<Boards.Length)order.target=Targets[order.target];
             if(order.target>=0&&!Boards[order.target].Eliminated&&(Boards[order.target].Lives>0||Boards[order.target].IgnoreZeroLives))
-                Boards[order.target].Spawn(++minionId,board.BoardId,multiplier,order.monsterId,Clock.Round,priority,true);
+            {
+                if(Simulates(order.target))Boards[order.target].Spawn(++minionId,board.BoardId,multiplier,order.monsterId,Clock.Round,priority,true);
+                else SummonDispatched?.Invoke(board.BoardId,order.monsterId,Clock.Round,multiplier);
+            }
         }
         public void Tick(float dt)
         {
@@ -536,6 +756,8 @@ namespace ValleyTD.Match
             for(int i=0;i<Boards.Length;i++)
             {
                 var board=Boards[i];
+                if(!Simulates(i))continue;
+                board.TickShop(dt);
                 board.CurrentRound=Clock.Round;board.EventTime=Clock.Elapsed;
                 if(!board.Eliminated&&agents[i]!=null){board.BotTimer-=dt;if(board.BotTimer<=0){board.BotTimer=Rules.botThinkSeconds;agents[i].Think(this,i);}}
                 if(!pauseCombat&&(Clock.Phase==RoundPhase.Combat||previousPhase==RoundPhase.Combat))
@@ -554,12 +776,13 @@ namespace ValleyTD.Match
                     }
                 }
             }
-            if(!pauseCombat)foreach(var board in Boards)if(!board.Eliminated)board.Tick(dt);
+            if(!pauseCombat)foreach(var board in Boards)if(Simulates(board.BoardId)&&!board.Eliminated)board.Tick(dt);
             if(Rules.waves.useStages&&(Clock.Complete||Boards.All(b=>b.Eliminated||b.Lives<=0&&!b.IgnoreZeroLives)))
             {foreach(var board in Boards)if(board.Lives<=0&&!board.Eliminated&&!board.IgnoreZeroLives)board.Eliminate();Finished=true;Winner=Clock.Complete?Enumerable.Range(0,Boards.Length).Where(i=>!Boards[i].Eliminated&&(Boards[i].Lives>0||Boards[i].IgnoreZeroLives)).OrderByDescending(i=>Boards[i].Lives).ThenByDescending(i=>Boards[i].Gold).ThenBy(i=>i).DefaultIfEmpty(-1).First():-1;}
             if(Boards.Length>1)
             {
                 foreach(var board in Boards)if(!board.Eliminated&&board.Lives<=0&&!board.IgnoreZeroLives)board.Eliminate();
+                RemoveEliminatedTargets();
                 var survivors=Enumerable.Range(0,Boards.Length).Where(i=>!Boards[i].Eliminated).ToArray();
                 if(survivors.Length<=1){Finished=true;Winner=survivors.Length==1?survivors[0]:-1;}
             }
@@ -578,12 +801,29 @@ namespace ValleyTD.Match
                     if(target>=0&&target!=source.BoardId&&!Boards[target].Eliminated)
                         foreach(var unit in source.EscapedUnits)
                         {
-                            var continued=Boards[target].Spawn(++minionId,unit.attacker,monsterId:unit.monsterId,round:unit.spawnRound,healthOverride:unit.maxHp,speedOverride:unit.speed,visualScale:unit.visualScale);
-                            continued.hp=unit.hp;continued.killGold=unit.killGold;continued.leakDamage=unit.leakDamage;continued.slowMultiplier=unit.slowMultiplier;continued.slowRemaining=unit.slowRemaining;
+                            if(Simulates(target))ReceiveTraveller(target,unit);
+                            else UnitEscaped?.Invoke(source.BoardId,unit);
                         }
                 }
                 source.EscapedUnits.Clear();
             }
+        }
+        private void RemoveEliminatedTargets()
+        {
+            bool changed=false;var next=(int[])Targets.Clone();
+            for(int i=0;i<Boards.Length;i++)
+            {
+                int target=Targets[i],steps=0;
+                while(target>=0&&Boards[target].Eliminated&&steps++<Boards.Length)target=Targets[target];
+                next[i]=Boards[i].Eliminated||target==i||steps>=Boards.Length?-1:target;
+                changed|=next[i]!=Targets[i];
+            }
+            if(changed){Targets=next;UpdatePortalRoutes();}
+        }
+        public void SynchronizeTargets(int[] targets)
+        {
+            if(targets==null||targets.Length!=Boards.Length||Targets.SequenceEqual(targets))return;
+            Targets=(int[])targets.Clone();UpdatePortalRoutes();
         }
         private float SecondsUntilNextAttack()
         {
@@ -591,24 +831,25 @@ namespace ValleyTD.Match
             if(!Rules.waves.useStages)return Clock.Phase==RoundPhase.Combat?0:Clock.Remaining+(Clock.Phase==RoundPhase.PortalRotation?0:Rules.rotationSeconds);
             if(Clock.Phase==RoundPhase.Combat&&(Clock.Entry.kind==StageRoundKind.Attack||Clock.Entry.kind==StageRoundKind.Boss))return 0;
             float seconds=Clock.Remaining;
-            if(Clock.Phase!=RoundPhase.Build&&Clock.Phase!=RoundPhase.Rest)seconds+=Clock.Entry.buildSeconds;
+            if(Clock.Phase!=RoundPhase.Build&&Clock.Phase!=RoundPhase.Rest)seconds+=Clock.PreparationAfter(Clock.Round);
             for(int round=Clock.Round+1;round<=Rules.waves.TotalRounds;round++)
             {
                 var entry=Rules.waves.RoundAt(round);
                 if(entry.kind==StageRoundKind.Attack||entry.kind==StageRoundKind.Boss)return seconds;
-                seconds+=entry.seconds+entry.buildSeconds;
+                seconds+=entry.seconds+Clock.PreparationAfter(round);
             }
             return 0;
         }
         public MatchSummary Summary(string matchId)
         {
+            foreach(var board in Boards)if(board.MinionOffers.Length==0)RollMinions(board);
             var orcOffer=SummonOffer("orc");
             return new MatchSummary{completedStages=Clock.Complete,finished=Finished,winner=Winner,summonIncomeGain=orcOffer.incomeGain,staged=Rules.waves.useStages,stage=Rules.waves.StageNumber(Math.Max(1,Clock.Round)),stageSlot=Rules.waves.StageSlot(Math.Max(1,Clock.Round)),stageRounds=Rules.waves.useStages&&Clock.Round==0?new[]{StageRoundKind.Gift}:Rules.waves.useStages?Rules.waves.stages[Rules.waves.StageNumber(Math.Max(1,Clock.Round))-1].rounds.Select(r=>r.kind).ToArray():null,roundKind=Clock.Entry?.kind??StageRoundKind.Attack,matchId=matchId,phaseDuration=Clock.Duration,stageName=Rules.waves.useStages?Rules.waves.stages[Rules.waves.StageNumber(Math.Max(1,Clock.Round))-1].name:null,phase=Clock.Phase,round=Clock.Round,remaining=Clock.Remaining,elapsed=Clock.Elapsed,
                 secondsUntilSummon=SecondsUntilNextAttack(),
                 summonHealthScale=Rules.waves.enabled&&Rules.waves.useProgression?WavePlanner.ProgressionHealthScale(Rules.waves,Clock.Phase==RoundPhase.Build||Clock.Phase==RoundPhase.Rest?Clock.Round+1:Clock.Round):1,
                 summonSpeedScale=Rules.waves.enabled&&Rules.waves.useProgression?WavePlanner.ProgressionSpeedScale(Rules.waves,Clock.Phase==RoundPhase.Build||Clock.Phase==RoundPhase.Rest?Clock.Round+1:Clock.Round):1,
                 maxLives=Rules.startingLives,towerPrice=Rules.towerPrice,raisePrice=Rules.raisePrice,refreshPrice=Rules.refreshPrice,summonPrice=orcOffer.price,
-                players=Boards.Select((b,i)=>new PlayerSummary{incomePayments=b.IncomePayments,lastIncomePayment=b.LastIncomePayment,summonPurchases=b.SummonPurchases,lastPurchasedMonster=b.LastPurchasedMonster,id=i,name=Bots[i]?"Bot "+(i+1):"Player "+(i+1),bot=Bots[i],eliminated=b.Eliminated,income=b.Income,gold=b.Gold,lives=b.Lives,target=Targets[i],
+                players=Boards.Select((b,i)=>new PlayerSummary{minionOffers=(string[])b.MinionOffers.Clone(),minionStock=(int[])b.MinionStock.Clone(),hexPlacements=b.HexPlacements,incomePayments=b.IncomePayments,lastIncomePayment=b.LastIncomePayment,summonPurchases=b.SummonPurchases,lastPurchasedMonster=b.LastPurchasedMonster,id=i,name=Bots[i]?"Bot "+(i+1):"Player "+(i+1),bot=Bots[i],eliminated=b.Eliminated,income=b.Income,gold=b.Gold,lives=b.Lives,target=Targets[i],
                     incomingPortal=b.IncomingPortal,outgoingPortal=b.OutgoingPortal,incoming=Array.IndexOf(Targets,i),queued=b.Queued,towers=b.Towers.Count(t=>t),minions=b.Minions.Count,pendingSpawns=b.PendingSpawns,justicarAffinity=b.JusticarAffinity,unlockedJusticarAffinity=b.UnlockedJusticarAffinity}).ToArray()};
         }
     }

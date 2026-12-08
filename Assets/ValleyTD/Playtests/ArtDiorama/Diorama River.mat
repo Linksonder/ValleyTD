@@ -1,0 +1,70 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!21 &2100000
+Material:
+  serializedVersion: 8
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_Name: Diorama River
+  m_Shader: {fileID: 4800000, guid: 037c9bedf4c34f8589bcd7c8a088ee2f, type: 3}
+  m_Parent: {fileID: 0}
+  m_ModifiedSerializedProperties: 0
+  m_ValidKeywords: []
+  m_InvalidKeywords: []
+  m_LightmapFlags: 4
+  m_EnableInstancingVariants: 0
+  m_DoubleSidedGI: 0
+  m_CustomRenderQueue: -1
+  stringTagMap: {}
+  disabledShaderPasses: []
+  m_LockedProperties: 
+  m_SavedProperties:
+    serializedVersion: 3
+    m_TexEnvs:
+    - _NoiseA:
+        m_Texture: {fileID: 2800000, guid: ff6a8fbd1ac74404a07f8a33f09a6d28, type: 3}
+        m_Scale: {x: 1, y: 1}
+        m_Offset: {x: 0, y: 0}
+    - _NoiseB:
+        m_Texture: {fileID: 2800000, guid: 3bbcdf79f6b741cc9af85328f58a318b, type: 3}
+        m_Scale: {x: 1, y: 1}
+        m_Offset: {x: 0, y: 0}
+    m_Ints: []
+    m_Floats:
+    - _Speed: 0.23
+    - _NoiseScaleA: 0.12
+    - _NoiseScaleB: 0.19
+    - _NoiseSpeedA: 0.08
+    - _NoiseSpeedB: 0.055
+    - _Distortion: 0.45
+    - _RippleScale: 0.48
+    - _RippleSpeed: 0.12
+    - _RippleStrength: 0.32
+    - _CausticWidth: 0.055
+    - _CausticBody: 0.28
+    - _WaveSeparation: 0.25
+    - _WaveCoverage: 0.6
+    - _WaveDensity: 1.3
+    - _DirectionVariety: 0.45
+    - _ShoreBreakup: 0.8
+    - _ShoreWidth: 0.36
+    - _ShoreStrength: 0.4
+    - _FoamWidth: 0.065
+    - _FoamSoftness: 0.025
+    - _FoamDistortion: 0.065
+    - _FoamCoverage: 0.58
+    - _FoamOpacity: 0.72
+    - _FoamWaveBands: 0.8
+    - _ShadowStrength: 0.28
+    m_Colors:
+    - _DeepColor: {r: 0.054999977, g: 0.30999997, b: 0.37999994, a: 1}
+    - _FoamColor: {r: 0.94, g: 0.98, b: 0.97, a: 1}
+    - _ShallowColor: {r: 0.19999996, g: 0.61, b: 0.63, a: 1}
+    - _RippleColor: {r: 0.12, g: 0.52, b: 0.60, a: 1}
+    - _CausticStretch: {r: 0.8, g: 1.15, b: 0, a: 0}
+    - _FlowA: {r: 0.8, g: -0.6, b: 0, a: 0}
+    - _FlowB: {r: -0.5, g: -0.85, b: 0, a: 0}
+  m_BuildTextureStacks: []
+  m_AllowLocking: 1

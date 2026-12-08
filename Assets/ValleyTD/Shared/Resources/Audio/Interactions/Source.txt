@@ -1,0 +1,8 @@
+Source: Essential UI Sound Effects 150 Free Interface SFX by Willosuna.
+Imported from the downloaded Unity Asset Store package. Governed by its Asset Store license.
+Select: select_01.wav; Place: drop_01.wav; Upgrade: unlock_01.wav; Remove: close_01.wav; Deny: deny_01.wav.
+Gift: reward_01.wav; Phase: notify_01.wav.
+Coin: coin_01.wav.
+Countdown: alert_01.wav; RoundEnd: confirm_01.wav.
+
+HexPlace, Summon, CountdownPing, CountdownPong: original synthesized cues authored for Valley TD.

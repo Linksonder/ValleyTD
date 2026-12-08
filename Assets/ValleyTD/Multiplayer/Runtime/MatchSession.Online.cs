@@ -190,20 +190,25 @@ public sealed partial class MatchSession
     private void DrawOnlineMenu()
     {
         GUI.enabled=!onlineBusy&&!returnPending;
-        SelectableMenuText("ONLINE",bodyStyle);
-        SelectableMenuText("Game name",bodyStyle);onlineName=GUILayout.TextField(onlineName,40,fieldStyle);
+        MenuSection("HOST A GAME","Create a public game or share its join code with a friend.");
+        GUILayout.Label("Game name",hintStyle);GUI.SetNextControlName("Online game name");onlineName=GUILayout.TextField(onlineName,40,fieldStyle);
         if(GUILayout.Button("Host online game",buttonStyle))_=HostOnlineAsync();
         GUI.enabled=!onlineBusy&&!returnPending;
-        GUILayout.BeginHorizontal();onlineCode=GUILayout.TextField(onlineCode,12,fieldStyle);
-        if(GUILayout.Button("Join code",buttonStyle))_=JoinOnlineAsync(onlineCode,true);
+        MenuSection("JOIN A FRIEND","Enter the join code shared by the host.");
+        GUILayout.BeginHorizontal();GUI.SetNextControlName("Join code");onlineCode=GUILayout.TextField(onlineCode,12,fieldStyle);
+        GUI.enabled=!onlineBusy&&!returnPending&&!string.IsNullOrWhiteSpace(onlineCode);
+        if(GUILayout.Button("Join game",buttonStyle,GUILayout.Width(130)))_=JoinOnlineAsync(onlineCode.Trim(),true);
         GUILayout.EndHorizontal();
+        MenuSection("PUBLIC GAMES");
         GUI.enabled=!onlineBusy&&!returnPending&&Time.unscaledTime>=nextOnlineQuery;
-        if(GUILayout.Button("Find / refresh online games",buttonStyle))_=RefreshOnlineGamesAsync();
+        if(GUILayout.Button("Refresh game list",buttonStyle))_=RefreshOnlineGamesAsync();
         GUI.enabled=!onlineBusy&&!returnPending;
         foreach(var game in onlineGames)
         {
             string players=game.Properties!=null&&game.Properties.TryGetValue(OnlinePlayers,out var count)?count.Value:(game.MaxPlayers-game.AvailableSlots).ToString();
-            if(GUILayout.Button(game.Name+"   "+players+" / "+Capacity+"   Join",buttonStyle))_=JoinOnlineAsync(game.Id);
+            GUILayout.BeginHorizontal();GUILayout.BeginVertical();GUILayout.Label(game.Name,bodyStyle);GUILayout.Label(players+" / "+game.MaxPlayers+" players",hintStyle);GUILayout.EndVertical();
+            if(GUILayout.Button("Join",buttonStyle,GUILayout.Width(80)))_=JoinOnlineAsync(game.Id);
+            GUILayout.EndHorizontal();GUILayout.Space(5);
             GUI.enabled=!onlineBusy&&!returnPending;
         }
         if(!string.IsNullOrEmpty(onlineContinuation))
@@ -212,7 +217,6 @@ public sealed partial class MatchSession
             if(GUILayout.Button("More online games",buttonStyle))_=RefreshOnlineGamesAsync(true);
         }
         GUI.enabled=!onlineBusy&&!returnPending;
-        GUILayout.Space(10);SelectableMenuText("LAN / PRACTICE",bodyStyle);
     }
 
     private void DrawOnlineLobby()
@@ -221,7 +225,7 @@ public sealed partial class MatchSession
         if(onlineSession!=null)
         {
             SelectableMenuText("Online: "+onlineSession.Name+" · Join code: "+onlineSession.Code,bodyStyle);
-            if(GUILayout.Button("Copy join code"))GUIUtility.systemCopyBuffer=onlineSession.Code;
+            if(GUILayout.Button("Copy join code",buttonStyle))GUIUtility.systemCopyBuffer=onlineSession.Code;
         }
         SelectableMenuText("The host must stay connected. Leaving as host ends the match.",bodyStyle);
         if(!string.IsNullOrEmpty(onlineNotice))SelectableMenuText(onlineNotice,bodyStyle);

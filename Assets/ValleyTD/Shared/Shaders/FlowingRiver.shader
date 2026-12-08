@@ -3,6 +3,7 @@ Shader "Tower Defense/Flowing River"
     Properties
     {
         [HideInInspector] _BoardFade ("Board opacity", Float) = 1
+        [HideInInspector] _ShoreLocal ("Local shoreline coordinates", Float) = 0
         [HideInInspector] _SrcBlend ("Source blend", Float) = 1
         [HideInInspector] _DstBlend ("Destination blend", Float) = 0
         [HideInInspector] _ZWrite ("Depth write", Float) = 1
@@ -38,6 +39,7 @@ Shader "Tower Defense/Flowing River"
         _FoamDistortion("Foam distortion (world units)", Range(0,0.25)) = 0.055
         _FoamCoverage("Foam coverage", Range(0,1)) = 0.65
         _FoamOpacity("Foam opacity", Range(0,1)) = 0.55
+        _FoamWaveBands("Broken shore wave bands", Range(0,1)) = 0
         _ShadowStrength("Received shadow strength", Range(0,1)) = 0.28
         [HideInInspector] _ShoreMask("Grid shore distance", 2D) = "white" {}
         [HideInInspector] _ShoreBounds("Shore world bounds", Vector) = (0,0,1,1)
@@ -66,6 +68,8 @@ Shader "Tower Defense/Flowing River"
             TEXTURE2D(_ShoreMask); SAMPLER(sampler_ShoreMask);
             CBUFFER_START(UnityPerMaterial)
                 float _BoardFade;
+                float _ShoreLocal;
+                float4x4 _ShoreWorldToLocal;
                 half4 _DeepColor, _ShallowColor, _RippleColor, _FoamColor;
                 float4 _FlowA, _FlowB, _ShoreBounds, _CausticStretch;
                 float _NoiseScaleA, _NoiseScaleB, _NoiseSpeedA, _NoiseSpeedB, _Speed;
@@ -73,7 +77,7 @@ Shader "Tower Defense/Flowing River"
                 float _CausticWidth, _CausticBody, _WaveSeparation, _WaveCoverage;
                 float _WaveDensity, _DirectionVariety, _ShoreBreakup;
                 float _ShoreWidth, _ShoreStrength, _FoamWidth, _FoamSoftness, _FoamDistortion, _FoamCoverage, _FoamOpacity;
-                float _ShadowStrength, _ShoreDistanceRange;
+                float _ShadowStrength, _ShoreDistanceRange, _FoamWaveBands;
             CBUFFER_END
             struct Attributes { float4 positionOS:POSITION; UNITY_VERTEX_INPUT_INSTANCE_ID };
             struct Varyings { float4 positionCS:SV_POSITION; float3 positionWS:TEXCOORD0; half fog:TEXCOORD1; UNITY_VERTEX_INPUT_INSTANCE_ID UNITY_VERTEX_OUTPUT_STEREO };
@@ -138,7 +142,8 @@ Shader "Tower Defense/Flowing River"
                 cellUV+=_FlowA.xy*t*_RippleSpeed;
                 float caustic=Wavelets(cellUV)*lerp(.7,1,saturate((a.x+b.y)*.5));
                 half3 colour=lerp(_DeepColor.rgb,_RippleColor.rgb,saturate(caustic*_RippleStrength));
-                float2 shoreUV=(p-_ShoreBounds.xy)*_ShoreBounds.zw;
+                float2 shorePosition=_ShoreLocal>.5?mul(_ShoreWorldToLocal,float4(input.positionWS,1)).xz:p;
+                float2 shoreUV=(shorePosition-_ShoreBounds.xy)*_ShoreBounds.zw;
                 float distance=SAMPLE_TEXTURE2D(_ShoreMask,sampler_ShoreMask,shoreUV).r*_ShoreDistanceRange;
                 float inMask=step(0,shoreUV.x)*step(shoreUV.x,1)*step(0,shoreUV.y)*step(shoreUV.y,1);
                 float coast=CoastNoise(p*3.2+warp*.3);
@@ -153,6 +158,17 @@ Shader "Tower Defense/Flowing River"
                 foam*=1-smoothstep(_FoamWidth+_FoamDistortion,_FoamWidth+_FoamDistortion+.04,distance);
                 float breakup=smoothstep(1-_FoamCoverage-.1,1-_FoamCoverage+.1,lerp((a.x+b.y)*.5,coast,_ShoreBreakup));
                 foam*=breakup*inMask*_FoamOpacity*step(.001,_FoamCoverage);
+                if(_FoamWaveBands>0)
+                {
+                    float coastPhase=p.x*1.1+p.y*.8+coast*2-t*.25;
+                    float bandCentre=.16+sin(coastPhase)*.045;
+                    float bandDistance=abs(distance-bandCentre);
+                    float bandAA=max(fwidth(bandDistance),.012);
+                    float band=1-smoothstep(.018,.035+bandAA,bandDistance);
+                    float bandBreak=smoothstep(.35,.65,CoastNoise(p*2.3+warp*.25+19));
+                    band*=bandBreak*inMask*_FoamOpacity*_FoamWaveBands;
+                    foam=max(foam,band*.7);
+                }
                 colour=lerp(colour,_FoamColor.rgb,saturate(foam));
                 Light sun=GetMainLight(TransformWorldToShadowCoord(input.positionWS));
                 colour*=lerp(1-_ShadowStrength,1,sun.shadowAttenuation);

@@ -11,29 +11,57 @@ using UnityEngine.InputSystem.UI;
 // Card rendering, layout and UI construction for the tower shop.
 public sealed partial class TowerShop
 {
+    private ShopRefreshDial refreshDial;
+    private Text refreshCountdown;
+    private readonly Text[] upgradeBadges=new Text[TowerStats.OfferCount];
+    private int shownShopRevision=-1;
+    private void ObserveShopRevision(int revision)
+    {
+        if(shownShopRevision>=0&&shownShopRevision!=revision)
+            for(int i=0;i<offerAnimationAt.Length;i++)offerAnimationAt[i]=Time.unscaledTime+i*.035f;
+        if(shownShopRevision>=0&&shownShopRevision!=revision&&selected>=0){selected=-1;ClearPlacementHexes();ClearRangeSelection();}
+        shownShopRevision=revision;
+    }
+    private void UpdateShopCountdown()
+    {
+        if(refreshCountdown==null)return;
+        float remaining=liveProgressionBoard?.ShopRefreshRemaining??progressionSnapshot?.shopRefreshRemaining??BoardSimulation.ShopRefreshInterval;
+        refreshCountdown.text="R / "+refreshPrice;
+    }
     private void Refresh()
     {
         if (goldLabel == null) return;
         goldLabel.text = $"GOLD  {Gold}";
         statusLabel.text = selected < 0 ? "Build from shop · Choose an empty raised hex" :
             offers[selected] == ShopItem.RaiseHex ? "Raise a hex +0.5  |  Right-click / Esc to cancel" :
-            "Blue: build · Right-click / Esc cancels";
+            progression.shardUpgrades.Offer((OfferKind)offers[selected])!=null?"Choose a compatible tower · Right-click / Esc cancels":"Blue: build · Right-click / Esc cancels";
         refreshButton.interactable = !HexPlacementRequired && Gold >= refreshPrice && (match == null || match.LocalCanBuild);
-        refreshButton.GetComponentInChildren<Text>(true).text=$"REFRESH / {refreshPrice} GOLD";
+        
         for (int i = 0; i < sold.Length; i++)
         {
             buttons[i].gameObject.SetActive(true);
-            float slot=i;Layout((RectTransform)buttons[i].transform,new Vector2(slot/offers.Length,0),new Vector2((slot+1)/offers.Length,1),new Vector2(3,5),new Vector2(-3,-5));
-            labels[i].text = sold[i] ? "SOLD" : CardTitle(i);
-            bool symbol=offers[i]==ShopItem.HexBox||BoardSimulation.IsShard((OfferKind)offers[i]);
-            if(shopSymbols[i]!=null){shopSymbols[i].gameObject.SetActive(symbol);shopSymbols[i].Kind=offers[i]==ShopItem.HexBox?HudIconKind.Gift:HudIconKind.Crystal;shopSymbols[i].color=sold[i]?Color.gray:offers[i]==ShopItem.HexBox?new Color(1,.82f,.38f):TowerPresentation.TraitColour(BoardSimulation.ShardTrait((OfferKind)offers[i]));shopSymbols[i].SetVerticesDirty();}
+            float slot=i;Layout((RectTransform)buttons[i].transform,new Vector2(.14f+slot*.68f/offers.Length,0),new Vector2(.14f+(slot+1)*.68f/offers.Length,1),new Vector2(3,5),new Vector2(-3,-5));
+            bool affordable=Gold>=GetPrice(i);
+            labels[i].color=sold[i]?Color.gray:affordable?new Color(1,.83f,.38f):new Color(1,.3f,.25f);
+            labels[i].text = sold[i] ? "SOLD" : GetPrice(i).ToString();
+            labels[i].GetComponentInChildren<HudIcon>(true).gameObject.SetActive(!sold[i]);
+            var upgrade=progression.shardUpgrades.Offer((OfferKind)offers[i]);
+            bool symbol=upgrade!=null||offers[i]==ShopItem.HexBox||BoardSimulation.IsShard((OfferKind)offers[i]);
+            if(shopSymbols[i]!=null){shopSymbols[i].gameObject.SetActive(symbol);shopSymbols[i].Kind=offers[i]==ShopItem.HexBox?HudIconKind.Gift:upgrade!=null?UpgradeGlyph(upgrade.modifiers.Length>0?upgrade.modifiers[0].stat:UpgradeStat.Damage):HudIconKind.Crystal;shopSymbols[i].color=sold[i]?Color.gray:offers[i]==ShopItem.HexBox?new Color(1,.82f,.38f):TowerPresentation.TraitColour(upgrade?.shardTraits[0]??BoardSimulation.ShardTrait((OfferKind)offers[i]));shopSymbols[i].SetVerticesDirty();if(upgrade!=null)Layout(shopSymbols[i].rectTransform,new Vector2(.5f,0),new Vector2(.5f,0),new Vector2(-16,55),new Vector2(16,87));}
             cardIcons[i].gameObject.SetActive(!symbol);
             cardIcons[i].sprite=TowerPresentation.Icon((OfferKind)offers[i]);
-            cardIcons[i].color=sold[i]?new Color(.25f,.25f,.25f):CardReady(i)?Color.white:new Color(.4f,.4f,.4f);
+            cardIcons[i].color=sold[i]?new Color(.25f,.25f,.25f):affordable?Color.white:new Color(1,1,1,.45f);
             buttons[i].interactable = CanSelectOffer(i) &&
-                (offers[i]==ShopItem.HexBox || BoardSimulation.IsShard((OfferKind)offers[i]) || offers[i] == ShopItem.RaiseHex || PrefabFor(offers[i]) != null);
+                (upgrade!=null || offers[i]==ShopItem.HexBox || BoardSimulation.IsShard((OfferKind)offers[i]) || offers[i] == ShopItem.RaiseHex || PrefabFor(offers[i]) != null);
+            if(upgradeBadges[i]!=null)
+            {
+                upgradeBadges[i].gameObject.SetActive(upgrade!=null);
+                if(upgrade!=null){upgradeBadges[i].text=upgrade.tier.ToString().ToUpperInvariant()+"\n"+upgrade.name;upgradeBadges[i].color=TowerPresentation.TraitColour(upgrade.shardTraits[0]);}
+            }
+            if(shopSymbols[i]!=null&&!sold[i]&&!affordable){var tint=shopSymbols[i].color;tint.a=.45f;shopSymbols[i].color=tint;}
             var form=progression.Card((OfferKind)offers[i]);
-            buttons[i].GetComponent<Image>().color=sold[i]?new Color(.08f,.1f,.13f):i==selected?new Color(.29f,.39f,.27f):form?.trait==0?new Color(.27f,.23f,.14f):form?.trait==1?new Color(.3f,.12f,.12f):form?.trait==2?new Color(.12f,.22f,.35f):form?.trait==3?new Color(.29f,.12f,.37f):new Color(.2f,.26f,.22f);
+            buttons[i].GetComponent<Image>().color=sold[i]?new Color(0,0,0,.08f):Color.clear;
+            ObserveOfferAnimation(i,(int)offers[i],sold[i]);
         }
         RefreshAffinityUI();
         if(treePanel!=null&&treePanel.activeSelf)UpdateTree();
@@ -53,13 +81,13 @@ public sealed partial class TowerShop
         }
         uiRoot = new GameObject("Tower Shop UI", typeof(Canvas), typeof(CanvasScaler), typeof(GraphicRaycaster));
         uiRoot.transform.SetParent(transform, false);
-        uiRoot.GetComponent<Canvas>().renderMode = RenderMode.ScreenSpaceOverlay;uiRoot.GetComponent<Canvas>().sortingOrder=30;
+        uiRoot.GetComponent<Canvas>().renderMode = RenderMode.ScreenSpaceOverlay;uiRoot.GetComponent<Canvas>().sortingOrder=30;uiRoot.GetComponent<Canvas>().pixelPerfect=true;
         var scaler = uiRoot.GetComponent<CanvasScaler>();
         scaler.uiScaleMode = CanvasScaler.ScaleMode.ScaleWithScreenSize;
         scaler.referenceResolution = new Vector2(1600, 900);
         scaler.matchWidthOrHeight = 0.5f;
-        shopPanel = Panel("Shop", uiRoot.transform, new Color(0.07f, 0.09f, 0.12f, 0.96f));
-        Layout(shopPanel, new Vector2(.5f, 0), new Vector2(.5f, 0), new Vector2(-350, 14), new Vector2(350, 134));
+        shopPanel = Panel("Shop", uiRoot.transform, new Color(.075f,.09f,.045f,.84f));
+        Layout(shopPanel, new Vector2(.5f, 0), new Vector2(.5f, 0), new Vector2(-395, 26), new Vector2(395, 130));
         goldLabel = Label("Gold", shopPanel, 24, TextAnchor.MiddleRight);
         Layout(goldLabel.rectTransform, new Vector2(0.65f, 0.82f), new Vector2(0.81f, 1), Vector2.zero, new Vector2(-12, -4));
         statusLabel = Label("Instructions", shopPanel, 14, TextAnchor.MiddleLeft);
@@ -78,28 +106,69 @@ public sealed partial class TowerShop
             RectTransform card = Panel($"Offer {i + 1}", shopPanel, Color.white);
             Layout(card,new Vector2(i/(float)offers.Length,0),new Vector2((i+1)/(float)offers.Length,1),new Vector2(3,5),new Vector2(-3,-5));
             buttons[i] = card.gameObject.AddComponent<Button>();
+            buttons[i].transition=Selectable.Transition.None;
+            buttons[i].navigation=new Navigation{mode=Navigation.Mode.None};
             buttons[i].onClick.AddListener(() => SelectOffer(index));
+            if(i<5)
+            {
+                var key=Label("Slot hotkey",card,13,TextAnchor.UpperLeft);key.text=(i+1).ToString();key.color=new Color(1,.83f,.38f);
+                Layout(key.rectTransform,new Vector2(0,1),new Vector2(0,1),new Vector2(5,-21),new Vector2(26,-3));
+                key.transform.SetAsLastSibling();
+            }
             labels[i] = Label("Tower Card", card, 16, TextAnchor.MiddleCenter);
             Layout(labels[i].rectTransform, Vector2.zero, new Vector2(1,.28f), new Vector2(5, 2), new Vector2(-5, 0));
             var portrait=new GameObject("Tower Portrait",typeof(RectTransform),typeof(Image));portrait.transform.SetParent(card,false);
             cardIcons[i]=portrait.GetComponent<Image>();cardIcons[i].preserveAspect=true;cardIcons[i].raycastTarget=false;
             Layout((RectTransform)portrait.transform,new Vector2(0,.3f),Vector2.one,new Vector2(3,2),new Vector2(-3,-3));
-            var hover=card.gameObject.AddComponent<TowerHover>();hover.Content=()=>CardDetails(index);
+            var hover=card.gameObject.AddComponent<TowerHover>();hover.Content=()=>CardDetails(index);hover.CustomPopup=true;
+            hover.HoverStarted=()=>ShowBuyHover(index);hover.HoverEnded=()=>HideBuyHover(index);
         }
-        goldLabel.gameObject.SetActive(false);statusLabel.gameObject.SetActive(false);refreshText.gameObject.SetActive(false);
-        Layout(refreshCard,new Vector2(1,0),new Vector2(1,0),new Vector2(8,0),new Vector2(50,42));
-        HudIcon.Add(refreshCard,HudIconKind.Refresh,new Color(1,.82f,.38f),9);
-        refreshCard.gameObject.AddComponent<TowerHover>().Content=()=>"Refresh shop · "+refreshPrice+" gold";
+        goldLabel.gameObject.SetActive(false);statusLabel.gameObject.SetActive(false);
+        Layout(refreshCard,Vector2.zero,new Vector2(0,1),new Vector2(7,5),new Vector2(90,-5));
+        Layout(refreshText.rectTransform,Vector2.zero,new Vector2(1,.3f),new Vector2(3,3),new Vector2(-3,0));refreshText.fontSize=12;
+        refreshText.gameObject.SetActive(false);
+        var refreshIcon=HudIcon.Add(refreshCard,HudIconKind.Refresh,new Color(1,.82f,.38f),9);
+        Layout(refreshIcon.rectTransform,new Vector2(.5f,0),new Vector2(.5f,0),new Vector2(-17,32),new Vector2(17,66));
+        var dial=new GameObject("Automatic refresh timer",typeof(RectTransform),typeof(CanvasRenderer),typeof(ShopRefreshDial));dial.transform.SetParent(refreshCard,false);
+        refreshDial=dial.GetComponent<ShopRefreshDial>();refreshDial.raycastTarget=false;refreshDial.gameObject.SetActive(false);
+        Layout(refreshDial.rectTransform,new Vector2(.5f,0),new Vector2(.5f,0),new Vector2(-28,27),new Vector2(28,83));
+        refreshCountdown=Label("Automatic refresh seconds",refreshCard,14,TextAnchor.MiddleCenter);
+        Layout(refreshCountdown.rectTransform,new Vector2(.5f,0),new Vector2(.5f,0),new Vector2(-25,11),new Vector2(25,30));
+        refreshCard.gameObject.AddComponent<TowerHover>().Content=()=>"Click or press R to refresh for "+refreshPrice+" gold. Offers stay until refreshed.";
         for(int i=0;i<offers.Length;i++)
         {
-            labels[i].gameObject.SetActive(false);
-            Layout(cardIcons[i].rectTransform,Vector2.zero,Vector2.one,new Vector2(4,4),new Vector2(-4,-4));
-            shopSymbols[i]=HudIcon.Add(buttons[i].transform,HudIconKind.Gift,new Color(1,.82f,.38f),25);
+            labels[i].gameObject.SetActive(true);labels[i].color=new Color(1,.83f,.38f);
+            var priceStrip=Panel("Offer price strip",buttons[i].transform,Color.clear);
+            Layout(priceStrip,Vector2.zero,new Vector2(1,0),new Vector2(0,0),new Vector2(0,26));
+            labels[i].transform.SetParent(priceStrip,false);AddPriceCoin(labels[i],15);
+            Layout(cardIcons[i].rectTransform,new Vector2(.5f,0),new Vector2(.5f,0),new Vector2(-47,32),new Vector2(47,88));
+            upgradeBadges[i]=Label("Upgrade tier and name",buttons[i].transform,10,TextAnchor.MiddleCenter);
+            Layout(upgradeBadges[i].rectTransform,new Vector2(0,.26f),new Vector2(1,.52f),new Vector2(3,0),new Vector2(-3,0));
+            shopSymbols[i]=HudIcon.Add(buttons[i].transform,HudIconKind.Gift,new Color(1,.82f,.38f),12);
+        }
+        PlaytestUi.ShapeShopBody(shopPanel.GetComponent<Image>());
+        shopPanel.GetComponent<Image>().color=new Color(.045f,.055f,.025f,.72f);
+        PlaytestUi.CleanShopSurface(refreshCard.GetComponent<Image>());refreshCard.GetComponent<Image>().color=Color.clear;
+        for(int i=0;i<offers.Length;i++)
+        {
+            PlaytestUi.CleanShopSurface(buttons[i].GetComponent<Image>());
+            var divider=Panel("Offer divider",shopPanel,Color.clear);divider.GetComponent<Image>().color=new Color(1,1,1,.18f);divider.GetComponent<Image>().raycastTarget=false;
+            float x=.14f+i*.68f/offers.Length;
+            Layout(divider,new Vector2(x,0),new Vector2(x,1),new Vector2(-2,16),new Vector2(-1,-16));
         }
         BuildProgressionUI();
         BuildHexLootUI();
+        BuildJournalButton();
+        foreach(var button in buttons)button.transform.Find("Slot hotkey")?.SetAsLastSibling();
     }
 
+    private static void AddPriceCoin(Text price,int size)
+    {
+        price.alignment=TextAnchor.MiddleLeft;price.fontSize=size;price.resizeTextForBestFit=false;price.alignByGeometry=true;
+        Layout(price.rectTransform,new Vector2(.5f,0),new Vector2(.5f,0),new Vector2(-1,0),new Vector2(30,24));
+        var coin=HudIcon.Add(price.transform,HudIconKind.Coin,new Color(1,.76f,.15f),0);
+        Layout(coin.rectTransform,new Vector2(0,.5f),new Vector2(0,.5f),new Vector2(-18,-6),new Vector2(-8,4));
+    }
     private static RectTransform Panel(string name, Transform parent, Color color)
     {
         var go = new GameObject(name, typeof(RectTransform), typeof(Image));
@@ -113,7 +182,7 @@ public sealed partial class TowerShop
         var go = new GameObject(name, typeof(RectTransform), typeof(Text));
         go.transform.SetParent(parent, false);
         var text = go.GetComponent<Text>();
-        text.font = Resources.GetBuiltinResource<Font>("LegacyRuntime.ttf");
+        text.font = PlaytestUi.SoftFont;
         text.fontSize = size;
         text.alignment = alignment;
         text.color = new Color(0.95f, 0.91f, 0.78f);

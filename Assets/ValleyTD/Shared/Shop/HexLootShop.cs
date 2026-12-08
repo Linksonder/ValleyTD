@@ -32,6 +32,8 @@ public sealed partial class TowerShop
     RectTransform flyingGift;
     float giftFlight;
     int presentedGift;
+    float giftRevealAt;
+    bool GiftOpening=>Time.unscaledTime<giftRevealAt;
     int HexOpened=>liveProgressionBoard?.HexBoxesOpened??progressionSnapshot?.hexBoxesOpened??localLootBoard?.HexBoxesOpened??0;
     bool HexPending=>liveProgressionBoard?.HexBoxPending??progressionSnapshot?.hexBoxPending??localLootBoard?.HexBoxPending??false;
     int HexSelected=>liveProgressionBoard?.PendingHexPiece??progressionSnapshot?.pendingHexPiece??localLootBoard?.PendingHexPiece??-1;
@@ -54,16 +56,17 @@ public sealed partial class TowerShop
     }
     bool HexCommand(PlayerCommand command)
     {
-        if(!CanUseHexLoot||hexCommandPending&&command.kind!=CommandKind.PlaceInventoryItem&&command.kind!=CommandKind.BuyNormalHex)return false;
+        if(!CanUseHexLoot||hexCommandPending&&command.kind!=CommandKind.PlaceInventoryItem&&command.kind!=CommandKind.BuyNormalHex&&command.kind!=CommandKind.BuyPlaceNormalHex&&command.kind!=CommandKind.DestroyHex)return false;
         if(match!=null)
         {
             hexCommandPending=match.Command(command);hexCommandTime=Time.unscaledTime;return hexCommandPending;
         }
-        var board=PlacementBoard();if(board==null)return false;board.Gold=Gold;
-        bool ok=command.kind==CommandKind.BuyPlaceNormalHex?board.BuyPlaceNormalHex(board.Definition.Index(command.x,command.y)):command.kind==CommandKind.BuyNormalHex?board.BuyNormalHex():command.kind==CommandKind.ChooseGiftPiece?board.ChooseGiftPiece(command.offer):command.kind==CommandKind.PlaceInventoryItem?board.PlaceInventory(command.offer,board.Definition.Index(command.x,command.y)):command.kind==CommandKind.OpenGift?board.OpenGift():command.kind==CommandKind.StoreHexPiece?board.StoreHexPiece(command.offer):command.kind==CommandKind.EquipHexPiece?board.EquipHexPiece(command.offer):command.kind==CommandKind.ReturnHexPiece?board.ReturnHexPiece():command.kind==CommandKind.ClaimGift?board.ClaimGift():command.kind==CommandKind.OpenHexBox?board.OpenHexBox():command.kind==CommandKind.ChooseHexPiece?board.ChooseHexPiece(command.offer):board.PlaceHexPiece(board.Definition.Index(command.x,command.y));
+        var board=PlacementBoard();if(board==null)return false;board.Gold=Gold;int oldPlacements=board.HexPlacements;
+        bool ok=command.kind==CommandKind.DestroyHex?board.Trash(board.Definition.Index(command.x,command.y)):command.kind==CommandKind.BuyPlaceNormalHex?board.BuyPlaceNormalHex(board.Definition.Index(command.x,command.y)):command.kind==CommandKind.BuyNormalHex?board.BuyNormalHex():command.kind==CommandKind.ChooseGiftPiece?board.ChooseGiftPiece(command.offer):command.kind==CommandKind.PlaceInventoryItem?board.PlaceInventory(command.offer,board.Definition.Index(command.x,command.y)):command.kind==CommandKind.OpenGift?board.OpenGift():command.kind==CommandKind.StoreHexPiece?board.StoreHexPiece(command.offer):command.kind==CommandKind.EquipHexPiece?board.EquipHexPiece(command.offer):command.kind==CommandKind.ReturnHexPiece?board.ReturnHexPiece():command.kind==CommandKind.ClaimGift?board.ClaimGift():command.kind==CommandKind.OpenHexBox?board.OpenHexBox():command.kind==CommandKind.ChooseHexPiece?board.ChooseHexPiece(command.offer):board.PlaceHexPiece(board.Definition.Index(command.x,command.y));
         if(!ok)return false;
+        if(board.HexPlacements>oldPlacements)PlayInteractionSound("HexPlace",true);
         Gold=board.Gold;
-        if(command.kind==CommandKind.BuyPlaceNormalHex||command.kind==CommandKind.PlaceHexPiece||command.kind==CommandKind.PlaceInventoryItem)
+        if(command.kind==CommandKind.DestroyHex||command.kind==CommandKind.BuyPlaceNormalHex||command.kind==CommandKind.PlaceHexPiece||command.kind==CommandKind.PlaceInventoryItem)
             foreach(var tile in tiles){int cell=board.Definition.Index(tile.GridPosition.x,tile.GridPosition.y);if(cell>=0)tile.ApplyViewHeight(board.Heights[cell]);}
         Refresh();return true;
     }
@@ -138,18 +141,24 @@ public sealed partial class TowerShop
             if(t>=1){Destroy(flyingGift.gameObject);flyingGift=null;}
         }
         if(GiftCount<=ClaimedCount||GiftCount<=presentedGift||giftBox!=null||flyingGift!=null||!CanUseHexLoot)return;
-        var panel=Panel("Gift box",uiRoot.transform,new Color(.32f,.20f,.09f));giftBox=panel.gameObject;
+        var panel=Panel("Gift box",uiRoot.transform,Color.clear);giftBox=panel.gameObject;
         Layout(panel,new Vector2(.5f,.5f),new Vector2(.5f,.5f),new Vector2(-100,-85),new Vector2(100,85));
-        var ribbon=Panel("Ribbon",panel,new Color(1,.72f,.25f));Layout(ribbon,new Vector2(.44f,0),new Vector2(.56f,1),Vector2.zero,Vector2.zero);ribbon.GetComponent<Image>().raycastTarget=false;
-        var cross=Panel("Ribbon cross",panel,new Color(1,.72f,.25f));Layout(cross,new Vector2(0,.64f),new Vector2(1,.76f),Vector2.zero,Vector2.zero);cross.GetComponent<Image>().raycastTarget=false;
-        var text=Label("Collect gift",panel,20,TextAnchor.MiddleCenter);text.text="";HudIcon.Add(panel,HudIconKind.Gift,new Color(1,.82f,.35f),32);panel.gameObject.AddComponent<TowerHover>().Content=()=>"Gift round · Click to choose a hex piece";Layout(text.rectTransform,Vector2.zero,Vector2.one,new Vector2(8,8),new Vector2(-8,-8));
+        var art=new GameObject("Animated 3D gift",typeof(RectTransform),typeof(GiftBoxGraphic));art.transform.SetParent(panel,false);
+        Layout((RectTransform)art.transform,Vector2.zero,Vector2.one,Vector2.zero,Vector2.zero);
+        var gift=art.GetComponent<GiftBoxGraphic>();gift.raycastTarget=false;
+        panel.gameObject.AddComponent<TowerHover>().Content=()=>"Gift round · Click to choose a hex piece";
         var button=panel.gameObject.AddComponent<Button>();button.onClick.AddListener(()=>{
-            if(!HexCommand(new PlayerCommand{kind=CommandKind.OpenGift}))return;
-            presentedGift=GiftCount;button.interactable=false;Destroy(panel.gameObject);giftBox=null;
+            // Set before the command: local commands refresh the UI synchronously.
+            giftRevealAt=Time.unscaledTime+1.3f;
+            if(!HexCommand(new PlayerCommand{kind=CommandKind.OpenGift})){giftRevealAt=0;return;}
+            PlayInteractionSound("Gift");
+            presentedGift=GiftCount;button.interactable=false;panel.GetComponent<Image>().raycastTarget=false;
+            panel.transform.SetAsLastSibling();gift.Open();giftBox=null;
         });
     }
     void ShowHexChoices()
     {
+        if(GiftOpening)return;
         if(MazeEnabled){ShowEmpoweredChoices();return;}
         if(!HexPending||HexPlacementRequired)return;
         if(treePanel!=null)treePanel.SetActive(false);
@@ -279,7 +288,17 @@ public sealed partial class TowerShop
     OfferKind selectedInventoryItem;
     Text inventoryCapacity,placementQuantity;
     Button normalHexBuy;
+    Button cancelHexBuy;
+    Button destroyHexBuy;
+    Text normalHexPriceLabel;
+    readonly Dictionary<CanvasGroup,bool> hexPlacementLocks=new Dictionary<CanvasGroup,bool>();
+    readonly HashSet<CanvasGroup> ownedHexPlacementLocks=new HashSet<CanvasGroup>();
     bool placingNormalHex;
+    bool destroyingHex;
+    bool HexToolActive=>placingNormalHex||destroyingHex;
+    RectTransform hexBuyerPreview;
+    Text hexBuyerPrice;
+    int NextNormalHexPrice=>liveProgressionBoard?.NormalHexPrice??localLootBoard?.NormalHexPrice??(progressionSnapshot?.normalHexesBought??0)+1;
     LineRenderer routePreview;
     GameObject mazeToast;
     float toastUntil;
@@ -288,7 +307,8 @@ public sealed partial class TowerShop
     static Color EmpowerColour(int option)=>option==0?new Color(1,.65f,.18f):option==1?new Color(.25f,.7f,1):new Color(.35f,1,.6f);
     string EmpowerDescription(int option)
     {
-        float bonus=option==0?MazeConfig.powerBonus:option==1?MazeConfig.reachBonus:MazeConfig.hasteBonus;
+        if(option==1)return "Reach +"+Mathf.RoundToInt(MazeConfig.reachBonus)+" hex range";
+        float bonus=option==0?MazeConfig.powerBonus:MazeConfig.hasteBonus;
         return new[]{"Power","Reach","Haste"}[option]+" +"+Mathf.RoundToInt(bonus*100)+"% "+new[]{"damage","range","attack speed"}[option];
     }
     void BuildMazeInventoryUI()
@@ -298,7 +318,7 @@ public sealed partial class TowerShop
         Layout(inventoryPanel,Vector2.zero,Vector2.zero,new Vector2(16,16),new Vector2(28+columns*42,40+rows*42));
         inventoryCapacity=Label("Inventory capacity",inventoryPanel,12,TextAnchor.UpperRight);Layout(inventoryCapacity.rectTransform,new Vector2(0,1),Vector2.one,new Vector2(5,-22),new Vector2(-7,-3));
         placementQuantity=Label("Selected stack quantity",uiRoot.transform,14,TextAnchor.MiddleCenter);
-        Layout(placementQuantity.rectTransform,new Vector2(.5f,0),new Vector2(.5f,0),new Vector2(-230,194),new Vector2(230,220));
+        Layout(placementQuantity.rectTransform,new Vector2(.5f,0),new Vector2(.5f,0),new Vector2(-230,166),new Vector2(230,192));
         for(int i=0;i<count;i++)
         {
             int slot=i,column=i%columns,row=i/columns;
@@ -317,15 +337,60 @@ public sealed partial class TowerShop
                 var item=stacks[slot];return (item.item==OfferKind.RaiseHex?"Normal hex":TowerPresentation.Name(TowerPresentation.Kind(item.item,progression),progression))+" ×"+item.count+"\nClick to place repeatedly. Right-click / Esc cancels.\nPermanent placement; invalid clicks consume nothing.";
             };
         }
-        var buy=Panel("Buy normal hex",shopPanel,new Color(.12f,.28f,.2f));Layout(buy,new Vector2(1,0),new Vector2(1,0),new Vector2(8,50),new Vector2(50,92));
+        for(int line=0;line<1;line++)
+        {
+            var divider=new GameObject("Hex shop divider",typeof(RectTransform),typeof(Image));divider.transform.SetParent(shopPanel,false);
+            divider.GetComponent<Image>().color=new Color(1,1,1,.18f);divider.GetComponent<Image>().raycastTarget=false;
+            Layout((RectTransform)divider.transform,new Vector2(1,0),new Vector2(1,1),new Vector2(-94+line*3,12),new Vector2(-93+line*3,-12));
+        }
+        var buy=Panel("Buy normal hex",shopPanel,new Color(.12f,.28f,.2f));Layout(buy,new Vector2(1,0),new Vector2(1,0),new Vector2(-86,5),new Vector2(-5,99));
         normalHexBuy=buy.gameObject.AddComponent<Button>();normalHexBuy.onClick.AddListener(()=>{
-            if(MazeConfig.inventoryVisible){HexCommand(new PlayerCommand{kind=CommandKind.BuyNormalHex});return;}
             CancelPlacement();placingNormalHex=true;if(match!=null)match.View.SendingPanelOpen=false;
+            UpdateHexPlacementButtonLock();
         });
-        HudIcon.Portrait(buy,Resources.Load<Sprite>("UI/Towers/RaiseHex"),3);
-        buy.gameObject.AddComponent<TowerHover>().Content=()=>"Buy normal hex · "+MazeConfig.normalHexPrice+" gold\n"+(MazeConfig.inventoryVisible?"Adds one to your inventory. Maximum "+MazeConfig.stackLimit+" per stack.":"Select, then click valid ground to buy and place one hex. Right-click / Esc cancels. Gold is charged on placement.");
+        PlaytestUi.CleanShopSurface(buy.GetComponent<Image>());buy.GetComponent<Image>().color=Color.clear;
+        var hexIcon=HudIcon.Add(buy,HudIconKind.Hexagon,new Color(.72f,.87f,.30f),0);
+        Layout(hexIcon.rectTransform,new Vector2(.5f,0),new Vector2(.5f,0),new Vector2(-17,41),new Vector2(17,75));
+        normalHexPriceLabel=Label("Hex price",buy,16,TextAnchor.MiddleCenter);normalHexPriceLabel.color=new Color(1,.83f,.38f);
+        Layout(normalHexPriceLabel.rectTransform,Vector2.zero,new Vector2(1,.4f),new Vector2(4,5),new Vector2(-4,0));
+        AddPriceCoin(normalHexPriceLabel,15);
+        buy.gameObject.AddComponent<TowerHover>().Content=()=>"Place hexes · next "+NextNormalHexPrice+" gold\nClick valid ground to keep placing. Each purchased hex costs 1 more gold. Right-click / Esc cancels. Invalid clicks cost nothing.";
+        var cancel=Panel("Cancel hex placement",shopPanel,new Color(.32f,.13f,.10f));
+        Layout(cancel,new Vector2(1,0),new Vector2(1,0),new Vector2(-24,65),new Vector2(-5,84));
+        cancelHexBuy=cancel.gameObject.AddComponent<Button>();cancelHexBuy.onClick.AddListener(CancelPlacement);
+        var cancelLabel=Label("Cancel",cancel,20,TextAnchor.MiddleCenter);cancelLabel.text="\u00d7";
+        Layout(cancelLabel.rectTransform,Vector2.zero,Vector2.one,Vector2.zero,Vector2.zero);
+        cancel.gameObject.AddComponent<TowerHover>().Content=()=>"Cancel hex placement · Right-click / Esc";
+        cancel.gameObject.SetActive(false);
+        var destroy=Panel("Destroy hex",shopPanel,new Color(.25f,.12f,.10f));
+        Layout(destroy,new Vector2(1,0),new Vector2(1,0),new Vector2(24,5),new Vector2(78,61));
+        destroyHexBuy=destroy.gameObject.AddComponent<Button>();destroyHexBuy.onClick.AddListener(()=>{
+            CancelPlacement();destroyingHex=true;if(match!=null)match.View.SendingPanelOpen=false;UpdateHexPlacementButtonLock();
+        });
+        PlaytestUi.CleanShopSurface(destroy.GetComponent<Image>());destroy.GetComponent<Image>().color=new Color(.045f,.055f,.025f,.72f);
+        var removeIcon=HudIcon.Add(destroy,HudIconKind.Trash,new Color(.9f,.84f,.64f),0);
+        Layout(removeIcon.rectTransform,new Vector2(.5f,0),new Vector2(.5f,0),new Vector2(-13,15),new Vector2(13,41));
+        var destroyPrice=Label("Destroy price",destroy,14,TextAnchor.MiddleCenter);destroyPrice.text="";destroyPrice.color=new Color(1,.83f,.38f);
+        Layout(destroyPrice.rectTransform,Vector2.zero,new Vector2(1,.38f),new Vector2(2,4),new Vector2(-2,0));
+        destroyPrice.fontSize=11;
+        destroy.gameObject.AddComponent<TowerHover>().Content=()=>"Destroy tower first, otherwise raised hex · Free\nNo gold refund. Right-click / Esc cancels.";
         RefreshMazeInventoryUI();
     }
+    // CanvasGroup gates survive the regular HUD/shop refreshes that update Button.interactable.
+    // Restore each group's previous value so unavailable actions stay unavailable after cancellation.
+    void LateUpdate(){UpdateHexPlacementButtonLock();UpdateShopCountdown();}
+    void UpdateHexPlacementButtonLock()
+    {
+        if(cancelHexBuy!=null)cancelHexBuy.gameObject.SetActive(HexToolActive);
+        if(!HexToolActive)
+        {
+            foreach(var entry in hexPlacementLocks)if(entry.Key!=null)entry.Key.interactable=entry.Value;
+            foreach(var group in ownedHexPlacementLocks)if(group!=null)Destroy(group);
+            hexPlacementLocks.Clear();ownedHexPlacementLocks.Clear();return;
+        }
+        // Keep menus interactive: their click cancels the optional hex tool before acting.
+    }
+
     void RefreshMazeInventoryUI()
     {
         if(inventoryPanel==null)return;
@@ -354,17 +419,19 @@ public sealed partial class TowerShop
             inventoryCells[i].interactable=filled&&!HexPending&&GiftCount<=ClaimedCount&&CanUseHexLoot;
         }
         if(selectedInventory>=stacks.Length||selectedInventory>=0&&(stacks[selectedInventory]==null||stacks[selectedInventory].item!=selectedInventoryItem))selectedInventory=-1;
-        placementQuantity.text=HexPlacementRequired&&GiftChoice>=0?EmpowerDescription(GiftChoice)+" · Place gift piece first":placingNormalHex?"Place normal hex · "+MazeConfig.normalHexPrice+" gold":selectedInventory>=0?"Placing "+(stacks[selectedInventory].item==OfferKind.RaiseHex?"hexes":"towers")+" · "+stacks[selectedInventory].count+" remaining":"";
+        placementQuantity.text=HexPlacementRequired&&GiftChoice>=0?EmpowerDescription(GiftChoice)+" · Place gift piece first":placingNormalHex?"Next hex · "+NextNormalHexPrice+"g · Gold "+Gold:selectedInventory>=0?"Placing "+(stacks[selectedInventory].item==OfferKind.RaiseHex?"hexes":"towers")+" · "+stacks[selectedInventory].count+" remaining":"";
         var hexStack=stacks.FirstOrDefault(s=>s!=null&&s.item==OfferKind.RaiseHex);
         bool room=hexStack!=null?hexStack.count<MazeConfig.stackLimit:used<MazeConfig.capacity;
-        normalHexBuy.interactable=CanUseHexLoot&&!HexPending&&GiftCount<=ClaimedCount&&(!MazeConfig.inventoryVisible||room)&&Gold>=MazeConfig.normalHexPrice;
+        normalHexBuy.interactable=CanUseHexLoot&&!HexPending&&GiftCount<=ClaimedCount;
+        normalHexPriceLabel.text=NextNormalHexPrice.ToString();
+        destroyHexBuy.interactable=CanUseHexLoot&&!HexPending&&GiftCount<=ClaimedCount&&Gold>=BoardSimulation.DestroyHexPrice;
         if(HexPending)
         {
-            selectedInventory=-1;placingNormalHex=false;
+            selectedInventory=-1;placingNormalHex=false;destroyingHex=false;
             foreach(var button in buttons)button.interactable=false;
             refreshButton.interactable=false;
             if(HexPlacementRequired){if(hexChoicePanel!=null)hexChoicePanel.SetActive(false);}
-            else if(shownBox!=HexOpened){shownBox=HexOpened;ShowEmpoweredChoices();}
+            else if(shownBox!=HexOpened&&!GiftOpening){shownBox=HexOpened;ShowEmpoweredChoices();}
         }
         UpdateGiftPresentation();
         int skipped=liveProgressionBoard?.GiftsSkipped??progressionSnapshot?.giftsSkipped??0;
@@ -379,7 +446,7 @@ public sealed partial class TowerShop
     }
     void ShowEmpoweredChoices()
     {
-        if(!HexPending||HexPlacementRequired)return;
+        if(!HexPending||HexPlacementRequired||GiftOpening)return;
         if(hexChoicePanel!=null)Destroy(hexChoicePanel);if(treePanel!=null)treePanel.SetActive(false);
         var panel=Panel("Empowered gift choices",uiRoot.transform,new Color(.035f,.055f,.09f,.99f));hexChoicePanel=panel.gameObject;
         Layout(panel,new Vector2(.5f,.5f),new Vector2(.5f,.5f),new Vector2(-360,-170),new Vector2(360,170));
@@ -400,7 +467,7 @@ public sealed partial class TowerShop
     {
         RefreshMazeInventoryUI();
         if(GiftCount>ClaimedCount||HexPending&&!HexPlacementRequired){HideMazePreview();return true;}
-        if(!HexPlacementRequired&&!placingNormalHex&&selectedInventory<0){HideMazePreview();return false;}
+        if(!HexPlacementRequired&&!HexToolActive&&selectedInventory<0){HideMazePreview();return false;}
         ClearPlacementHexes();if(marker!=null)marker.enabled=false;
         if(!CanUseHexLoot){HideMazePreview();return true;}
         Vector2 pointer;bool click,cancel;
@@ -410,20 +477,29 @@ public sealed partial class TowerShop
 #else
         pointer=Input.mousePosition;click=Input.GetMouseButtonDown(0);cancel=Input.GetMouseButtonDown(1)||Input.GetKeyDown(KeyCode.Escape);
 #endif
-        if(cancel&&!HexPlacementRequired){selectedInventory=-1;placingNormalHex=false;HideMazePreview();return true;}
-        if(EventSystem.current!=null&&EventSystem.current.IsPointerOverGameObject()){HideMazePreview();return true;}
+        if(cancel&&!HexPlacementRequired){CancelPlacement();return true;}
+        if(EventSystem.current!=null&&EventSystem.current.IsPointerOverGameObject())
+        {
+            if(click&&!HexPlacementRequired)CancelPlacement();
+            HideMazePreview();return true;
+        }
+        if(HexToolActive)ShowHexBuyerPreview(pointer);
         var camera=Camera.main;var hovered=camera==null?null:PickTile(camera.ScreenPointToRay(pointer));var board=PlacementBoard();
-        if(hovered==null||board==null){HideMazePreview();return true;}
+        if(hovered==null||board==null){HideMazePreview();if(HexToolActive)ShowHexBuyerPreview(pointer);return true;}
         int anchor=board.Definition.Index(hovered.GridPosition.x,hovered.GridPosition.y);bool gift=HexPlacementRequired;
-        bool valid=gift?board.CanPlaceHexPiece(HexSelected,anchor):placingNormalHex?board.CanBuyPlaceNormalHex(anchor):board.CanPlaceInventory(selectedInventory,anchor);
-        int[] blocked=gift?board.HexPieceCells(HexSelected,anchor):placingNormalHex||MazeInventory[selectedInventory].item==OfferKind.RaiseHex?new[]{anchor}:Array.Empty<int>();
+        if(click&&!gift&&placingNormalHex&&board.Towers[anchor])
+        {
+            CancelPlacement();return false; // Let the normal tower click handler use this same click.
+        }
+        bool valid=gift?board.CanPlaceHexPiece(HexSelected,anchor):destroyingHex?board.CanTrash(anchor):placingNormalHex?board.CanBuyPlaceNormalHex(anchor):board.CanPlaceInventory(selectedInventory,anchor);
+        int[] blocked=gift?board.HexPieceCells(HexSelected,anchor):destroyingHex?Array.Empty<int>():placingNormalHex||MazeInventory[selectedInventory].item==OfferKind.RaiseHex?new[]{anchor}:Array.Empty<int>();
         if(gift)DrawPieceGhost(hovered,valid);else DrawInventoryGhost(hovered,valid);
-        DrawRoutePreview(board,valid?board.PreviewRouteAfter(blocked):Array.Empty<int>());
+        DrawRoutePreview(board,valid&&!destroyingHex?board.PreviewRouteAfter(blocked):Array.Empty<int>());
         if(click&&valid)
         {
-            bool accepted=HexCommand(new PlayerCommand{kind=gift?CommandKind.PlaceHexPiece:placingNormalHex?CommandKind.BuyPlaceNormalHex:CommandKind.PlaceInventoryItem,offer=selectedInventory,x=hovered.GridPosition.x,y=hovered.GridPosition.y});
-            if(accepted&&placingNormalHex)placingNormalHex=false;
+            bool accepted=HexCommand(new PlayerCommand{kind=gift?CommandKind.PlaceHexPiece:destroyingHex?CommandKind.DestroyHex:placingNormalHex?CommandKind.BuyPlaceNormalHex:CommandKind.PlaceInventoryItem,offer=selectedInventory,x=hovered.GridPosition.x,y=hovered.GridPosition.y});
             HideMazePreview();
+            if(HexToolActive)ShowHexBuyerPreview(pointer);
         }
         return true;
     }
@@ -446,5 +522,116 @@ public sealed partial class TowerShop
             if(tile!=null)routePreview.SetPosition(i,tile.transform.TransformPoint(Vector3.up*(tile.SurfaceHeight+.1f)));
         }
     }
-    void HideMazePreview(){HidePieceGhosts();if(marker!=null)marker.enabled=false;if(routePreview!=null)routePreview.gameObject.SetActive(false);}
+    void ShowHexBuyerPreview(Vector2 pointer)
+    {
+        if(hexBuyerPreview==null)
+        {
+            hexBuyerPreview=Panel("Hex buyer preview",uiRoot.transform,new Color(.055f,.075f,.09f,.97f));
+            hexBuyerPreview.anchorMin=hexBuyerPreview.anchorMax=new Vector2(.5f,.5f);hexBuyerPreview.pivot=new Vector2(0,1);hexBuyerPreview.sizeDelta=new Vector2(166,70);
+            var icon=HudIcon.Add(hexBuyerPreview,HudIconKind.Hexagon,new Color(.72f,.87f,.30f),0);
+            Layout(icon.rectTransform,Vector2.zero,new Vector2(0,1),new Vector2(8,10),new Vector2(58,-10));
+            hexBuyerPrice=Label("Next hex price",hexBuyerPreview,15,TextAnchor.MiddleLeft);
+            Layout(hexBuyerPrice.rectTransform,Vector2.zero,Vector2.one,new Vector2(64,7),new Vector2(-7,-7));
+            foreach(var graphic in hexBuyerPreview.GetComponentsInChildren<Graphic>())graphic.raycastTarget=false;
+        }
+        hexBuyerPreview.gameObject.SetActive(true);hexBuyerPreview.SetAsLastSibling();
+        var root=(RectTransform)uiRoot.transform;
+        RectTransformUtility.ScreenPointToLocalPointInRectangle(root,pointer,null,out var local);
+        var position=local+new Vector2(20,-18);
+        position.x=Mathf.Clamp(position.x,root.rect.xMin,Mathf.Max(root.rect.xMin,root.rect.xMax-hexBuyerPreview.rect.width));
+        position.y=Mathf.Clamp(position.y,Mathf.Min(root.rect.yMax,root.rect.yMin+hexBuyerPreview.rect.height),root.rect.yMax);
+        hexBuyerPreview.anchoredPosition=position;
+        // Read live state so the next price updates on the same click that purchases a hex.
+        var previewIcon=hexBuyerPreview.GetComponentInChildren<HudIcon>();previewIcon.Kind=destroyingHex?HudIconKind.RemoveHex:HudIconKind.Hexagon;previewIcon.SetVerticesDirty();
+        int price=destroyingHex?BoardSimulation.DestroyHexPrice:NextNormalHexPrice;int wallet=liveProgressionBoard?.Gold??localLootBoard?.Gold??Gold;
+        hexBuyerPrice.text=(destroyingHex?"Remove ":"Place ")+price+" gold\nGold: "+wallet;
+        hexBuyerPrice.color=wallet>=price?new Color(1,.86f,.55f):new Color(1,.4f,.3f);
+    }
+    void HideMazePreview(){if(hexBuyerPreview!=null)hexBuyerPreview.gameObject.SetActive(false);HidePieceGhosts();if(marker!=null)marker.enabled=false;if(routePreview!=null)routePreview.gameObject.SetActive(false);}
 }
+
+// Real box geometry projected into the HUD, so it needs no camera, material, or scene setup.
+[RequireComponent(typeof(CanvasRenderer))]
+public sealed class GiftBoxGraphic : MaskableGraphic
+{
+    struct Face { public Vector3 a,b,c,d; public Color tint; public float depth; }
+    readonly List<Face> faces=new List<Face>(64);
+    Quaternion rotation;
+    Vector2 lean;
+    float openedAt=-1;
+    public void Open(){openedAt=Time.unscaledTime;}
+    void Update()
+    {
+        Vector2 pointer=Vector2.zero;bool hasPointer=false;
+#if ENABLE_INPUT_SYSTEM
+        if(Mouse.current!=null){pointer=Mouse.current.position.ReadValue();hasPointer=true;}
+#else
+        if(Input.mousePresent){pointer=Input.mousePosition;hasPointer=true;}
+#endif
+        Vector2 target=Vector2.zero;
+        var canvas=GetComponentInParent<Canvas>();
+        if(hasPointer&&RectTransformUtility.ScreenPointToLocalPointInRectangle(rectTransform,pointer,canvas!=null&&canvas.renderMode!=RenderMode.ScreenSpaceOverlay?canvas.worldCamera:null,out var local))
+        {
+            float reach=240;float proximity=1-Mathf.SmoothStep(0,1,local.magnitude/reach);
+            target=Vector2.ClampMagnitude(local/90,1)*proximity;
+        }
+        lean=Vector2.Lerp(lean,target,1-Mathf.Exp(-9*Time.unscaledDeltaTime));
+        rotation=Quaternion.Euler(-20-lean.y*12,-28+lean.x*18,Mathf.Sin(Time.unscaledTime*1.7f)*2-lean.x*5);
+        if(openedAt>=0&&Time.unscaledTime-openedAt>1.3f){Destroy(transform.parent.gameObject);return;}
+        SetVerticesDirty();
+    }
+    protected override void OnPopulateMesh(VertexHelper vh)
+    {
+        vh.Clear();faces.Clear();
+        float t=openedAt<0?0:Time.unscaledTime-openedAt;
+        float fade=openedAt<0?1:1-Mathf.SmoothStep(0,1,Mathf.InverseLerp(.25f,.65f,t));
+        float size=Mathf.Min(rectTransform.rect.width/200,rectTransform.rect.height/170);
+        var red=new Color(.74f,.12f,.25f,fade);var gold=new Color(1,.73f,.22f,fade);
+        Box(new Vector3(0,-12,0),new Vector3(112,92,92),red);
+        Box(new Vector3(0,-12,-47),new Vector3(19,93,2),gold);
+        Box(new Vector3(0,-12,47),new Vector3(19,93,2),gold);
+        Box(new Vector3(-57,-12,0),new Vector3(2,93,19),gold);
+        Box(new Vector3(57,-12,0),new Vector3(2,93,19),gold);
+        float lift=openedAt<0?0:Mathf.Sin(Mathf.Clamp01(t/.65f)*Mathf.PI*.5f)*125;
+        Vector3 lid=new Vector3(t*35,40+lift,0);
+        Box(lid,new Vector3(124,19,104),new Color(.94f,.22f,.33f,fade));
+        Box(lid+new Vector3(0,11,0),new Vector3(20,3,105),gold);
+        Box(lid+new Vector3(0,13,0),new Vector3(125,3,19),gold);
+        Box(lid+new Vector3(-19,25,0),new Vector3(31,20,19),gold);
+        Box(lid+new Vector3(19,25,0),new Vector3(31,20,19),gold);
+        faces.Sort((a,b)=>b.depth.CompareTo(a.depth));
+        float bob=openedAt<0?Mathf.Sin(Time.unscaledTime*2)*3:0;
+        foreach(var f in faces)Quad(vh,(Vector2)f.a*size+Vector2.up*bob,(Vector2)f.b*size+Vector2.up*bob,(Vector2)f.c*size+Vector2.up*bob,(Vector2)f.d*size+Vector2.up*bob,f.tint);
+        if(openedAt<0)return;
+        for(int i=0;i<64;i++)
+        {
+            float seed=i*2.399963f;float speed=100+(i*37%160);
+            Vector2 p=new Vector2(Mathf.Sin(seed)*speed*t,55+(160+i*23%150)*t-260*t*t)*size;
+            float spin=seed+t*(i%2==0?9:-9);float w=3*size;float h=(2+Mathf.Abs(Mathf.Cos(spin))*4)*size;
+            Vector2 x=new Vector2(Mathf.Cos(spin),Mathf.Sin(spin))*w,y=new Vector2(-Mathf.Sin(spin),Mathf.Cos(spin))*h;
+            Color tint=Color.HSVToRGB((i*.137f)%1,.65f,1);tint.a=1-Mathf.SmoothStep(0,1,Mathf.InverseLerp(.7f,1.3f,t));
+            Quad(vh,p-x-y,p-x+y,p+x+y,p+x-y,tint);
+        }
+    }
+    void Box(Vector3 center,Vector3 dimensions,Color tint)
+    {
+        Vector3 h=dimensions*.5f;
+        Vector3[] p=new Vector3[8];
+        for(int i=0;i<8;i++)p[i]=rotation*(center+new Vector3((i&1)==0?-h.x:h.x,(i&2)==0?-h.y:h.y,(i&4)==0?-h.z:h.z));
+        Add(p,0,2,3,1,tint,.95f);Add(p,4,5,7,6,tint,.65f);
+        Add(p,0,4,6,2,tint,.72f);Add(p,1,3,7,5,tint,.8f);
+        Add(p,2,6,7,3,tint,1.12f);Add(p,0,1,5,4,tint,.55f);
+    }
+    void Add(Vector3[] p,int a,int b,int c,int d,Color tint,float shade)
+    {
+        tint=new Color(tint.r*shade,tint.g*shade,tint.b*shade,tint.a);
+        faces.Add(new Face{a=p[a],b=p[b],c=p[c],d=p[d],tint=tint,depth=(p[a].z+p[b].z+p[c].z+p[d].z)*.25f});
+    }
+    static void Quad(VertexHelper vh,Vector2 a,Vector2 b,Vector2 c,Vector2 d,Color tint)
+    {
+        int start=vh.currentVertCount;
+        vh.AddVert(a,tint,Vector2.zero);vh.AddVert(b,tint,Vector2.zero);vh.AddVert(c,tint,Vector2.zero);vh.AddVert(d,tint,Vector2.zero);
+        vh.AddTriangle(start,start+1,start+2);vh.AddTriangle(start,start+2,start+3);
+    }
+}
+

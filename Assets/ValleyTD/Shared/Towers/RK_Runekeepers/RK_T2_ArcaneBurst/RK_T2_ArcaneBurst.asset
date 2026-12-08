@@ -1,0 +1,47 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 8c18f95ebed41b3f7d260da92eb547b5, type: 3}
+  m_Name: RK_T2_ArcaneBurst
+  m_EditorClassIdentifier: 
+  definition:
+    id: arcane_burst
+    name: Arcane Burst
+    description: Charges a powerful magic orb, with a small blast around its target.
+    prefabResource: Towers/Runekeepers/ArcaneBurst
+    kind: 18
+    trait: 2
+    tier: 2
+    attack: 2
+    splashRadius: 1.1
+    slowMultiplier: 1
+    slowDuration: 0
+    card: 19
+    price: 16
+    affinityRequired: 3
+    damage: 150
+    blessingDamage: 0
+    interval: 3.5
+    blessingRange: 3.5
+    range: 3
+    minimumRange: 0
+    chargeDuration: 3.5
+    splashDamageFraction: 0.12
+    runeDamage: 24
+    maxRuneStacks: 3
+    upgrades:
+    - name: Empower
+      damageBonus: 0.1
+      attackSpeedBonus: 0.1
+    evolution: 0
+    sourceKind: 5
+    sourceLevel: 1
+  prefab: {fileID: 100, guid: bb611b8da2b76f0973229ecf66c9433b, type: 3}

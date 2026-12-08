@@ -1,5 +1,167 @@
 <!doctype html><html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Scenario builder</title><style>
 *{box-sizing:border-box}body{font:14px system-ui;background:#191e20;color:#e6e9e5;margin:0;padding:24px}main{max-width:1050px;margin:auto}h1{font-size:23px;margin:0 0 6px}p,small{color:#aab5b0}section{background:#242b2d;border:1px solid #3c4647;border-radius:12px;padding:16px;margin:12px 0}.layout{display:grid;grid-template-columns: minmax(0,1fr) 270px;gap:14px}label{display:block;color:#b9c5bf;font-size:12px;margin:10px 0 4px}input,select,button,textarea{font:inherit;color:inherit;background:#303a3b;border:1px solid #566362;border-radius:6px;padding:8px}input,select,textarea{width:100%}button{cursor:pointer}button:hover,button.active{background:#4b6153;border-color:#94b79a}.bar{display:flex;gap:7px;flex-wrap:wrap;align-items:center}svg{width:100%;display:block;background:#202923;border-radius:8px;touch-action:none}polygon{stroke:#283928;stroke-width:1.5}g.tile{cursor:pointer}g.tile:hover polygon{stroke:#fff;stroke-width:2.5}svg text{pointer-events:none;fill:white;font-size:11px;text-anchor:middle;font-weight:600}textarea{font-family:monospace;min-height:180px}#status{min-height:20px;color:#b9d8bd} @media(max-width:720px){.layout{grid-template-columns:1fr}body{padding:10px}}
-</style><main><h1>Scenario builder</h1><p>Click to paint · right-click to erase the active layer · drag to paint multiple hexes</p><div class="layout"><section><div class="bar" id="modes"><button data-mode="tower" class="active">Place tower</button><button data-mode="raise">Raise hex</button><button data-mode="erase">Erase both</button><button id="coords">Coordinates</button></div><svg id="board" viewBox="0 0 500 500" aria-label="Hex map"></svg><small id="hover">Demo map — axial coordinates</small><p id="count"></p></section><section><label>Tower ID</label><input id="tower" list="towerIds" value="justicar_watchtower"><datalist id="towerIds"><option value="justicar_watchtower"></datalist><label>Raised height</label><input id="height" type="number" step="0.5" value="2"><label>Map name</label><input id="map" value="tower_defense_map"><label>Wave number</label><input id="wave" type="number" min="1" value="1"><label>Seed</label><input id="seed" type="number" value="1347"><label>Max seconds</label><input id="seconds" type="number" min="0" step="0.1" value="120"><label><input type="checkbox" id="autoRaise" checked style="width:auto"> Raise hex when placing tower</label><label>Import scenario / simulation result</label><input type="file" id="load" accept=".json,application/json"><label>Import map cells (optional)</label><input type="file" id="loadMap" accept=".json,application/json"><small>Array of {x,y,terrain?}; terrain: grass, water, path, blocked.</small></section></div><section><div class="bar"><button id="clear">Clear layout</button><button id="copy">Copy JSON</button><button id="download">Download JSON</button><label style="margin:0"><input type="checkbox" id="wrap" style="width:auto"> Wrap in scenario object</label></div><p id="status" role="status"></p><textarea id="output" readonly></textarea></section></main><script>
-const $=id=>document.getElementById(id),ns='http://www.w3.org/2000/svg';let towers=new Map(),raised=new Map(),customWave=[],version=1,mode='tower',showCoords=false,painting=false,erase=false,last='',cells=[];for(let x=-5;x<=5;x++)for(let y=-5;y<=5;y++)if(Math.abs(x+y)<=5)cells.push({x,y,terrain:x===0&&y!==0?'water':y===0?'path':'grass'});let demo=true;const key=(x,y)=>`${x},${y}`;function scenario(){return {version,map:$('map').value,waveNumber:+$('wave').value,seed:+$('seed').value,maxSeconds:+$('seconds').value,raisedHexes:[...raised.values()],towers:[...towers.values()],customWave}}function sync(){let s=scenario();$('output').value=JSON.stringify($('wrap').checked?{scenario:s}:s,null,2);$('count').textContent=`${towers.size} towers · ${raised.size} raised hexes`;}function el(tag,attrs,parent){let e=document.createElementNS(ns,tag);for(let k in attrs)e.setAttribute(k,attrs[k]);parent.append(e);return e}function render(){let svg=$('board');svg.replaceChildren();let positions=cells.map(c=>({c,px:30*c.x,py:Math.sqrt(3)*20*(c.y+c.x/2)}));let xs=positions.map(p=>p.px),ys=positions.map(p=>p.py);svg.setAttribute('viewBox',`${Math.min(...xs)-26} ${Math.min(...ys)-26} ${Math.max(...xs)-Math.min(...xs)+52} ${Math.max(...ys)-Math.min(...ys)+52}`);for(let {c,px,py} of positions){let k=key(c.x,c.y),g=el('g',{class:'tile','data-key':k},svg);let t=towers.get(k),r=raised.get(k);let fill=({water:'#327b91',path:'#a58c64',blocked:'#555b55'})[c.terrain]||((c.x+c.y)%2?'#637b42':'#758b4e');el('polygon',{points:Array.from({length:6},(_,i)=>`${px+20*Math.cos(i*Math.PI/3)},${py+20*Math.sin(i*Math.PI/3)}`).join(' '),fill},g);if(r)el('polygon',{points:Array.from({length:6},(_,i)=>`${px+15*Math.cos(i*Math.PI/3)},${py+15*Math.sin(i*Math.PI/3)}`).join(' '),fill:'none',stroke:'#d6c49c','stroke-dasharray':'3 2'},g);if(t){let color=t.towerId.startsWith('justicar')?'#c9a544':t.towerId.startsWith('wildfang')?'#b65a43':t.towerId.startsWith('sporeborn')?'#9262be':'#8193a5';el('rect',{x:px-11,y:py-11,width:22,height:22,rx:4,fill:color,stroke:'#eee'},g);el('text',{x:px,y:py+4},g).textContent=t.towerId.slice(0,1).toUpperCase()}else if(r)el('text',{x:px,y:py+4},g).textContent=r.height;if(showCoords)el('text',{x:px,y:py+15,'font-size':8},g).textContent=k;let title=el('title',{},g);title.textContent=k+(t?' · '+t.towerId:'');}sync()}function paint(k){if(k===last)return;last=k;let c=cells.find(c=>key(c.x,c.y)===k);if(!c)return;let {x,y}=c;if(mode==='erase'){towers.delete(k);raised.delete(k)}else if(erase){(mode==='tower'?towers:raised).delete(k)}else if(!['water','path','blocked'].includes(c.terrain)){if(mode==='tower'){let towerId=$('tower').value.trim();if(!towerId)return;towers.set(k,{x,y,towerId});if($('autoRaise').checked&&!raised.has(k))raised.set(k,{x,y,height:+$('height').value})}else raised.set(k,{x,y,height:+$('height').value})}render()}$('board').addEventListener('pointerdown',e=>{let g=e.target.closest('[data-key]');if(!g)return;e.preventDefault();painting=true;erase=e.button===2;last='';paint(g.dataset.key)});$('board').addEventListener('pointermove',e=>{let g=e.target.closest('[data-key]');if(g){$('hover').textContent=`Hex ${g.dataset.key}${demo?' · demo map':''}`;if(painting)paint(g.dataset.key)}});window.addEventListener('pointerup',()=>painting=false);$('board').oncontextmenu=e=>e.preventDefault();$('modes').onclick=e=>{if(e.target.dataset.mode){mode=e.target.dataset.mode;document.querySelectorAll('[data-mode]').forEach(b=>b.classList.toggle('active',b.dataset.mode===mode))}};$('coords').onclick=()=>{showCoords=!showCoords;render()};for(let id of ['map','wave','seed','seconds','wrap'])$(id).oninput=sync;$('clear').onclick=()=>{towers.clear();raised.clear();render()};$('copy').onclick=async()=>{try{await navigator.clipboard.writeText($('output').value);$('status').textContent='Copied JSON'}catch{$('output').select();$('status').textContent='Select and copy the JSON manually.'}};$('download').onclick=()=>{let u=URL.createObjectURL(new Blob([$('output').value],{type:'application/json'})),a=document.createElement('a');a.href=u;a.download='scenario.json';a.click();URL.revokeObjectURL(u)};function readFile(input,fn){input.onchange=async()=>{try{fn(JSON.parse(await input.files[0].text()));render()}catch(e){$('status').textContent='Import failed: '+e.message}input.value=''}}readFile($('load'),data=>{let s=data.scenario||data;if(!Array.isArray(s.towers)||!Array.isArray(s.raisedHexes))throw Error('Missing scenario arrays');version=s.version??1;for(let [id,v] of [['map',s.map],['wave',s.waveNumber],['seed',s.seed],['seconds',s.maxSeconds]])if(v!=null)$(id).value=v;customWave=s.customWave??[];towers=new Map(s.towers.map(t=>[key(t.x,t.y),t]));raised=new Map(s.raisedHexes.map(t=>[key(t.x,t.y),t]));let missing=[...towers.values(),...raised.values()].filter(t=>!cells.some(c=>c.x===t.x&&c.y===t.y));$('status').textContent=missing.length?'Imported; some coordinates are outside the displayed map. Import your real map.':'Scenario imported';});readFile($('loadMap'),data=>{let list=Array.isArray(data)?data:data.cells;if(!Array.isArray(list)||!list.length||list.some(c=>!Number.isInteger(c.x)||!Number.isInteger(c.y)))throw Error('Expected nonempty cells with integer x/y');cells=list;demo=false;$('status').textContent='Map imported (axial coordinate projection assumed)'});render();
+h2{font-size:17px;margin:0 0 8px}.monster-row{display:grid;grid-template-columns:minmax(110px,2fr) minmax(65px,1fr) minmax(65px,1fr) minmax(65px,1fr) auto;gap:8px;align-items:center;margin:6px 0}.monster-row label{margin:0}.monster-row button{padding:8px 12px}.monster-row input{min-width:0}.tower-palette-row{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:5px;margin:5px 0}.tower-palette-row button{padding:9px 3px;border-color:var(--trait);color:var(--trait);font-weight:700}.tower-palette-row button.active{background:var(--trait);color:#18201c}.tower-palette-row button:disabled{opacity:.25;cursor:default}</style><main><div class="bar" style="justify-content:space-between"><h1>Scenario builder</h1><div class="bar"><button id="importButton">Import scenario</button><input id="load" type="file" accept=".json,application/json" hidden><button id="copy">Copy JSON</button><button id="download">Download JSON</button></div></div><p id="status" role="status" hidden></p><small id="autosaveStatus" role="status">Local autosave enabled</small><p>Click to paint · right-click to remove tower and reset hex · drag to paint multiple hexes</p><div class="layout"><section><div class="bar" id="modes"><button data-mode="tower" class="active">Place tower</button><button data-mode="raise">Raise hex</button><button data-mode="erase">Erase both</button><button id="coords">Coordinates</button></div><svg id="board" viewBox="0 0 500 500" aria-label="Hex map"></svg><small id="hover">Unity V2 board outline · 193 hexes · custom river and lake</small><p id="count"></p></section><section><label>Towers</label><div id="towerPalette"></div><input id="tower" type="hidden" value="justicar_watchtower"><small id="selectedTower"></small><label>Raised height</label><input id="height" type="number" min="2" step="1" value="2"><label><input type="checkbox" id="autoRaise" checked style="width:auto"> Raise hex when placing tower</label><div style="margin-top:16px"><button id="clear">Clear layout</button></div></section></div><section><div class="bar"><h2 style="margin-right:auto">Monsters</h2><label style="margin:0;display:flex;align-items:center;gap:6px">Wave <input id="wave" type="number" min="1" value="1" style="width:75px"></label><button id="addMonster">+ Add monster</button><button id="resetMonsters">Load example monsters</button><button id="clearMonsters">Clear monsters</button></div><p>Optional HP/speed overrides and spawn counts. Leave HP or speed blank to use game defaults.</p><div class="monster-row"><label>Monster ID</label><label>HP</label><label>Speed</label><label>Count</label><span></span></div><div id="monsterRows"></div><p id="monsterTotal"></p><small>Counts generate customWave automatically, at 0.35 seconds per spawn with no extra gaps. All counts at zero use the normal game wave. Imported timing is preserved until spawn counts or IDs change.</small></section></main><script>
+const $=id=>document.getElementById(id),ns='http://www.w3.org/2000/svg';
+let towers=new Map(),raised=new Map(),customWave=[],monsters=[],version=1,mode='tower',showCoords=false,painting=false,erase=false,last='',cells=[];
+const key=(x,y)=>`${x},${y}`;
+
+// Board outline ported from Unity V2SceneSetup.Generate.
+const apothem=12.2, radius=apothem*2/Math.sqrt(3);
+const position=(q,r)=>({x:q*1.5,z:(r+q*.5)*Math.sqrt(3)});
+const shape=[];
+for(let q=-12;q<=12;q++)for(let r=-16;r<=16;r++){
+  const v=position(q,r);
+  if(Math.abs(v.z)<=apothem+.001 && Math.sqrt(3)*Math.abs(v.x)+Math.abs(v.z)<=2*apothem+.001)shape.push({q,r,...v});
+}
+const removed=new Set();
+for(let corner=0;corner<6;corner++){
+  const vx=Math.cos(corner*Math.PI/3)*radius,vz=Math.sin(corner*Math.PI/3)*radius;
+  const dist=p=>(p.x-vx)**2+(p.z-vz)**2;
+  for(const p of [...shape].sort((a,b)=>{const d=dist(a)-dist(b);return Math.abs(d)<1e-8?a.q-b.q||a.r-b.r:d;}).slice(0,3))removed.add(key(p.q,p.r));
+}
+const boardShape=shape.filter(p=>!removed.has(key(p.q,p.r)));
+if(boardShape.length!==193)throw Error('Expected 193 map cells, found '+boardShape.length);
+
+// Hardcoded water layout.
+// River: central channel on x=12 from y=11 upwards, with a few left meanders.
+// Crossing: grass on 11,10 and 12,10.
+// Lake: 4-hex diamond directly below the crossing.
+const crossingTiles=new Set(['11,10','12,10']);
+const lakeTiles=new Set(['11,8','12,8','12,9','13,8']);
+const riverTiles=new Set([
+  '11,11','11,15',
+  ...Array.from({length:9},(_,i)=>`12,${11+i}`) // 12,11 through 12,19
+]);
+
+function terrainAt(x,y){
+  const k=key(x,y);
+  if(crossingTiles.has(k)) return 'grass';
+  if(lakeTiles.has(k) || riverTiles.has(k)) return 'water';
+  return 'grass';
+}
+
+for(const p of boardShape){
+  const x=p.q+12,y=p.r+(p.q-(p.q&1))/2+12;
+  cells.push({x,y,terrain:terrainAt(x,y)});
+}
+let demo=true;
+let mapName="tower_defense_map", seed=1347, maxSeconds=120;
+let wrapScenario=false;
+const storageKey='valleytd.scenario-builder.v1';
+let autosaveReady=false;
+function saveLocal(){
+  if(!autosaveReady)return;
+  try{
+    localStorage.setItem(storageKey,JSON.stringify({scenario:scenario(),editor:{tower:$('tower').value,height:$('height').value,autoRaise:$('autoRaise').checked,mode,showCoords,wrapScenario}}));
+    $('autosaveStatus').textContent='Saved locally';
+  }catch(e){$('autosaveStatus').textContent='Local autosave unavailable — download JSON to keep your setup.';}
+}
+function restoreLocal(){
+  try{
+    const raw=localStorage.getItem(storageKey);if(!raw)return;
+    const saved=JSON.parse(raw);applyScenario(saved.scenario);
+    const e=saved.editor??{};
+    if(towerStyles.has(e.tower))$('tower').value=e.tower;
+    if(e.height!=null)$('height').value=validHeight(e.height);
+    if(typeof e.autoRaise==='boolean')$('autoRaise').checked=e.autoRaise;
+    if(['tower','raise','erase'].includes(e.mode))mode=e.mode;
+    showCoords=!!e.showCoords;wrapScenario=!!e.wrapScenario;
+    $('autosaveStatus').textContent='Restored last configuration';
+  }catch(e){$('autosaveStatus').textContent='Could not restore local configuration — import JSON if needed.';}
+}
+function jsonOutput(){const s=scenario();return JSON.stringify(wrapScenario?{scenario:s}:s,null,2)}
+function status(message){const el=$("status");el.hidden=false;el.textContent=message;}
+$("importButton").onclick=()=>$("load").click();
+
+function validHeight(value){const n=Number(value);return Number.isFinite(n)&&n>1.01?n:2;}
+// Keep imported wave timing until the spawn composition changes.
+let preserveWave=false;
+function waveEntries(){
+  if(preserveWave)return customWave;
+  let start=0;
+  return monsters.filter(m=>m.monsterId.trim()&&m.count>0).map(m=>{
+    const count=Math.floor(m.count), entry={monsterId:m.monsterId.trim(),count,startSeconds:Number(start.toFixed(6)),intervalSeconds:0.35};
+    start+=count*0.35;return entry;
+  });
+}
+function scenario(){return {version,map:mapName,waveNumber:+$('wave').value,seed,maxSeconds,raisedHexes:[...raised.values()].map(t=>({...t,height:validHeight(t.height)})),towers:[...towers.values()],monsters:monsters.filter(m=>m.monsterId.trim()&&(m.hp!=null||m.speed!=null)).map(({monsterId,hp,speed})=>({monsterId:monsterId.trim(),hp,speed})),customWave:waveEntries()}}
+function sync(){ $('monsterTotal').textContent=`Total monsters: ${monsters.reduce((n,m)=>n+(m.count??0),0)}`;$('count').textContent=`${towers.size} towers · ${raised.size} raised hexes`;saveLocal();}
+function el(tag,attrs,parent){let e=document.createElementNS(ns,tag);for(let k in attrs)e.setAttribute(k,attrs[k]);parent.append(e);return e}
+const palette=[['JC','#d4b44f',[['justicar_watchtower','Watchtower'],['sunspire_beacon','Sunspire Beacon'],['sanctuary_of_grace','Sanctuary of Grace']]],['WF','#d17b65',[['wildfang','Lookout'],['fang_ballista','Fang Ballista'],['falcon_roost','Falcon Roost']]],['RK','#76a9d2',[['runekeeper','Runekeeper']]],['SB','#b18bd8',[['sporeborn','Mushroom Tower'],['spiral_totem','Spiral Totem'],['spore_mortar','Spore Mortar']]],['SL','#aab8c5',[['scrapling_boltwatch','Boltwatch'],['scrapling_boomcannon','Boomcannon'],['scrapling_sawspitter','Sawspitter']]]];
+const towerStyles=new Map(palette.flatMap(([prefix,color,entries])=>entries.map(([id],i)=>[id,{label:prefix+(i+1),color}])));
+function render(){
+  let svg=$('board');svg.replaceChildren();
+  let positions=cells.map(c=>({c,px:30*c.x,py:-Math.sqrt(3)*20*(c.y+(c.x%2)/2)}));
+  let xs=positions.map(p=>p.px),ys=positions.map(p=>p.py);
+  svg.setAttribute('viewBox',`${Math.min(...xs)-26} ${Math.min(...ys)-26} ${Math.max(...xs)-Math.min(...xs)+52} ${Math.max(...ys)-Math.min(...ys)+52}`);
+  for(let {c,px,py} of positions){
+    let k=key(c.x,c.y),g=el('g',{class:'tile','data-key':k},svg);
+    let t=towers.get(k),r=raised.get(k);
+    let fill=({water:'#327b91',crossing:'#b49a69',path:'#a58c64',blocked:'#555b55'})[c.terrain]||((c.x+c.y)%2?'#637b42':'#758b4e');
+    el('polygon',{points:Array.from({length:6},(_,i)=>`${px+20*Math.cos(i*Math.PI/3)},${py+20*Math.sin(i*Math.PI/3)}`).join(' '),fill},g);
+    if(r)el('polygon',{points:Array.from({length:6},(_,i)=>`${px+15*Math.cos(i*Math.PI/3)},${py+15*Math.sin(i*Math.PI/3)}`).join(' '),fill:'none',stroke:'#d6c49c','stroke-dasharray':'3 2'},g);
+    if(t){
+      const style=towerStyles.get(t.towerId)??{label:t.towerId.slice(0,3).toUpperCase(),color:'#8193a5'};
+      el('rect',{x:px-15,y:py-11,width:30,height:22,rx:4,fill:style.color,stroke:'#eee'},g);
+      el('text',{x:px,y:py+4,style:'font-size:10px;fill:#18201c;font-weight:800'},g).textContent=style.label;
+    }else if(r) el('text',{x:px,y:py+4},g).textContent=r.height;
+    if(showCoords) el('text',{x:px,y:py+15,'font-size':8},g).textContent=k;
+    let title=el('title',{},g);title.textContent=k+(t?' · '+t.towerId:'')+` · ${c.terrain}`;
+  }
+  sync();
+}
+function paint(k){
+  if(k===last)return;last=k;
+  let c=cells.find(c=>key(c.x,c.y)===k);if(!c)return;
+  let {x,y}=c;
+  if(mode==='erase'||erase){
+    towers.delete(k);raised.delete(k);
+  }else if(!['water','crossing','path','blocked'].includes(c.terrain)){
+    if(mode==='tower'){
+      let towerId=$('tower').value.trim();if(!towerId)return;
+      towers.set(k,{x,y,towerId});
+      if($('autoRaise').checked&&!raised.has(k))raised.set(k,{x,y,height:validHeight($('height').value)});
+    }else{
+      raised.set(k,{x,y,height:(raised.get(k)?.height??1)+1});
+    }
+  }
+  render();
+}
+$('board').addEventListener('pointerdown',e=>{let g=e.target.closest('[data-key]');if(!g)return;e.preventDefault();painting=true;erase=e.button===2;last='';paint(g.dataset.key)});
+$('board').addEventListener('pointermove',e=>{let g=e.target.closest('[data-key]');if(g){$('hover').textContent=`Hex ${g.dataset.key}${demo?' · 193-tile V2 board':''}`;if(painting)paint(g.dataset.key)}});
+window.addEventListener('pointerup',()=>painting=false);
+$('board').oncontextmenu=e=>e.preventDefault();
+$('modes').onclick=e=>{if(e.target.dataset.mode){mode=e.target.dataset.mode;document.querySelectorAll('[data-mode]').forEach(b=>b.classList.toggle('active',b.dataset.mode===mode));saveLocal()}};
+$('coords').onclick=()=>{showCoords=!showCoords;render()};
+$('wave').oninput=sync;$('height').oninput=saveLocal;$('autoRaise').onchange=saveLocal;
+$('clear').onclick=()=>{towers.clear();raised.clear();render()};
+$('copy').onclick=async()=>{try{await navigator.clipboard.writeText(jsonOutput());status('Copied JSON')}catch{const t=document.createElement('textarea');t.value=jsonOutput();document.body.append(t);t.select();try{if(!document.execCommand('copy'))throw Error();status('Copied JSON')}catch{status('Clipboard unavailable; use Download JSON.')}finally{t.remove()}}};
+$('download').onclick=()=>{let u=URL.createObjectURL(new Blob([jsonOutput()],{type:'application/json'})),a=document.createElement('a');a.href=u;a.download='scenario.json';a.click();URL.revokeObjectURL(u)};
+function readFile(input,fn){input.onchange=async()=>{try{fn(JSON.parse(await input.files[0].text()));render()}catch(e){status('Import failed: '+e.message)}input.value=''}}
+function applyScenario(data){
+  let s=data.scenario||data;
+  if(!Array.isArray(s.towers)||!Array.isArray(s.raisedHexes))throw Error('Missing scenario arrays');
+  version=s.version??1;
+  mapName=s.map??'tower_defense_map'; seed=s.seed??1347; maxSeconds=s.maxSeconds??120; if(s.waveNumber!=null)$('wave').value=s.waveNumber;
+  customWave=Array.isArray(s.customWave)?s.customWave:[];
+  const defs=Array.isArray(s.monsters)?s.monsters:[];
+  const counts=new Map();
+  for(const entry of customWave) counts.set(entry.monsterId,(counts.get(entry.monsterId)??0)+(Number(entry.count)||0));
+  const legacy=customWave.length===0&&defs.some(m=>m.count!=null);
+  monsters=defs.map(({monsterId,hp,speed,count})=>({monsterId,hp,speed,count:legacy?Math.max(0,Math.floor(Number(count)||0)):(counts.get(monsterId)??0)}));
+  for(const [monsterId,count] of counts)if(!monsters.some(m=>m.monsterId===monsterId))monsters.push({monsterId,count});
+  preserveWave=!legacy;
+  renderMonsters();
+  towers=new Map(s.towers.map(t=>[key(t.x,t.y),t]));
+  raised=new Map(s.raisedHexes.map(t=>[key(t.x,t.y),{...t,height:validHeight(t.height)}]));
+  let missing=[...towers.values(),...raised.values()].filter(t=>!cells.some(c=>c.x===t.x&&c.y===t.y));
+  return missing;
+}
+readFile($('load'),data=>{const missing=applyScenario(data);status(missing.length?'Imported; some coordinates are outside the displayed map.':'Scenario imported');});
+const exampleMonsters=[{monsterId:'chicken',hp:96,speed:1.045,count:1},{monsterId:'skeleton',hp:240,speed:1.20175,count:1},{monsterId:'orc',hp:400,speed:0.9405,count:1},{monsterId:'skeleton_warrior',hp:800,speed:0.836,count:1}];
+function renderMonsters(){const root=$('monsterRows');root.replaceChildren();for(const [i,m] of monsters.entries()){const row=document.createElement('div');row.className='monster-row';for(const field of ['monsterId','hp','speed','count']){const input=document.createElement('input');input.setAttribute('aria-label',`${field} for monster ${i+1}`);input.type=field==='monsterId'?'text':'number';if(field!=='monsterId'){input.min='0';input.step=field==='hp'||field==='count'?'1':'any'}input.value=m[field]??'';input.oninput=()=>{if(field==='monsterId'){m[field]=input.value;preserveWave=false}else if(field==='count'){m.count=Math.max(0,Math.floor(Number(input.value)||0));preserveWave=false}else if(input.value==='')delete m[field];else m[field]=Number(input.value);sync()};row.append(input)}const button=document.createElement('button');button.textContent='×';button.setAttribute('aria-label','Remove monster '+(i+1));button.onclick=()=>{monsters.splice(i,1);preserveWave=false;renderMonsters();sync()};row.append(button);root.append(row)}}
+$('addMonster').onclick=()=>{monsters.push({monsterId:'',count:1});preserveWave=false;renderMonsters();sync();$('monsterRows').lastElementChild.firstElementChild.focus()};$('resetMonsters').onclick=()=>{preserveWave=false;monsters=exampleMonsters.map(m=>({...m}));renderMonsters();sync()};$('clearMonsters').onclick=()=>{preserveWave=false;monsters=[];renderMonsters();sync()};monsters=exampleMonsters.map(m=>({...m}));restoreLocal();renderMonsters();render();
+
+
+for(const [prefix,color,entries] of palette){const row=document.createElement('div');row.className='tower-palette-row';row.style.setProperty('--trait',color);for(let i=0;i<3;i++){const b=document.createElement('button');const entry=entries[i];b.textContent=entry?prefix+(i+1):'—';b.disabled=!entry;if(entry){b.title=entry[1]+' · '+entry[0];b.dataset.towerId=entry[0];b.classList.toggle('active',entry[0]===$('tower').value);b.onclick=()=>{$('tower').value=entry[0];$('selectedTower').textContent=entry[1]+' · '+entry[0];document.querySelectorAll('[data-tower-id]').forEach(x=>x.classList.toggle('active',x===b));document.querySelector('[data-mode="tower"]').click()};}row.append(b)}$('towerPalette').append(row)}$('selectedTower').textContent=palette.flatMap(p=>p[2]).find(e=>e[0]===$('tower').value)?.[1]+' · '+$('tower').value;document.querySelectorAll('[data-mode]').forEach(b=>b.classList.toggle('active',b.dataset.mode===mode));autosaveReady=true;
 </script></html>

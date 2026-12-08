@@ -6,22 +6,23 @@ using UnityEngine;
 namespace ValleyTD.Match
 {
     public enum RoundPhase { Build, PortalRotation, Combat, Rest }
-    public enum CommandKind { Buy, Refresh, Summon, Spectate, Upgrade, OpenHexBox, ChooseHexPiece, PlaceHexPiece, ClaimGift, StoreHexPiece, EquipHexPiece, ReturnHexPiece, OpenGift, BuyNormalHex, PlaceInventoryItem, ChooseGiftPiece, BuyPlaceNormalHex }
-    public enum OfferKind { ArrowTower, RaiseHex, WildfangTower, RunekeeperTower, CannonTower, BallistaTower, JusticarWatchtower, SunArbalestUpgrade, VotiveChapelUpgrade, DawnMortar, Judgment, HighJusticar, SolarBastion, ThornPiercer, Snarefang, BriarVolley, Huntmaster, Elderfang, Worldthorn, ArcaneBurst, FrostRune, StormGlyph, ArcaneLance, PrismBeam, Cataclysm, SporebornTower, SunspireBeacon, SanctuaryOfGrace, FangBallista, FalconRoost, SpiralTotem, SporeMortar, JusticarShard, WildfangShard, RunekeeperShard, SporebornShard, HexBox, ScraplingBoltwatch, ScraplingsShard, ScraplingBoomcannon, ScraplingSawspitter }
-    public enum TowerKind { Paladin, Wildfang, Runekeeper, Cannon, Ballista, JusticarWatchtower, SunArbalest, VotiveChapel, DawnMortar, Judgment, HighJusticar, SolarBastion, ThornPiercer, Snarefang, BriarVolley, Huntmaster, Elderfang, Worldthorn, ArcaneBurst, FrostRune, StormGlyph, ArcaneLance, PrismBeam, Cataclysm, Sporeborn, SunspireBeacon, SanctuaryOfGrace, FangBallista, FalconRoost, SpiralTotem, SporeMortar, ScraplingBoltwatch, ScraplingBoomcannon, ScraplingSawspitter }
+    public enum CommandKind { Buy, Refresh, Summon, Spectate, Upgrade, OpenHexBox, ChooseHexPiece, PlaceHexPiece, ClaimGift, StoreHexPiece, EquipHexPiece, ReturnHexPiece, OpenGift, BuyNormalHex, PlaceInventoryItem, ChooseGiftPiece, BuyPlaceNormalHex, DestroyHex, BeginShardUpgrade, ChooseShardUpgrade, MovePlacedObject, DestroyTower, SetShopPlacement, RefreshMinions }
+    public enum OfferKind { ArrowTower, RaiseHex, WildfangTower, RunekeeperTower, CannonTower, BallistaTower, JusticarWatchtower, SunArbalestUpgrade, VotiveChapelUpgrade, DawnMortar, Judgment, HighJusticar, SolarBastion, ThornPiercer, Snarefang, BriarVolley, Huntmaster, Elderfang, Worldthorn, ArcaneBurst, FrostRune, StormGlyph, ArcaneLance, PrismBeam, Cataclysm, SporebornTower, SunspireBeacon, SanctuaryOfGrace, FangBallista, FalconRoost, SpiralTotem, SporeMortar, JusticarShard, WildfangShard, RunekeeperShard, SporebornShard, HexBox, ScraplingBoltwatch, ScraplingsShard, ScraplingBoomcannon, ScraplingSawspitter, RuneWeaver=86 }
+    public enum TowerKind { Paladin, Wildfang, Runekeeper, Cannon, Ballista, JusticarWatchtower, SunArbalest, VotiveChapel, DawnMortar, Judgment, HighJusticar, SolarBastion, ThornPiercer, Snarefang, BriarVolley, Huntmaster, Elderfang, Worldthorn, ArcaneBurst, FrostRune, StormGlyph, ArcaneLance, PrismBeam, Cataclysm, Sporeborn, SunspireBeacon, SanctuaryOfGrace, FangBallista, FalconRoost, SpiralTotem, SporeMortar, ScraplingBoltwatch, ScraplingBoomcannon, ScraplingSawspitter, RuneWeaver }
     public static class TowerStats
     {
-        public const int OfferCount=5, KindCount=34, CardCount=41, TraitCount=5;
+        public const int OfferCount=5, KindCount=35, CardCount=94, TraitCount=5;
         public const float SplashRadius=1.15f, PierceHalfWidth=.22f;
         public static TowerAttack ProjectileAttack(TowerKind kind, TowerFormDefinition form)
         {
+            if (form?.trait == 3) return TowerAttack.Arrow;
             if (kind == TowerKind.Cannon) return TowerAttack.Splash;
             if (kind == TowerKind.Ballista) return TowerAttack.Pierce;
             return form?.attack ?? TowerAttack.Arrow;
         }
 
         public static bool TracksProjectileTarget(TowerKind kind, TowerAttack attack) =>
-            attack == TowerAttack.Arrow || kind == TowerKind.Sporeborn;
+            attack == TowerAttack.Arrow || kind == TowerKind.Sporeborn || kind == TowerKind.ArcaneBurst;
 
         public static float ProjectileFlightTime(TowerKind kind, TowerAttack attack, Vector3 from, Vector3 to)
         {
@@ -31,7 +32,7 @@ namespace ValleyTD.Match
         }
         public static int Damage(TowerKind kind)=>kind==TowerKind.FangBallista?28:kind==TowerKind.FalconRoost?14:kind==TowerKind.Cannon?24:kind==TowerKind.Ballista?32:kind==TowerKind.Runekeeper?2:kind==TowerKind.Wildfang?10:20;
         public static float Interval(TowerKind kind)=>kind==TowerKind.FangBallista?1.5f:kind==TowerKind.FalconRoost?.65f:kind==TowerKind.Cannon?2.5f:kind==TowerKind.Ballista?2f:kind==TowerKind.Runekeeper?.25f:kind==TowerKind.Wildfang?.4f:1f;
-        public static int Range(TowerKind kind)=>kind==TowerKind.FangBallista||kind==TowerKind.FalconRoost||kind==TowerKind.Ballista?5:4;
+        public static int Range(TowerKind kind)=>kind==TowerKind.ScraplingBoomcannon?3:2;
         public static float MuzzleHeight(TowerKind kind)=>kind==TowerKind.ScraplingBoomcannon?.7319f:kind==TowerKind.ScraplingSawspitter?.546f:kind==TowerKind.ScraplingBoltwatch?1.12775f:kind==TowerKind.FangBallista?1.21f:kind==TowerKind.FalconRoost?1.53f:kind==TowerKind.SporeMortar?1.4f:kind==TowerKind.SpiralTotem?1.85f:kind==TowerKind.Sporeborn?1.05f:kind==TowerKind.Cannon?1.12f:kind==TowerKind.Ballista?1.2f:kind==TowerKind.Wildfang?.893f:kind==TowerKind.Runekeeper?1.1842f:1f;
         public static TowerKind FromOffer(OfferKind offer)=>offer==OfferKind.ScraplingBoomcannon?TowerKind.ScraplingBoomcannon:offer==OfferKind.ScraplingSawspitter?TowerKind.ScraplingSawspitter:offer==OfferKind.ScraplingBoltwatch?TowerKind.ScraplingBoltwatch:offer==OfferKind.FangBallista?TowerKind.FangBallista:offer==OfferKind.FalconRoost?TowerKind.FalconRoost:offer==OfferKind.CannonTower?TowerKind.Cannon:offer==OfferKind.BallistaTower?TowerKind.Ballista:offer==OfferKind.WildfangTower?TowerKind.Wildfang:offer==OfferKind.RunekeeperTower?TowerKind.Runekeeper:TowerKind.Paladin;
     }
@@ -44,6 +45,8 @@ namespace ValleyTD.Match
         public int openingFreeRaises=0;
         public const int DefaultStartingGold=60;
         public const float DefaultBuildSeconds=60;
+        [Min(0)] public int earlyPreparationRounds=3;
+        [Min(1)] public float earlyPreparationSeconds=45;
         public float buildSeconds=DefaultBuildSeconds, rotationSeconds=3, combatSeconds=25, restSeconds=30;
         public float tickSeconds=.1f, waveInterval=1.5f, summonInterval=.75f, botThinkSeconds=1f;
         public float orcGrowthPerRound=.15f;
@@ -64,7 +67,8 @@ namespace ValleyTD.Match
             if(towerProgression==null)throw new ArgumentException("Tower progression is required.");towerProgression.Validate();
             if(waves==null)throw new ArgumentException("Wave settings are required.");waves.Validate();
             if(float.IsNaN(orcGrowthPerRound)||float.IsInfinity(orcGrowthPerRound)||orcGrowthPerRound<0)throw new ArgumentException("Orc growth must be finite and nonnegative.");
-            foreach(float value in new[]{buildSeconds,rotationSeconds,combatSeconds,restSeconds,tickSeconds,waveInterval,summonInterval,botThinkSeconds})
+            if(earlyPreparationRounds<0)throw new ArgumentException("Early preparation rounds must be nonnegative.");
+            foreach(float value in new[]{buildSeconds,earlyPreparationSeconds,rotationSeconds,combatSeconds,restSeconds,tickSeconds,waveInterval,summonInterval,botThinkSeconds})
                 if(float.IsNaN(value)||float.IsInfinity(value)||value<=0)throw new ArgumentException("Match durations must be finite and positive.");
             if(openingFreeRaises<0||openingFreeRaises>5)throw new ArgumentException("Opening free raises must be between zero and five.");
             if(startingGold<0||startingLives<1||roundIncome<0||towerPrice<1||raisePrice<1||refreshPrice<1||summonPrice<1)throw new ArgumentException("Invalid match economy.");
@@ -77,6 +81,9 @@ namespace ValleyTD.Match
         public int id,gold,lives,target,incoming,queued,towers,minions,pendingSpawns,justicarAffinity,unlockedJusticarAffinity;
         public bool bot,eliminated;
         public int income,summonPurchases,incomePayments,lastIncomePayment;
+        public string[] minionOffers;
+        public int[] minionStock;
+        public int hexPlacements;
         public string lastPurchasedMonster;
         public string name;
     }
@@ -86,7 +93,7 @@ namespace ValleyTD.Match
         public int winner=-1,summonIncomeGain;
         public string matchId;
         public RoundPhase phase;
-        public int round,sequence;
+        public int round,sequence,simulationTick;
         public bool staged,completedStages;
         public int stage,stageSlot;
         public StageRoundKind roundKind;
@@ -105,7 +112,7 @@ namespace ValleyTD.Match
                 !Enum.IsDefined(typeof(RoundPhase),phase)||float.IsNaN(remaining)||float.IsInfinity(remaining)||
                 float.IsNaN(elapsed)||float.IsInfinity(elapsed)||players.Any(p=>p==null)||
                 !players.Select(p=>p.id).SequenceEqual(Enumerable.Range(0,count))||
-                players.Any(p=>p.incomePayments<0||p.lastIncomePayment<0||p.summonPurchases<0||p.lastPurchasedMonster!=null&&p.lastPurchasedMonster.Length>64||p.lives<0||p.gold<0||p.income<0||p.queued<0||p.target< -1||p.target>=count||p.target==p.id||p.eliminated&&p.lives!=0))return false;
+                players.Any(p=>p.minionOffers==null||p.minionStock==null||p.minionOffers.Length>5||p.minionStock.Length!=p.minionOffers.Length||p.minionOffers.Any(id=>string.IsNullOrEmpty(id)||id.Length>64)||p.minionOffers.Distinct().Count()!=p.minionOffers.Length||p.minionStock.Any(n=>n<0||n>5)||p.hexPlacements<0||p.incomePayments<0||p.lastIncomePayment<0||p.summonPurchases<0||p.lastPurchasedMonster!=null&&p.lastPurchasedMonster.Length>64||p.lives<0||p.gold<0||p.income<0||p.queued<0||p.target< -1||p.target>=count||p.target==p.id||p.eliminated&&p.lives!=0))return false;
             if(finished)
             {
                 var survivors=players.Where(p=>!p.eliminated).ToArray();
@@ -124,7 +131,7 @@ namespace ValleyTD.Match
             return current==linked[0].id&&seen.Count==linked.Length;
         }
         public bool CanBuild=>!finished;
-        public bool CanSummon=>!finished&&players!=null&&players.Length>0&&phase==RoundPhase.Combat&&(!staged||roundKind==StageRoundKind.Attack||roundKind==StageRoundKind.Boss);
+        public bool CanSummon=>!finished&&players!=null&&players.Length>0&&(phase==RoundPhase.Build||phase==RoundPhase.Rest||phase==RoundPhase.Combat&&(!staged||roundKind==StageRoundKind.Attack||roundKind==StageRoundKind.Boss));
     }
     public sealed class PhaseClock
     {
@@ -133,7 +140,9 @@ namespace ValleyTD.Match
         public int Round { get; private set; }
         public float Remaining { get; private set; }
         public float Elapsed { get; private set; }
-        public float Duration=>rules.waves.useStages?(Phase==RoundPhase.Build?rules.buildSeconds:Phase==RoundPhase.Rest?Entry.buildSeconds:Entry.seconds):Phase==RoundPhase.Build?rules.buildSeconds:Phase==RoundPhase.Rest?rules.restSeconds:Phase==RoundPhase.Combat?rules.combatSeconds:rules.rotationSeconds;
+        public float PreparationAfter(int round)=>round<rules.earlyPreparationRounds?Math.Max(rules.earlyPreparationSeconds,rules.waves.useStages?(round==0?openingGift:rules.waves.RoundAt(round)).buildSeconds:rules.restSeconds):rules.waves.useStages?rules.waves.RoundAt(round).buildSeconds:rules.restSeconds;
+        private float PreparationDuration=>PreparationAfter(Round);
+        public float Duration=>rules.waves.useStages?(Phase==RoundPhase.Build?rules.buildSeconds:Phase==RoundPhase.Rest?PreparationDuration:Entry.seconds):Phase==RoundPhase.Build?rules.buildSeconds:Phase==RoundPhase.Rest?PreparationDuration:Phase==RoundPhase.Combat?rules.combatSeconds:rules.rotationSeconds;
         public bool Complete {get;private set;}
         private static readonly StageRound openingGift=new StageRound{kind=StageRoundKind.Gift,seconds=12,buildSeconds=8};
         public StageRound Entry=>rules.waves.useStages&&Round==0?openingGift:rules.waves.RoundAt(Round);
@@ -157,14 +166,14 @@ namespace ValleyTD.Match
                         Round++;Phase=Entry.kind==StageRoundKind.Portal?RoundPhase.PortalRotation:RoundPhase.Combat;
                         Remaining+=Entry.seconds;
                     }
-                    else {Phase=RoundPhase.Rest;Remaining+=Entry.buildSeconds;}
+                    else {Phase=RoundPhase.Rest;Remaining+=PreparationDuration;}
                     Changed?.Invoke(Phase);continue;
                 }
                 switch(Phase)
                 {
                     case RoundPhase.Build: case RoundPhase.Rest: Phase=RoundPhase.PortalRotation;Round++;Remaining+=rules.rotationSeconds;break;
                     case RoundPhase.PortalRotation: Phase=RoundPhase.Combat;Remaining+=rules.combatSeconds;break;
-                    default: Phase=RoundPhase.Rest;Remaining+=rules.restSeconds;break;
+                    default: Phase=RoundPhase.Rest;Remaining+=PreparationDuration;break;
                 }
                 Changed?.Invoke(Phase);
             }
@@ -222,7 +231,7 @@ namespace ValleyTD.Match
             =>maximum>0&&distance<=maximum&&(blockedInnerRings==0||distance>blockedInnerRings);
         public static bool Contains(Vector3 origin,Vector3 point,int maximum,int blockedInnerRings=0)
             =>Contains(Distance(origin,point),maximum,blockedInnerRings);
-        public static int Empowered(int rings,float bonus)=>Mathf.CeilToInt(rings*(1+bonus)-.00001f);
+        public static int Empowered(int rings,float bonus)=>rings+Mathf.RoundToInt(bonus);
         // Conservative world-space reach for spatial queries and piercing flight; hits use hex coverage.
         public static float WorldReach(int rings)=>rings*Mathf.Sqrt(3f)+1f;
     }

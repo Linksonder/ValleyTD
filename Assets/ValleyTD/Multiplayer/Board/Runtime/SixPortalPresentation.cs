@@ -172,7 +172,7 @@ public sealed class SixPortalPresentation : MonoBehaviour
         var button=obj.GetComponent<Button>();button.navigation=new Navigation{mode=Navigation.Mode.None};
         var textObject=new GameObject("Label",typeof(RectTransform),typeof(Text));textObject.transform.SetParent(obj.transform,false);
         var textRect=textObject.GetComponent<RectTransform>();textRect.anchorMin=Vector2.zero;textRect.anchorMax=Vector2.one;textRect.offsetMin=textRect.offsetMax=Vector2.zero;
-        label=textObject.GetComponent<Text>();label.font=Resources.GetBuiltinResource<Font>("LegacyRuntime.ttf");label.fontSize=12;label.alignment=TextAnchor.MiddleCenter;label.raycastTarget=false;return button;
+        label=textObject.GetComponent<Text>();label.font=PlaytestUi.SoftFont;label.fontSize=12;label.alignment=TextAnchor.MiddleCenter;label.raycastTarget=false;return button;
     }
     private void TravelPortal(int socket)
     {

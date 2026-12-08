@@ -1,6 +1,6 @@
 %YAML 1.1
 %TAG !u! tag:unity3d.com,2011:
---- !u!1 &3367182102145781475
+--- !u!1 &137359556722206510
 GameObject:
   m_ObjectHideFlags: 0
   m_CorrespondingSourceObject: {fileID: 0}
@@ -8,43 +8,12 @@ GameObject:
   m_PrefabAsset: {fileID: 0}
   serializedVersion: 6
   m_Component:
-  - component: {fileID: 7466078332060263946}
-  m_Layer: 0
-  m_Name: ArrowSocket
-  m_TagString: Untagged
-  m_Icon: {fileID: 0}
-  m_NavMeshLayer: 0
-  m_StaticEditorFlags: 0
-  m_IsActive: 1
---- !u!4 &7466078332060263946
-Transform:
-  m_ObjectHideFlags: 0
-  m_CorrespondingSourceObject: {fileID: 0}
-  m_PrefabInstance: {fileID: 0}
-  m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 3367182102145781475}
-  serializedVersion: 2
-  m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
-  m_LocalPosition: {x: 0, y: 1.1842, z: 0}
-  m_LocalScale: {x: 1, y: 1, z: 1}
-  m_ConstrainProportionsScale: 0
-  m_Children: []
-  m_Father: {fileID: 5407820095259683574}
-  m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
---- !u!1 &6552728381820194351
-GameObject:
-  m_ObjectHideFlags: 0
-  m_CorrespondingSourceObject: {fileID: 0}
-  m_PrefabInstance: {fileID: 0}
-  m_PrefabAsset: {fileID: 0}
-  serializedVersion: 6
-  m_Component:
-  - component: {fileID: 5407820095259683574}
-  - component: {fileID: 3376413476076859368}
-  - component: {fileID: 5241879880931413377}
-  - component: {fileID: 6300691805578064057}
-  - component: {fileID: 239669695394205335}
-  - component: {fileID: 4092377512141520946}
+  - component: {fileID: 818457103648213355}
+  - component: {fileID: 35880182390548515}
+  - component: {fileID: 2567984658185213694}
+  - component: {fileID: 2308697902941789392}
+  - component: {fileID: 545282593075491339}
+  - component: {fileID: 8045939613841146890}
   m_Layer: 0
   m_Name: RK_T1_Runekeeper_Legacy
   m_TagString: Untagged
@@ -52,51 +21,52 @@ GameObject:
   m_NavMeshLayer: 0
   m_StaticEditorFlags: 0
   m_IsActive: 1
---- !u!4 &5407820095259683574
+--- !u!4 &818457103648213355
 Transform:
   m_ObjectHideFlags: 0
   m_CorrespondingSourceObject: {fileID: 0}
   m_PrefabInstance: {fileID: 0}
   m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 6552728381820194351}
+  m_GameObject: {fileID: 137359556722206510}
   serializedVersion: 2
   m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
   m_LocalPosition: {x: 0, y: 0, z: 0}
   m_LocalScale: {x: 1, y: 1, z: 1}
   m_ConstrainProportionsScale: 0
   m_Children:
-  - {fileID: 7163122729273624084}
-  - {fileID: 7466078332060263946}
+  - {fileID: 5953180950988827970}
+  - {fileID: 9115721656476970751}
   m_Father: {fileID: 0}
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
---- !u!114 &3376413476076859368
+--- !u!114 &35880182390548515
 MonoBehaviour:
   m_ObjectHideFlags: 0
   m_CorrespondingSourceObject: {fileID: 0}
   m_PrefabInstance: {fileID: 0}
   m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 6552728381820194351}
+  m_GameObject: {fileID: 137359556722206510}
   m_Enabled: 1
   m_EditorHideFlags: 0
   m_Script: {fileID: 11500000, guid: 93479bf8d8a34548bb99f45cdad14099, type: 3}
   m_Name: 
   m_EditorClassIdentifier: 
-  crystal: {fileID: 2185203751200902787}
+  crystal: {fileID: 3433453313020945877}
   bobHeight: 0.06
   bobPeriod: 3.5
   degreesPerSecond: 30
---- !u!114 &5241879880931413377
+--- !u!114 &2567984658185213694
 MonoBehaviour:
   m_ObjectHideFlags: 0
   m_CorrespondingSourceObject: {fileID: 0}
   m_PrefabInstance: {fileID: 0}
   m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 6552728381820194351}
+  m_GameObject: {fileID: 137359556722206510}
   m_Enabled: 1
   m_EditorHideFlags: 0
   m_Script: {fileID: 11500000, guid: df6094e46319d06449b6dfe60a0274c9, type: 3}
   m_Name: 
   m_EditorClassIdentifier: 
+  definition: {fileID: 0}
   foundationPrefab: {fileID: 0}
   wallsPrefab: {fileID: 0}
   topPrefab: {fileID: 0}
@@ -105,29 +75,32 @@ MonoBehaviour:
   occupantPrefab: {fileID: 0}
   occupantOffset: {x: 0, y: 0, z: 0}
   occupantRotation: {x: 0, y: 0, z: 0}
-  generatedRoot: {fileID: 7163122729273624084}
-  occupantSocket: {fileID: 7466078332060263946}
+  projectilePrefab: {fileID: 0}
+  projectilePreset: {fileID: 0}
+  projectileMuzzle: {fileID: 0}
+  generatedRoot: {fileID: 5953180950988827970}
+  occupantSocket: {fileID: 9115721656476970751}
   occupantInstance: {fileID: 0}
---- !u!114 &6300691805578064057
+--- !u!114 &2308697902941789392
 MonoBehaviour:
   m_ObjectHideFlags: 0
   m_CorrespondingSourceObject: {fileID: 0}
   m_PrefabInstance: {fileID: 0}
   m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 6552728381820194351}
+  m_GameObject: {fileID: 137359556722206510}
   m_Enabled: 1
   m_EditorHideFlags: 0
   m_Script: {fileID: 11500000, guid: 1366a6f1d7264c50a49f551a9f2185a3, type: 3}
   m_Name: 
   m_EditorClassIdentifier: 
   kind: 2
---- !u!114 &239669695394205335
+--- !u!114 &545282593075491339
 MonoBehaviour:
   m_ObjectHideFlags: 0
   m_CorrespondingSourceObject: {fileID: 0}
   m_PrefabInstance: {fileID: 0}
   m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 6552728381820194351}
+  m_GameObject: {fileID: 137359556722206510}
   m_Enabled: 1
   m_EditorHideFlags: 0
   m_Script: {fileID: 11500000, guid: d182d3d7d77c4052be430005eb9dd38c, type: 3}
@@ -135,14 +108,15 @@ MonoBehaviour:
   m_EditorClassIdentifier: 
   damage: 2
   tickInterval: 0.25
-  range: 4
---- !u!136 &4092377512141520946
+  range: 2
+  minimumRange: 0
+--- !u!136 &8045939613841146890
 CapsuleCollider:
   m_ObjectHideFlags: 0
   m_CorrespondingSourceObject: {fileID: 0}
   m_PrefabInstance: {fileID: 0}
   m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 6552728381820194351}
+  m_GameObject: {fileID: 137359556722206510}
   m_Material: {fileID: 0}
   m_IncludeLayers:
     serializedVersion: 2
@@ -159,13 +133,44 @@ CapsuleCollider:
   m_Height: 1.45
   m_Direction: 1
   m_Center: {x: 0, y: 0.7, z: 0}
---- !u!1001 &7269442390859768319
+--- !u!1 &2745747772633304752
+GameObject:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  serializedVersion: 6
+  m_Component:
+  - component: {fileID: 9115721656476970751}
+  m_Layer: 0
+  m_Name: ArrowSocket
+  m_TagString: Untagged
+  m_Icon: {fileID: 0}
+  m_NavMeshLayer: 0
+  m_StaticEditorFlags: 0
+  m_IsActive: 1
+--- !u!4 &9115721656476970751
+Transform:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 2745747772633304752}
+  serializedVersion: 2
+  m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
+  m_LocalPosition: {x: 0, y: 1.1842, z: 0}
+  m_LocalScale: {x: 1, y: 1, z: 1}
+  m_ConstrainProportionsScale: 0
+  m_Children: []
+  m_Father: {fileID: 818457103648213355}
+  m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
+--- !u!1001 &6131452937185184425
 PrefabInstance:
   m_ObjectHideFlags: 0
   serializedVersion: 2
   m_Modification:
     serializedVersion: 3
-    m_TransformParent: {fileID: 5407820095259683574}
+    m_TransformParent: {fileID: 818457103648213355}
     m_Modifications:
     - target: {fileID: -8679921383154817045, guid: 039b8d7643b66f54ea986afd2b5eb3b5, type: 3}
       propertyPath: m_LocalPosition.x
@@ -207,46 +212,22 @@ PrefabInstance:
       propertyPath: m_LocalEulerAnglesHint.z
       value: 0
       objectReference: {fileID: 0}
-    - target: {fileID: -7469286726729253744, guid: 039b8d7643b66f54ea986afd2b5eb3b5, type: 3}
-      propertyPath: 'm_Materials.Array.data[0]'
-      value: 
-      objectReference: {fileID: 2100000, guid: 2c40e861ca4c0a3418497fbb2395222d, type: 2}
-    - target: {fileID: -6647697227866400803, guid: 039b8d7643b66f54ea986afd2b5eb3b5, type: 3}
-      propertyPath: 'm_Materials.Array.data[0]'
-      value: 
-      objectReference: {fileID: 2100000, guid: 7b7834439bf6aed478d4e49573468130, type: 2}
-    - target: {fileID: -806266432628016930, guid: 039b8d7643b66f54ea986afd2b5eb3b5, type: 3}
-      propertyPath: 'm_Materials.Array.data[0]'
-      value: 
-      objectReference: {fileID: 2100000, guid: 4dbcb896edd267c49b518a98a324ae30, type: 2}
     - target: {fileID: 919132149155446097, guid: 039b8d7643b66f54ea986afd2b5eb3b5, type: 3}
       propertyPath: m_Name
-      value: RunekeeperTower
+      value: RK_T1_Runekeeper
       objectReference: {fileID: 0}
-    - target: {fileID: 4421972099881998378, guid: 039b8d7643b66f54ea986afd2b5eb3b5, type: 3}
-      propertyPath: 'm_Materials.Array.data[0]'
-      value: 
-      objectReference: {fileID: 2100000, guid: f6311c66878834a449389b2c5fba327c, type: 2}
-    - target: {fileID: 4771746946941615615, guid: 039b8d7643b66f54ea986afd2b5eb3b5, type: 3}
-      propertyPath: 'm_Materials.Array.data[0]'
-      value: 
-      objectReference: {fileID: 2100000, guid: e388b8acbe1ff674bacedf57668df9bc, type: 2}
-    - target: {fileID: 7882824773931513060, guid: 039b8d7643b66f54ea986afd2b5eb3b5, type: 3}
-      propertyPath: 'm_Materials.Array.data[0]'
-      value: 
-      objectReference: {fileID: 2100000, guid: 7b7834439bf6aed478d4e49573468130, type: 2}
     m_RemovedComponents: []
     m_RemovedGameObjects: []
     m_AddedGameObjects: []
     m_AddedComponents: []
   m_SourcePrefab: {fileID: 100100000, guid: 039b8d7643b66f54ea986afd2b5eb3b5, type: 3}
---- !u!4 &2185203751200902787 stripped
+--- !u!4 &3433453313020945877 stripped
 Transform:
   m_CorrespondingSourceObject: {fileID: 8840944769593159548, guid: 039b8d7643b66f54ea986afd2b5eb3b5, type: 3}
-  m_PrefabInstance: {fileID: 7269442390859768319}
+  m_PrefabInstance: {fileID: 6131452937185184425}
   m_PrefabAsset: {fileID: 0}
---- !u!4 &7163122729273624084 stripped
+--- !u!4 &5953180950988827970 stripped
 Transform:
   m_CorrespondingSourceObject: {fileID: -8679921383154817045, guid: 039b8d7643b66f54ea986afd2b5eb3b5, type: 3}
-  m_PrefabInstance: {fileID: 7269442390859768319}
+  m_PrefabInstance: {fileID: 6131452937185184425}
   m_PrefabAsset: {fileID: 0}

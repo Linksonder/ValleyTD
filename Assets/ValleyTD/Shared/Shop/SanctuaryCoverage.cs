@@ -39,6 +39,12 @@ public sealed partial class TowerShop
         foreach(var tile in tiles)
         {
             var role=influence.PreviewAt(source.GridPosition,tile.GridPosition);
+            if(selected<0&&KindAt(sanctuarySelectedCell)==TowerKind.SanctuaryOfGrace)
+            {
+                var state=liveProgressionBoard?.UpgradeStates[sanctuarySelectedCell]??progressionSnapshot?.upgradeStates?[sanctuarySelectedCell];
+                int distance=HexRange.Distance(source.GridPosition,tile.GridPosition);
+                role=distance==0?HexPreviewRole.Placement:distance<=1+Mathf.RoundToInt(progression.shardUpgrades.Modifier(state,UpgradeStat.AuraRadius))?HexPreviewRole.Support:HexPreviewRole.None;
+            }
             if(role==HexPreviewRole.None)continue;
             bool center=role==HexPreviewRole.Placement;
             GameObject hex;

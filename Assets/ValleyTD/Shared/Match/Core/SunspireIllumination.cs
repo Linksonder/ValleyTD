@@ -1,4 +1,5 @@
 using System;
+using System.Linq;
 using System.Collections.Generic;
 using UnityEngine;
 using ValleyTD.Towers.Behaviors;
@@ -37,7 +38,7 @@ namespace ValleyTD.Match
                     target=>illumination.IsIlluminated(target,source),illumination.TargetFor(source),form?.minimumRange??0);
                 if(cell<0){illumination.ClearSource(source);cooldown[source]=0;continue;}
                 int damage=AttackDamage(source);
-                bool changed=illumination.Select(source,cell,damage);
+                bool changed=illumination.Select(source,cell,damage,SunspireBehavior.Duration*(1+Modifier(source,UpgradeStat.EffectDuration)),1/(1+Modifier(source,UpgradeStat.TickRate)));
                 if(changed)PulseIllumination(illumination.Patches[illumination.Patches.Count-1]);
                 cooldown[source]=AttackInterval(source);
                 if(changed){TowerAttacked?.Invoke(source);HexIlluminated?.Invoke(source,cell);}
@@ -45,15 +46,18 @@ namespace ValleyTD.Match
         }
         void PulseIllumination(IlluminatedHex patch)
         {
-            foreach(var enemy in Minions)
+            var target=Minions.FirstOrDefault(m=>m.hp>0&&SunspireBehavior.Contains(m.position,Definition.Cells[patch.cell].position));
+            if(target==null)return;
+            int damage=patch.damage;int magic=PrepareArcaneAttack(patch.sourceCell,target,ref damage,out bool echo);
+            for(int cast=0;cast<(echo?2:1);cast++)foreach(var enemy in Minions)
                 if(enemy.hp>0&&SunspireBehavior.Contains(enemy.position,Definition.Cells[patch.cell].position))
-                    Damage(enemy,patch.damage,patch.sourceCell);
+                    Damage(enemy,damage,patch.sourceCell,null,cast==0?magic:Mathf.RoundToInt(Modifier(patch.sourceCell,UpgradeStat.ArcaneInfusion)),true);
         }
         public float IlluminationDamageMultiplier(Vector3 position,int attackingTower)
         {
             foreach(var patch in illumination.Patches)
                 if(patch.remaining>0&&SunspireBehavior.Contains(position,Definition.Cells[patch.cell].position))
-                    return 1+SunspireBehavior.DamageTakenBonus;
+                    return 1+SunspireBehavior.DamageTakenBonus*(1+Modifier(patch.sourceCell,UpgradeStat.EffectStrength));
             return 1;
         }
     }

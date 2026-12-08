@@ -6,7 +6,7 @@ public sealed class RunekeeperLaserTower : MonoBehaviour
 {
     [SerializeField, Min(1)] private int damage=2;
     [SerializeField, Min(.01f)] private float tickInterval=.25f;
-    [SerializeField, Min(0)] private int range = 4;
+    [SerializeField, Min(0)] private int range = 2;
     [SerializeField, Min(0), Tooltip("Number of inner hex rings excluded from targeting.")] private int minimumRange;
     private ModularTower tower;
     private ValleyTD.Match.TowerFormDefinition Definition=>(tower!=null?tower:GetComponent<ModularTower>()).Stats;

@@ -6,7 +6,7 @@ using ValleyTD.Match;
 using ValleyTD.Monsters;
 using ValleyTD.Towers;
 
-/// <summary>Owns the authoritative fixed-step match; clients only consume snapshots and issue commands.</summary>
+/// <summary>Simulates owned boards; the host coordinates time and relays remote board reports.</summary>
 public sealed class MatchRuntime : MonoBehaviour
 {
     private MatchSession session;
@@ -15,6 +15,15 @@ public sealed class MatchRuntime : MonoBehaviour
     private V2ViewScenes sceneViews;
     private readonly System.Collections.Generic.Dictionary<int,BoardSnapshot> snapshots=new System.Collections.Generic.Dictionary<int,BoardSnapshot>();
     private float accumulator,nextPublish;
+    private BoardDefinition boardDefinition;
+    private ValleyTD.Match.MonsterCatalog monsterCatalog;
+    private int simulationTick,targetTick;
+    private float nextReady,lastClockSync;
+    private readonly System.Collections.Generic.Dictionary<int,int[]> giftRewards=new System.Collections.Generic.Dictionary<int,int[]>();
+    private readonly System.Collections.Generic.Dictionary<int,int> ownerRevisions=new System.Collections.Generic.Dictionary<int,int>();
+    private readonly System.Collections.Generic.Dictionary<int,PlayerSummary> reports=new System.Collections.Generic.Dictionary<int,PlayerSummary>();
+    public bool OwnsBoard(int board)=>Engine!=null&&board>=0&&board<Engine.Boards.Length&&Engine.Simulates(board);
+    public int SimulationTick=>simulationTick;
     private int testSpeedIndex;
     private static readonly int[] TestSpeeds={1,2,4,8};
     public int SimulationSpeed=>Summary?.simulationSpeed??1;
@@ -63,6 +72,10 @@ public sealed class MatchRuntime : MonoBehaviour
     public MatchSummary Summary { get; private set; }
     public MatchSession Session=>session;
     public MatchBoardView View=>view;
+    public void ShowPlayerBoard(int player)
+    {
+        if(sceneViews!=null)sceneViews.ShowDetail(player);else view.ViewPlayer(player);
+    }
     public MazeSettings Maze {get;private set;}
     public MonsterCatalogAsset Catalog { get; private set; }
     public bool LocalCanBuild=>Summary!=null&&Summary.CanBuild&&!Summary.players[session.LocalBoard].eliminated&&!session.State.players[session.LocalBoard].bot;
@@ -78,16 +91,15 @@ public sealed class MatchRuntime : MonoBehaviour
         var map=scene.GetRootGameObjects().SelectMany(r=>r.GetComponentsInChildren<HexMap>()).First(m=>m.GetComponent<NeighbourBoardMarker>()==null);
         var route=scene.GetRootGameObjects().SelectMany(r=>r.GetComponentsInChildren<HexEnemyRoute>()).First();
         var river=scene.GetRootGameObjects().SelectMany(r=>r.GetComponentsInChildren<RiverCrossingStyle>()).FirstOrDefault();riverStyle=river!=null?(int)river.Style:0;
-        var definition=SceneBoardDefinition.Read(map,route);portalPreviews=definition.Portals.Length==6||map.GetComponent<V2DetailScene>()!=null;
+        var definition=SceneBoardDefinition.Read(map,route);boardDefinition=definition;monsterCatalog=monsterDefinitions;portalPreviews=definition.Portals.Length==6||map.GetComponent<V2DetailScene>()!=null;
         route.enabled=false; // The match uses the route data but hides its preview markers.
         foreach(var tower in scene.GetRootGameObjects().SelectMany(r=>r.GetComponentsInChildren<ArrowTower>()))tower.enabled=false;
         foreach(var tower in scene.GetRootGameObjects().SelectMany(r=>r.GetComponentsInChildren<RunekeeperLaserTower>()))tower.enabled=false;
         if(session.IsAuthority)
         {
-            var rules=session.Rules.Copy();rules.maze=Maze.Copy();rules.keepBotsAliveForTesting=true;rules.keepPlayersAliveForTesting=true; // Temporary survival rules for playtesting.
+            var rules=session.Rules.Copy();rules.maze=Maze.Copy();rules.keepBotsAliveForTesting=false;rules.keepPlayersAliveForTesting=false;
             rules.waves=WaveSettingsAsset.LoadSettings();rules.towerProgression=TowerProgressionAsset.Load().CreateSettings();
-            Engine=new MatchEngine(definition,session.State.players.Select(p=>p.bot).ToArray(),rules,monsterDefinitions);
-            Debug.Log("MATCH_TEST_SURVIVAL allPlayers="+Engine.Rules.keepPlayersAliveForTesting+" bots="+Engine.Rules.keepBotsAliveForTesting+" protectedBoards="+string.Join(",",Engine.Boards.Where(b=>b.IgnoreZeroLives).Select(b=>b.BoardId)));
+            ConfigureSimulation(rules);
             Publish();
         }
         double setupMs=perf.Elapsed.TotalMilliseconds;
@@ -100,28 +112,62 @@ public sealed class MatchRuntime : MonoBehaviour
         }
         Debug.Log($"TD_PERF runtime_init authority={session.IsAuthority} setup_ms={setupMs:F1} view_shop_ms={viewMs:F1} scene_views_ms={perf.Elapsed.TotalMilliseconds-setupMs-viewMs:F1} total_ms={perf.Elapsed.TotalMilliseconds:F1}");
         Debug.Log("MATCH_RUNTIME_READY players="+session.PlayerCount+" authoritative="+session.IsAuthority+" types="+string.Join(",",monsterDefinitions.Ids)+(Engine!=null?" seed="+Engine.Rules.seed:""));
+        if(!session.IsAuthority)bridge.RequestSimulation(false);
+    }
+    public void ConfigureSimulation(MatchRules rules)
+    {
+        if(Engine!=null)return;
+        Engine=new MatchEngine(boardDefinition,session.State.players.Select(p=>p.bot).ToArray(),rules,monsterCatalog);
+        Engine.SimulatedBoards=session.State.players.Select(p=>p.board==session.LocalBoard&&!p.bot||session.IsAuthority&&p.bot).ToArray();
+        Engine.SummonDispatched+=(source,monster,round,multiplier)=>bridge.Transfer(source,monster,round,multiplier,null);
+        Engine.UnitEscaped+=(source,unit)=>bridge.Transfer(source,null,unit.spawnRound,1,unit);
+        sequence++;
+        if(!session.IsAuthority)bridge.RequestSimulation(true);
     }
     private void Update()
     {
         UpdateGiftPause();
-        if(session.Phase!=MatchSession.SessionPhase.Playing||Engine==null)return;
-        accumulator+=Mathf.Min(Time.unscaledDeltaTime,.25f)*TestSpeeds[testSpeedIndex];
+        if(session.Phase!=MatchSession.SessionPhase.Playing)return;
+        if(!session.IsAuthority&&Time.unscaledTime>=nextReady){nextReady=Time.unscaledTime+1;bridge.RequestSimulation(Engine!=null);}
+        if(Engine==null)return;
+        if(session.IsAuthority&&!bridge.AllBoardsReady)return;
+        if(session.IsAuthority)accumulator+=Mathf.Min(Time.unscaledDeltaTime,.25f)*TestSpeeds[testSpeedIndex];
         long started=System.Diagnostics.Stopwatch.GetTimestamp();LastTickCount=0;
-        while(accumulator>=Engine.Rules.tickSeconds){accumulator-=Engine.Rules.tickSeconds;Engine.Tick(Engine.Rules.tickSeconds);sequence++;LastTickCount++;}
+        int projectedTick=targetTick==0?0:targetTick+Mathf.FloorToInt(Mathf.Min(Time.unscaledTime-lastClockSync,.4f)*SimulationSpeed/Engine.Rules.tickSeconds);
+        while(session.IsAuthority?accumulator>=Engine.Rules.tickSeconds:simulationTick<projectedTick)
+        {
+            if(session.IsAuthority)accumulator-=Engine.Rules.tickSeconds;
+            Engine.Tick(Engine.Rules.tickSeconds);simulationTick++;sequence++;LastTickCount++;
+        }
         LastSimulationMilliseconds=(System.Diagnostics.Stopwatch.GetTimestamp()-started)*1000.0/System.Diagnostics.Stopwatch.Frequency;
         UpdateGiftPause();
+        bridge.FlushTransfers();
         if(Time.unscaledTime>=nextPublish){nextPublish=Time.unscaledTime+.2f;Publish();}
     }
     private void Publish()
     {
         long started=System.Diagnostics.Stopwatch.GetTimestamp();
+        if(!session.IsAuthority)
+        {
+            var local=Engine.Summary(session.State.matchId).players[session.LocalBoard];
+            bridge.ReportBoard(new OwnerBoardReport{snapshot=GetBoard(session.LocalBoard),player=local,giftRewards=Engine.Boards[session.LocalBoard].PendingGiftRewards});
+            LastPublishMilliseconds=(System.Diagnostics.Stopwatch.GetTimestamp()-started)*1000.0/System.Diagnostics.Stopwatch.Frequency;
+            return;
+        }
         Summary=Engine.Summary(session.State.matchId);Summary.simulationSpeed=TestSpeeds[testSpeedIndex];
+        Summary.simulationTick=simulationTick;
+        foreach(var report in reports)if(!OwnsBoard(report.Key))
+        {
+            var routing=Summary.players[report.Key];var state=report.Value;
+            state.target=routing.target;state.incoming=routing.incoming;state.incomingPortal=routing.incomingPortal;state.outgoingPortal=routing.outgoingPortal;
+            state.eliminated=routing.eliminated;state.lives=routing.lives;Summary.players[report.Key]=state;
+        }
         foreach(var slot in session.State.players)Summary.players[slot.board].name=session.PlayerName(slot);
         sequence++;
         Summary.sequence=sequence;
         // Only materialize detailed state for subscribed boards. Hidden boards stay simulation data.
         for(int i=0;i<Engine.Boards.Length;i++)
-            if(bridge.NeedsBoard(i))GetBoard(i);
+            if(OwnsBoard(i)&&bridge.NeedsBoard(i))GetBoard(i);
         bridge.Publish(Summary,snapshots);
         if(portalPreviews&&Time.unscaledTime>=nextPreviewPublish)
         {
@@ -133,6 +179,11 @@ public sealed class MatchRuntime : MonoBehaviour
     {
         SnapshotCaptures++;var board=Engine.Boards[i];
         if(!snapshots.TryGetValue(i,out var result))result=new BoardSnapshot{matchId=session.State.matchId,board=i,heights=new float[board.Heights.Length],towers=new bool[board.Towers.Length],towerKinds=new int[board.Towers.Length],offers=new int[TowerStats.OfferCount],sold=new bool[TowerStats.OfferCount],towerLevels=new int[board.Heights.Length],towerShards=new int[board.Heights.Length],blessings=new int[board.Heights.Length],offerPrices=new int[TowerStats.OfferCount],offerUsable=new bool[TowerStats.OfferCount]};
+        result.minionOffers=(string[])board.MinionOffers.Clone();result.minionStock=(int[])board.MinionStock.Clone();result.hexPlacements=board.HexPlacements;
+        result.runeCharges=board.RuneCharges==null?null:(float[])board.RuneCharges.Clone();result.runePulses=board.RunePulses==null?null:(int[])board.RunePulses.Clone();
+        result.normalHexesBought=board.NormalHexesBought;
+        result.shopRefreshRemaining=board.ShopRefreshRemaining;result.shopRevision=board.ShopRevision;
+        result.upgradeStates=board.UpgradeStates.Select(u=>u.Copy()).ToArray();result.upgradeSelection=board.UpgradeSelection?.Copy();result.upgradeRevision=board.UpgradeRevision;
         result.traitShards=(int[])board.TraitShards.Clone();result.towerDamageBonus=(float[])board.TowerDamageBonus.Clone();result.towerSpeedBonus=(float[])board.TowerSpeedBonus.Clone();
         result.illuminatedHexes=board.IlluminatedHexes.Select(h=>new ValleyTD.Towers.Behaviors.IlluminatedHex{sourceCell=h.sourceCell,cell=h.cell,damage=h.damage,remaining=h.remaining}).ToArray();
         result.traitAffinities=(int[])board.TraitAffinities.Clone();result.unlockedAffinities=(int[])board.UnlockedAffinities.Clone();
@@ -145,7 +196,9 @@ public sealed class MatchRuntime : MonoBehaviour
         var living=board.Minions.Where(m=>m.hp>0).Take(BoardSnapshot.MaxCreatures).ToArray();
         int count=living.Length,shots=Math.Min(BoardSnapshot.MaxShots,board.Shots.Count);
         ResizeItems(ref result.orcs,count);ResizeItems(ref result.shots,shots);
-        for(int n=0;n<count;n++){var m=living[n];var o=result.orcs[n];o.visualScale=m.visualScale;o.id=m.id;o.p=m.position;o.yaw=m.yaw;o.hp=m.hp;o.maxHp=m.maxHp;o.speed=m.MovementSpeed;o.monsterId=m.monsterId;}
+        for(int n=0;n<count;n++){var m=living[n];var o=result.orcs[n];o.visualScale=m.visualScale;o.id=m.id;o.p=m.position;o.yaw=m.yaw;o.hp=m.hp;o.maxHp=m.maxHp;o.speed=m.MovementSpeed;o.monsterId=m.monsterId;
+            o.corruptionStacks=m.corruptionStacks;o.runes=m.runes.Select(r=>new RuneMark{damage=r.damage,sourceCell=r.sourceCell}).ToArray();o.cell=m.cell;o.next=m.next;o.attacker=m.attacker;o.spawnRound=m.spawnRound;o.killGold=m.killGold;o.leakDamage=m.leakDamage;o.groundRadius=m.groundRadius;
+        }
         for(int n=0;n<shots;n++)
         {
             var shot=board.Shots[board.Shots.Count-shots+n];var view=result.shots[n];
@@ -168,7 +221,7 @@ public sealed class MatchRuntime : MonoBehaviour
     public BoardSnapshot GetBoard(int board)
     {
         snapshots.TryGetValue(board,out var snapshot);
-        if(Engine!=null&&board>=0&&board<Engine.Boards.Length&&(snapshot==null||snapshot.sequence!=sequence))
+        if(OwnsBoard(board)&&(snapshot==null||snapshot.sequence!=sequence))
             snapshots[board]=snapshot=Capture(board);
         return snapshot;
     }
@@ -178,6 +231,12 @@ public sealed class MatchRuntime : MonoBehaviour
         PreviewBatch.sequence=sequence;
         for(int i=0;i<Engine.Boards.Length;i++)
         {
+            if(!OwnsBoard(i))
+            {
+                if(snapshots.TryGetValue(i,out var remote))PreviewBatch.boards[i]=new BoardPreview{board=i,revision=remote.sequence,heights=remote.heights,towers=remote.towers,towerKinds=remote.towerKinds,route=remote.enemyRoute};
+                // Until its first report, show the authored empty board.
+                if(PreviewBatch.boards[i]!=null)continue;
+            }
             var board=Engine.Boards[i];var preview=PreviewBatch.boards[i];
             if(preview==null)preview=PreviewBatch.boards[i]=new BoardPreview{board=i,heights=new float[board.Heights.Length],towers=new bool[board.Towers.Length]};
             bool changed=preview.revision==0;
@@ -207,21 +266,74 @@ public sealed class MatchRuntime : MonoBehaviour
     public bool Command(PlayerCommand command)
     {
         if(command==null)return false;
-        if(session.IsAuthority)return Execute(session.LocalBoard,command,false);
-        bridge.Send(command);return true;
+        return Execute(session.LocalBoard,command,false);
     }
     public bool Execute(int player,PlayerCommand command,bool remote)
     {
-        if(Engine==null||player<0||player>=Engine.Boards.Length||session.Phase!=MatchSession.SessionPhase.Playing||Engine.Bots[player])return false;
+        if(!OwnsBoard(player)||session.Phase!=MatchSession.SessionPhase.Playing||Engine.Bots[player]||Summary!=null&&Summary.finished)return false;
         bool accepted=Engine.Execute(player,command);if(accepted){sequence++;Publish();}return accepted;
     }
     public void WatchVisibleBoards(int primary,int[] boards){bridge.WatchVisible(primary,boards);}
     public void Watch(int board){if(board>=0&&board<session.PlayerCount)bridge.Watch(board);}
-    public void ReceiveSummary(MatchSummary summary){if(!session.IsAuthority&&summary.matchId==session.State.matchId&&(Summary==null||summary.sequence>Summary.sequence))Summary=summary;}
+    public void ReceiveSummary(MatchSummary summary)
+    {
+        if(session.IsAuthority||summary.matchId!=session.State.matchId||Summary!=null&&summary.sequence<=Summary.sequence)return;
+        Summary=summary;targetTick=summary.simulationTick;lastClockSync=Time.unscaledTime;
+        if(Engine==null)return;
+        foreach(var player in summary.players)
+        {
+            var board=Engine.Boards[player.id];
+            if(!OwnsBoard(player.id)){board.Gold=player.gold;board.Lives=player.lives;}
+            if(player.eliminated)board.Eliminate();
+        }
+        Engine.SynchronizeTargets(summary.players.Select(p=>p.target).ToArray());
+    }
+    public bool ReceiveOwnerReport(int owner,OwnerBoardReport report)
+    {
+        if(!session.IsAuthority||OwnsBoard(owner)||report?.snapshot==null||report.player==null||report.snapshot.board!=owner||report.player.id!=owner)return false;
+        var player=report.player;var snapshot=report.snapshot;
+        // A delayed report must never revive a board already eliminated by the coordinator.
+        if(Engine.Boards[owner].Eliminated){player.eliminated=true;player.lives=0;snapshot.lives=0;}
+        if(snapshot.unlockedAffinities==null||snapshot.storedHexPieces==null||snapshot.hexBoxChoices==null||snapshot.empoweredHexes==null||snapshot.giftEmpoweredCells==null||snapshot.inventory==null)return false;
+        if(snapshot.heights==null||snapshot.heights.Length!=Engine.Boards[owner].Heights.Length||snapshot.orcs==null||snapshot.orcs.Any(m=>m==null||m.cell<0||m.cell>=snapshot.heights.Length||m.next< -1||m.next>=snapshot.heights.Length||m.attacker< -1||m.attacker>=session.PlayerCount||m.spawnRound<0||m.killGold<0||m.leakDamage<0||float.IsNaN(m.groundRadius)||float.IsInfinity(m.groundRadius)||m.groundRadius<=0))return false;
+        if(report.giftRewards==null||report.giftRewards.Length!=snapshot.giftsGranted-snapshot.giftsClaimed||report.giftRewards.Any(r=>r<1||r>999))return false;
+        if(player.minionOffers==null||player.minionStock==null||snapshot.minionOffers==null||snapshot.minionStock==null||!player.minionOffers.SequenceEqual(snapshot.minionOffers)||!player.minionStock.SequenceEqual(snapshot.minionStock)||player.hexPlacements!=snapshot.hexPlacements)return false;
+        if(player.gold!=snapshot.gold||player.lives!=snapshot.lives||player.eliminated&&player.lives!=0||player.income<0||player.queued<0||player.queued>1000||player.incomePayments<0||player.lastIncomePayment<0||player.summonPurchases<0||player.lastPurchasedMonster!=null&&player.lastPurchasedMonster.Length>64||player.minions<0||player.pendingSpawns<0||player.towers<0||player.towers>snapshot.heights.Length)return false;
+        if(ownerRevisions.TryGetValue(owner,out int previous)&&snapshot.sequence<=previous)return false;
+        int revision=snapshot.sequence;if(revision<=0)return false;
+        snapshot.sequence=++sequence;
+        ReceiveBoard(snapshot);
+        if(!snapshots.TryGetValue(owner,out var accepted)||!ReferenceEquals(accepted,snapshot))return false;
+        ownerRevisions[owner]=revision;
+        player.bot=false;player.target=Engine.Targets[owner];
+        reports[owner]=player;
+        giftRewards[owner]=report.giftRewards;
+        Engine.Boards[owner].Gold=player.gold;Engine.Boards[owner].Lives=player.lives;
+        if(player.eliminated||player.lives<=0)Engine.Boards[owner].Eliminate();
+        return true;
+    }
+    private static SimMinion RestoreRunes(SimMinion minion,RuneMark[] runes){if(runes!=null)minion.runes.AddRange(runes.Select(r=>new RuneMark{damage=r.damage,sourceCell=r.sourceCell}));return minion;}
+    public void TakeOverBoard(int owner)
+    {
+        if(Engine==null)return;
+        if(snapshots.TryGetValue(owner,out var s)&&reports.TryGetValue(owner,out var player))
+        {
+            var board=Engine.Boards[owner];
+            board.RestoreResumeState(new BoardResumeState{heights=s.heights,towers=s.towers,kinds=s.towerKinds.Select(k=>(TowerKind)k).ToArray(),offers=s.offers.Select(k=>(OfferKind)k).ToArray(),sold=s.sold,
+                upgradeStates=s.upgradeStates,upgradeSelection=s.upgradeSelection,upgradeRevision=s.upgradeRevision,levels=s.towerLevels,shards=s.towerShards,blessings=s.blessings,damage=s.towerDamageBonus,speed=s.towerSpeedBonus,traitShards=s.traitShards,unlocked=s.unlockedAffinities,
+                inventory=s.inventory,empowerment=s.empoweredHexes.Select(e=>(HexEmpowerment)e).ToArray(),giftCells=s.giftEmpoweredCells,stored=s.storedHexPieces,choices=s.hexBoxChoices,giftRewards=giftRewards[owner],
+                runeCharges=s.runeCharges,runePulses=s.runePulses,minionOffers=s.minionOffers,minionStock=s.minionStock,hexPlacements=s.hexPlacements,shopRefreshRemaining=s.shopRefreshRemaining,normalHexesBought=s.normalHexesBought,gold=s.gold,lives=s.lives,income=player.income,hexBoxes=s.hexBoxes,giftsGranted=s.giftsGranted,giftsClaimed=s.giftsClaimed,hexBoxesOpened=s.hexBoxesOpened,pendingPiece=s.pendingHexPiece,
+                equipped=s.equippedHexIndex,pendingGift=s.pendingGiftChoice,giftsSkipped=s.giftsSkipped,hexPending=s.hexBoxPending});
+            board.RestorePeerMinions(s.orcs.Select(m=>RestoreRunes(new SimMinion{id=m.id,position=m.p,cell=m.cell,next=m.next,hp=m.hp,maxHp=m.maxHp,speed=m.speed,yaw=m.yaw,visualScale=m.visualScale,
+                monsterId=m.monsterId,attacker=m.attacker,spawnRound=m.spawnRound,killGold=m.killGold,leakDamage=m.leakDamage,groundRadius=m.groundRadius},m.runes)));
+        }
+        Engine.EnableBot(owner);reports.Remove(owner);snapshots.Remove(owner);sequence++;
+    }
     public void ReceiveBoard(BoardSnapshot snapshot)
     {
-        if(snapshot==null||snapshot.matchId!=session.State.matchId)return;
+        if(snapshot==null||snapshot.matchId!=session.State.matchId||OwnsBoard(snapshot.board))return;
         snapshot.RestoreEmptyInventorySlots();
+        if(snapshot.orcs==null||snapshot.orcs.Any(m=>m==null||m.runes!=null&&(m.runes.Length>32||m.runes.Any(r=>r==null||r.damage<0||r.sourceCell<0||r.sourceCell>=snapshot.heights?.Length))))return;
         if(!snapshot.IsValid()||snapshot.orcs.Any(m=>!Catalog.TryGetPrefab(m.monsterId,out _)))return;
         if(snapshot.offers==null||snapshot.offers.Length!=TowerStats.OfferCount||snapshot.offers.Any(o=>o<0||o>=TowerStats.CardCount)||snapshot.sold==null||snapshot.sold.Length!=TowerStats.OfferCount||snapshot.gold<0)return;
         if(!snapshots.TryGetValue(snapshot.board,out var old)||snapshot.sequence>old.sequence)snapshots[snapshot.board]=snapshot;

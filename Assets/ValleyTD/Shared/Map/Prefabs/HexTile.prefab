@@ -33,7 +33,12 @@ MonoBehaviour:
   m_EditorClassIdentifier: 
   gridPosition: {x: 0, y: 0}
   height: 1
-  grassEdgeDepth: 0.15
+  grassEdgeDepth: 0.035
+  raisedGrassOverhang: 0.035
+  raisedGrassFringeDepth: 0.12
+  grassFringeIrregularity: 0.8
+  cliffRelief: 0.45
+  grassFringeNotchWidth: 4
   decorationRoot: {fileID: 605650931}
   towerSlot: {fileID: 605650935}
 --- !u!23 &605650927
@@ -215,4 +220,4 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 5204547d5ca44c71949db1e9fa768bc7, type: 3}
   m_Name:
   m_EditorClassIdentifier:
-  towerPrefab: {fileID: 4783620167259704928, guid: e3314dd2d32fa8941a1f671d38541a37, type: 3}
+  towerPrefab: {fileID: 8073072347505727253, guid: df95511edb2de3b44ab79b6b40efbba8, type: 3}

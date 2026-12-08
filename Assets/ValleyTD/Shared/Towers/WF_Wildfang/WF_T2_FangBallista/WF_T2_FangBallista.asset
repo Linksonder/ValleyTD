@@ -15,7 +15,7 @@ MonoBehaviour:
   definition:
     id: fang_ballista
     name: Fang Ballista
-    description: Heavy Wildfang bolts pierce creatures along a fixed lane.
+    description: Fires heavy bolts that pierce enemies along a straight line.
     prefabResource: Towers/Wildfang/FangBallista
     kind: 27
     trait: 1
@@ -30,7 +30,7 @@ MonoBehaviour:
     damage: 28
     blessingDamage: 0
     interval: 1.5
-    range: 5
+    range: 2
     blessingRange: 3.5
     evolution: 0
     sourceKind: 5

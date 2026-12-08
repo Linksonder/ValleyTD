@@ -15,7 +15,7 @@ MonoBehaviour:
   definition:
     id: scrapling_boltwatch
     name: Scrapling Boltwatch
-    description: A ramshackle Scraplings lookout fires heavy scrap bolts at single
+    description: Fires heavy scrap bolts at a single enemy.
       creatures.
     prefabResource: Towers/Scraplings/Boltwatch
     kind: 31
@@ -32,8 +32,8 @@ MonoBehaviour:
     blessingDamage: 0
     interval: 1.2
     blessingRange: 3.5
-    range: 3
-    minimumRange: 1
+    range: 2
+    minimumRange: 0
     upgrades:
     - name: Empower
       damageBonus: 0.1

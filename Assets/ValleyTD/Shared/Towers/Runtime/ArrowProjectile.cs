@@ -14,7 +14,8 @@ public sealed class ArrowProjectile : MonoBehaviour
     private Material material;
     private Transform owner;
     private TowerAttack attack;
-    private float splashRadius;
+    private float splashRadius,splashFraction=1;
+    private bool arcaneBurst;
     private Vector3 fixedDestination;
     private readonly HashSet<EnemyHealth> pierced = new HashSet<EnemyHealth>();
     private readonly List<EnemyHealth> hits = new List<EnemyHealth>();
@@ -32,6 +33,8 @@ public sealed class ArrowProjectile : MonoBehaviour
         projectile.speed = Mathf.Max(0.1f, speed);
         projectile.attack = form?.attack ?? TowerAttack.Arrow;
         projectile.splashRadius = form?.splashRadius ?? 1.15f;
+        projectile.arcaneBurst=form?.kind==TowerKind.ArcaneBurst;
+        projectile.splashFraction=projectile.arcaneBurst?form.splashDamageFraction:1;
         projectile.fixedDestination = projectile.attack == TowerAttack.Pierce ? origin + (target.AimPosition-origin).normalized * HexRange.WorldReach(owner.GetComponent<ArrowTower>()?.MaximumRange??form.range) : target.AimPosition;
         var tower=owner.GetComponent<ModularTower>();
         var preset=tower!=null?tower.ProjectilePreset:null;
@@ -69,7 +72,7 @@ public sealed class ArrowProjectile : MonoBehaviour
             Destroy(gameObject);
             return;
         }
-        Vector3 destination = attack==TowerAttack.Arrow ? target.AimPosition : fixedDestination;
+        Vector3 destination = (attack==TowerAttack.Arrow||arcaneBurst&&target!=null&&target.IsAlive) ? target.AimPosition : fixedDestination;
         Vector3 direction = destination - transform.position;
         float travel = speed * Time.deltaTime;
         if(attack==TowerAttack.Pierce)Sweep(transform.position,Vector3.MoveTowards(transform.position,destination,travel));
@@ -108,7 +111,7 @@ public sealed class ArrowProjectile : MonoBehaviour
         hits.Clear();
         foreach(var enemy in EnemyHealth.ActiveEnemies)
             if(enemy!=null&&enemy.IsAlive&&Vector3.ProjectOnPlane(enemy.AimPosition-position,Vector3.up).sqrMagnitude<=splashRadius*splashRadius)hits.Add(enemy);
-        foreach(var enemy in hits)enemy.TakeDamage(damage,owner);
+        foreach(var enemy in hits)enemy.TakeDamage(arcaneBurst&&enemy!=target?Mathf.RoundToInt(damage*splashFraction):damage,owner);
     }
 
     private void Sweep(Vector3 from,Vector3 to)

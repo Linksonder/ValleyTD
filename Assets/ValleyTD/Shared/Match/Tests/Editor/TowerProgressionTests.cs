@@ -65,11 +65,11 @@ namespace ValleyTD.Match.Tests
         [Test]
         public void RosterContainsTheTwoAdditionalJusticarForms()
         {
-            var settings=TowerProgressionAsset.Load().CreateSettings();settings.Validate();Assert.That(settings.forms.Length,Is.EqualTo(31));
+            var settings=TowerProgressionAsset.Load().CreateSettings();settings.Validate();Assert.That(settings.forms.Length,Is.EqualTo(15));
             for(int trait=0;trait<TowerStats.TraitCount;trait++)
             {
                 var forms=settings.forms.Where(f=>f.trait==trait&&TowerProgressionSettings.IsPlayableCard(f.card)).OrderBy(f=>f.affinityRequired).ToArray();
-                Assert.That(forms.Select(f=>f.affinityRequired),Is.EqualTo(trait==2?new[]{0}:new[]{0,10,20}));
+                Assert.That(forms.Select(f=>f.affinityRequired),Is.EqualTo(new[]{0,10,20}));
                 Assert.That(forms.All(f=>!f.evolution),Is.True);
             }
             foreach(var f in TowerProgressionAsset.Load().Forms){Assert.That(f.Prefab,Is.Not.Null);Assert.That(f.Prefab.GetComponentsInChildren<Renderer>(),Is.Not.Empty);}
@@ -171,7 +171,7 @@ namespace ValleyTD.Match.Tests
             Assert.That(board.OfferUsable(OfferKind.SpiralTotem),Is.True);
             Assert.That(board.OfferUsable(OfferKind.SporeMortar),Is.False);
         }
-        [TestCase(TowerKind.Sporeborn,10)][TestCase(TowerKind.DawnMortar,8)][TestCase(TowerKind.ArcaneBurst,6)]
+        [TestCase(TowerKind.Sporeborn,10)]
         public void StarterAreaTowersDealLowDamageToSeveralCreatures(TowerKind kind,int damage)
         {
             var b=Board(kind);for(int i=1;i<=3;i++){b.Spawn(i,-1);var m=b.Minions.Last();m.speed=.00001f;m.hp=m.maxHp=1000;}
@@ -179,35 +179,6 @@ namespace ValleyTD.Match.Tests
             var shot=b.Shots.Single();Assert.That(shot.kind,Is.EqualTo(kind));
             b.Tick(shot.duration+.01f);
             Assert.That(b.Minions.Select(m=>m.hp),Is.All.EqualTo(1000-damage));
-        }
-        [Test]
-        public void FrostBeamSlowsMovementWithoutChangingBaseSpeedAndResetsWhenRecycled()
-        {
-            var b=Board(TowerKind.FrostRune);b.Spawn(1,-1);var m=b.Minions[0];b.Tick(.05f);
-            Assert.That(m.slowRemaining,Is.GreaterThan(0));Assert.That(m.MovementSpeed,Is.EqualTo(m.speed*.6f).Within(.0001f));
-            m.hp=0;b.Tick(.01f);b.Spawn(2,-1);Assert.That(b.Minions[0].slowRemaining,Is.Zero);Assert.That(b.Minions[0].MovementSpeed,Is.EqualTo(b.Minions[0].speed));
-        }
-        [TestCase(TowerKind.HighJusticar,TowerKind.JusticarWatchtower)]
-        [TestCase(TowerKind.Elderfang,TowerKind.Wildfang)]
-        [TestCase(TowerKind.PrismBeam,TowerKind.Runekeeper)]
-        public void TopSingleTargetUnlocksHaveAtLeastTwiceTheStarterDpsPerGold(TowerKind high,TowerKind starter)
-        {
-            var settings=TowerProgressionAsset.Load().CreateSettings();var h=settings.Find(high);var b=settings.Find(starter);
-            Assert.That(h.damage/h.interval/h.price,Is.GreaterThanOrEqualTo(2*b.damage/b.interval/b.price));
-        }
-        [TestCase(TowerKind.SolarBastion,TowerKind.Judgment)]
-        [TestCase(TowerKind.Cataclysm,TowerKind.StormGlyph)]
-        [TestCase(TowerKind.Worldthorn,TowerKind.Huntmaster)]
-        public void TopCrowdUnlocksImproveValueEvenWhenOnlyFiveUnitsAreHit(TowerKind high,TowerKind middle)
-        {
-            var settings=TowerProgressionAsset.Load().CreateSettings();var h=settings.Find(high);var b=settings.Find(middle);
-            Assert.That(h.damage/h.interval/h.price,Is.GreaterThanOrEqualTo(1.49f*b.damage/b.interval/b.price));
-        }
-        [Test]
-        public void ChapelSupportsOtherTraitsWithoutAttackingOrStacking()
-        {
-            var b=Board(TowerKind.VotiveChapel);int cell=b.Definition.Index(1,1);b.Heights[cell]=2;b.Towers[cell]=true;b.TowerKinds[cell]=TowerKind.Wildfang;
-            b.Tick(.1f);Assert.That(b.Blessings[cell],Is.EqualTo(48));b.Tick(3);Assert.That(b.Blessings[cell],Is.EqualTo(48));Assert.That(b.Shots,Is.Empty);
         }
     }
 }

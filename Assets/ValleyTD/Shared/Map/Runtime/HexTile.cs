@@ -23,6 +23,12 @@ public sealed partial class HexTile : MonoBehaviour
     private float raisedGrassOverhang=.06f;
     [SerializeField, Range(.04f,.22f), Tooltip("Depth of the irregular turf fringe on elevated hexes.")]
     private float raisedGrassFringeDepth=.14f;
+    [SerializeField, Range(0,1), Tooltip("One retains the original pointed turf fringe; lower values soften its outline.")]
+    private float grassFringeIrregularity=1;
+    [SerializeField, Range(0,1), Tooltip("Additional broad stone relief on exposed cliff walls. The buildable top stays unchanged.")]
+    private float cliffRelief;
+    [SerializeField, Range(1,4), Tooltip("More perimeter segments per turf notch gives fewer, broader teeth.")]
+    private int grassFringeNotchWidth=1;
     private MaterialPropertyBlock terrainProperties;
     [SerializeField, Tooltip("Direct child that follows the tile surface. Parent decoration prefabs to it.")]
     private Transform decorationRoot;
@@ -259,7 +265,14 @@ public sealed partial class HexTile : MonoBehaviour
                 {
                     // Alternating short and long points give a cut turf silhouette, not a smooth ribbon.
                     float tuft=FacetNoise(gridPosition.x*197+gridPosition.y*349+sample*71);
-                    float depth=baseDepth*((sample&1)==0?.5f+tuft*.3f:1.05f+tuft*.55f);
+                    float pointed=(sample&1)==0?.5f+tuft*.3f:1.05f+tuft*.55f;
+                    if(grassFringeNotchWidth>1)
+                    {
+                        float phase=Mathf.Repeat(sample/(float)grassFringeNotchWidth,1);
+                        float broadTooth=1-Mathf.Abs(phase*2-1);
+                        pointed=.65f+broadTooth*.65f;
+                    }
+                    float depth=baseDepth*Mathf.Lerp(.8f+tuft*.18f,pointed,grassFringeIrregularity);
                     vertices[column+1]=vertices[column+2]-Vector3.up*depth;
                     var outward=vertices[column+2];outward.y=0;outward.Normalize();
                     vertices[column+1]+=outward*(raisedGrassOverhang*(.7f+tuft*.3f));
@@ -321,6 +334,7 @@ public sealed partial class HexTile : MonoBehaviour
     private void AddLargeCliffFacets(ref Vector3[] vertices,ref Vector2[] uvs,ref int[] rockTriangles,float tileHeight,float lipDepth)
     {
         var positions=new System.Collections.Generic.List<Vector3>(vertices);var mapping=new System.Collections.Generic.List<Vector2>(uvs);
+        var exposed=ExposedTerrainEdges(tileHeight);
         var triangles=new System.Collections.Generic.List<int>();for(int i=0;i<SideCount*SegmentsPerSide*3;i++)triangles.Add(rockTriangles[i]);
         for(int side=0;side<6;side++)
         {
@@ -331,7 +345,12 @@ public sealed partial class HexTile : MonoBehaviour
                 int seed=gridPosition.x*197+gridPosition.y*349+(column==1?side*53+19:corner*53)+row*71;
                 float along=column*.5f;if(column==1&&row>0&&row<3)along+=(FacetNoise(seed)-.5f)*.2f;
                 var point=Vector3.Lerp(CornerPosition(side),CornerPosition((side+1)%6),along);
-                float inset=row==0?0:row==3?.018f:.015f+FacetNoise(seed+11)*.035f;point-=point.normalized*inset;
+                // Shared hex corners and the top rim must stay on the grid boundary.
+                // Recess only the interior of exposed faces, so neighboring walls stay closed.
+                float inset=0;
+                if(column==1 && exposed[side] && (row==1||row==2))
+                    inset=.015f+FacetNoise(seed+11)*.035f+cliffRelief*(.035f+FacetNoise(seed+11)*.075f);
+                point-=point.normalized*inset;
                 point.y=row==0?0:row==3?tileHeight-lipDepth*.55f:tileHeight*(row==1?.33f+FacetNoise(seed+31)*.12f:.66f+FacetNoise(seed+47)*.12f);grid[row,column]=point;
             }
             for(int row=0;row<3;row++)for(int column=0;column<2;column++)

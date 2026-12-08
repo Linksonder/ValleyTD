@@ -1,5 +1,13 @@
 # Wave Test Runner
 
+## Simple maze builder
+
+Open **Tools > Valley TD > Maze Builder**, or click **Open Maze Builder** in the Test Runner Inspector. The builder reads the same map prefab as the journal and renders slightly tilted hexes with shallow shaded walls. Left-drag raises hexes; right-drag erases them. Gold hexes show the calculated road. Rivers, entry/exit cells and existing terrain are protected, and edits that block a required route are rejected.
+
+Give each layout a name and a short tip, then save it to `Assets/ValleyTD/Shared/Resources/Mazes/CommonMazes.json`. **Save as new maze** adds another entry; **Save maze** updates the selected entry. The Maze Journal reads this library and uses these layouts instead of the generated examples once at least one is saved. Reopen the journal after saving. **Try building** edits a private copy; **Copy maze JSON** copies that draft as a library entry, which can be saved to a file and imported into the editor builder.
+
+**Export wave tester JSON** writes a regular `TestRunScenario` with the raised hexes. Select it with **Choose JSON** in the wave tester. The exported terrain has no towers: add towers to the scenario before measuring damage. The library stores coordinates and raised heights; roads are recalculated from the map rather than baked into the JSON.
+
 Open **Tools > Tower Defense > Wave Tester > Open Scene**, or open `Scenes/WaveTesterScene.unity` directly. The older Test Runner menu remains available. Select **Test Runner** and assign a JSON file from the Project window in **Run JSON**. The Inspector shows the selected map and setup before you enter Play Mode.
 
 The scene starts with **Scraplings V2 - Mixed Trio** selected on the current 193-hex V2 map used by multiplayer. Only the main board is shown; the two multiplayer neighbour copies are hidden. Press Play to load the board, then click **Run Wave**. Between runs, **Choose JSON…** opens a different scenario for the current session. The tester switches maps automatically when needed: `tower_defense_v2` uses the current map, while `tower_defense_map` keeps the original map for existing balance scenarios. To change the default, assign a JSON asset under **Run JSON** in Edit Mode and save the scene. Clearing that field uses `PlaytestData/test-run.json` as a fallback.

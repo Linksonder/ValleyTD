@@ -1,0 +1,81 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: a14004fd69c568d449b440366303854f, type: 3}
+  m_Name: RK_T2_P1_ArcaneBurst
+  m_EditorClassIdentifier: 
+  explosionFlash: 1
+  explosionShockwave: 1
+  explosionSmoke: 1
+  explosionSparkBurst: 1
+  explosionFlashDuration: 0.2
+  explosionGroundFlash: 1.1
+  explosionShockwaveDuration: 0.65
+  explosionSmokeDelay: 0.04
+  explosionSparkSpeed: 4
+  explosionSparkLifetime: 0.55
+  impactStyle: 1
+  explosionHotColor: {r: 0.75, g: 1.3, b: 1.5, a: 1}
+  explosionSmokeColor: {r: 0.06, g: 0.35, b: 0.65, a: 1}
+  explosionDuration: 0.9
+  explosionPuffs: 8
+  explosionSparks: 24
+  explosionRise: 0.65
+  explosionErosion: 0.85
+  explosionNoiseScale: 3
+  explosionErosionSpeed: 2.5
+  explosionCoreLight: 3.2
+  shape: 2
+  heavyArrow: 0
+  javelinGroundFinish: 0
+  javelinShockwaveRadius: 1.25
+  javelinTipWake: 0
+  javelinWakeFadeInDistance: 1.35
+  visualPrefab: {fileID: 0}
+  color: {r: 0.06, g: 0.8, b: 1, a: 1}
+  size: 0.17
+  orbFlareIntensity: 2.4
+  orbFlareScale: 3.5
+  orbFlarePulse: 2.5
+  orbFlareStar: 0.45
+  speed: 10
+  arcHeight: 0.2
+  trailTime: 0.25
+  trailWidth: 0.5
+  trailHotCore: 1.3
+  trailVapor: 0
+  trailSplitWake: 0
+  trailOpacity: 0.9
+  impactOpacity: 1
+  flightParticleOpacity: 0.85
+  beamDuration: 0.15
+  fireInterval: 3.5
+  volleyCount: 1
+  spreadDegrees: 0
+  impactRadius: 1.1
+  impactDuration: 0.65
+  arrowStickTime: 0
+  arrowImpactWobble: 12
+  continueDistance: 0
+  satelliteCount: 7
+  cloudLobes: 18
+  cloudHeight: 1
+  cloudDuration: 2.8
+  groundImpact: 0
+  groundHeight: 0.03
+  flightParticles: 1
+  flightParticleStreaks: 1
+  flightParticleRate: 18
+  flightParticleSize: 0.24
+  flightParticleLifetime: 0.22
+  flightParticleSpeed: 1.25
+  flightParticleSpread: 0.76
+  flightParticleInheritVelocity: 0.02

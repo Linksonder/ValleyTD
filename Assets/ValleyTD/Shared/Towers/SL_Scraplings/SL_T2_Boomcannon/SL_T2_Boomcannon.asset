@@ -15,7 +15,7 @@ MonoBehaviour:
   definition:
     id: scrapling_boomcannon
     name: Scrapling Boomcannon
-    description: Oversized scrap shells explode among clustered creatures.
+    description: Lobs explosive shells into groups of enemies.
     prefabResource: Towers/Scraplings/Boomcannon
     kind: 32
     trait: 4
@@ -30,7 +30,7 @@ MonoBehaviour:
     damage: 32
     blessingDamage: 0
     interval: 2.3
-    range: 5
+    range: 3
     minimumRange: 1
     blessingRange: 3.5
     evolution: 0

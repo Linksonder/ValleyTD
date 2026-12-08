@@ -1,5 +1,26 @@
 # Multiplayer match foundation
 
+## Current networking (protocol 27)
+
+Each human simulates and validates their own board, including placement, gold, waves,
+movement and tower combat. The host simulates its board and all bots. Other human
+boards are snapshots, so their creatures cannot reject local placement.
+The host distributes the shared rules/seed, waits for all board owners to initialize,
+and publishes the match clock. Clients step locally between clock updates and stop
+extrapolating after 0.4 seconds without an update. Board reports arrive every 0.2 seconds;
+the host relays watched boards and terrain previews rather than running their combat.
+Paid summons and escaped creatures travel through the host, which binds the source
+to the connection, chooses the destination, validates payloads and rejects replayed transfers.
+Board owners are trusted for combat/economy outcomes; this is not competitive anti-cheat.
+Disconnect takeover restores the last reported layout, inventory, economy and visible
+living creatures to a host bot. Pending entrance queues, projectiles and cooldowns are
+not checkpointed yet. Solo and local bot matches still run entirely locally.
+All network participants must rebuild together; older protocols cannot join.
+Manual check: start two matching builds with bots, place hexes/towers during a large
+wave on both human boards, then check sends, portal transfers and spectating.
+
+The older networking/protocol sections below describe historical implementations.
+
 Current playtest uses one shared shop in solo and multiplayer. It offers the four base trait towers, individual hexes, plus two additional playable Justicar designs: Sunspire Beacon (splash attack) and Sanctuary of Grace (support blessing). The Justicar Watchtower remains the starter. Other historical catalogue entries are retained but absent from the current shop. Older roster and protocol sections below are historical.
 
 Open **Tools > Tower Defense > Multiplayer > Open Setup**, then enter Play Mode.
