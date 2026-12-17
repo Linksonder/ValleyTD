@@ -12,7 +12,7 @@ using ValleyTD.Towers;
 /// <summary>Presentation only: no health components, target selection or gameplay coroutines.</summary>
 public sealed partial class BoardVisual : IDisposable
 {
-    private sealed class Actor { public string monsterId;public MonsterPresentation presentation;public GameObject root;public Transform body,projectileAnchor;public LineRenderer runeMark,corruptionMark;public int runeCount,corruptionCount;public float runeMarkPulse=1;public Vector3 bodyBase;public float speed,height;public Vector3 start,target;public Quaternion startRotation,rotation;public int hp,maxHp;public Animator animator;public Renderer[] renderers;public ShadowCastingMode[] shadows; }
+    private sealed class Actor { public string monsterId;public MonsterPresentation presentation;public GameObject root;public Transform body,projectileAnchor;public HealingAuraVisual healingVisual;public int healPulse;public Transform guardianVisual;public int guardianRadius;public bool guardianActive;public Transform shieldVisual;public int shield;public LineRenderer runeMark,corruptionMark,slowMark;public bool slowed;public int runeCount,corruptionCount;public float runeMarkPulse=1;public Vector3 bodyBase;public float speed,height;public Vector3 start,target;public Quaternion startRotation,rotation;public int hp,maxHp;public Animator animator;public Renderer[] renderers;public ShadowCastingMode[] shadows; }
     private readonly Dictionary<int,Actor> actors=new Dictionary<int,Actor>();
     private readonly Dictionary<string,Stack<Actor>> pools=new Dictionary<string,Stack<Actor>>(StringComparer.Ordinal);
     private readonly Stack<ModularTower>[] towerPools=Enumerable.Range(0,TowerStats.KindCount).Select(_=>new Stack<ModularTower>()).ToArray();
@@ -24,6 +24,7 @@ public sealed partial class BoardVisual : IDisposable
     private BoardSnapshot towerFrame;
     public bool ShowTowerLabels=true; private readonly bool terrainAndTowersOnly;
     private GUIStyle towerLabelStyle;
+    private Material slowMarkerMaterial;
     private sealed class Flight { public Transform root;public Vector3 from,to,contactPoint;public Quaternion contactRotation;public float age,duration;public int targetId;public TowerKind kind;public TowerAttack attack;public bool landed; }
     private readonly List<Flight> flights=new List<Flight>();
     private readonly Stack<Flight> arrowPool=new Stack<Flight>();
@@ -160,10 +161,11 @@ public sealed partial class BoardVisual : IDisposable
         arrowMaterial=new Material(Resources.Load<Material>("GameplayUnlit"));arrowMaterial.color=new Color(1f,.73f,.28f);cannonMaterial=new Material(arrowMaterial){color=new Color(.2f,.23f,.26f)};runeMaterial=new Material(arrowMaterial){color=new Color(.2f,.65f,1)};runeWaveMaterial=new Material(arrowMaterial){color=new Color(.12f,1.4f,1.6f)};fangMaterial=new Material(arrowMaterial){color=new Color(.45f,.85f,.25f)};sporeMaterial=new Material(arrowMaterial){color=new Color(.68f,.28f,.76f)};arrowMesh=CreateArrowMesh();
         cannonMesh=new Mesh{name="Shared cannonball"};cannonMesh.vertices=new[]{Vector3.up,Vector3.down,Vector3.left,Vector3.right,Vector3.forward,Vector3.back};cannonMesh.triangles=new[]{0,4,3,0,3,5,0,5,2,0,2,4,1,3,4,1,5,3,1,2,5,1,4,2};cannonMesh.RecalculateNormals();cannonMesh.RecalculateBounds();
         sawMesh=CreateSawMesh();
-        var shader=Resources.Load<Shader>("MinionBlobShadow");
-        if(shader!=null)
+        // A referenced material preserves the instancing variant in standalone builds.
+        var shadowMaterial=Resources.Load<Material>("MinionBlobShadow");
+        if(shadowMaterial!=null)
         {
-            blobMaterial=new Material(shader){enableInstancing=true};
+            blobMaterial=new Material(shadowMaterial){enableInstancing=true};
             blobMesh=new Mesh{name="Shared minion shadow quad"};
             blobMesh.vertices=new[]{new Vector3(-.5f,0,-.5f),new Vector3(-.5f,0,.5f),new Vector3(.5f,0,.5f),new Vector3(.5f,0,-.5f)};
             blobMesh.uv=new[]{Vector2.zero,Vector2.up,Vector2.one,Vector2.right};blobMesh.triangles=new[]{0,1,2,0,2,3};blobMesh.RecalculateBounds();
@@ -287,10 +289,25 @@ public sealed partial class BoardVisual : IDisposable
                 if(!measure)portalEffects.Arrival(target);
             }
             actor.start=actor.root.transform.position;actor.startRotation=actor.root.transform.rotation;
+            actor.guardianRadius=live!=null?minion.projectileShieldRadius:enemy.projectileShieldRadius;actor.guardianActive=(live!=null?minion.guardianRemaining:enemy.guardianRemaining)>0;
+            actor.shield=live!=null?minion.shield:enemy.shield;
             actor.target=target;actor.rotation=Map.transform.rotation*Quaternion.Euler(0,yaw,0);actor.hp=hp;actor.maxHp=live!=null?minion.maxHp:enemy.maxHp;
             int nextRunes=live!=null?minion.runes.Count:enemy.runes?.Length??0;
             if(nextRunes>actor.runeCount)actor.runeMarkPulse=0;actor.runeCount=nextRunes;
             actor.corruptionCount=live!=null?minion.corruptionStacks:enemy.corruptionStacks;
+            int nextHealPulse=live!=null?minion.healPulse:enemy.healPulse;
+            if(nextHealPulse!=actor.healPulse)
+            {
+                if(nextHealPulse>0)
+                {
+                    if(actor.healingVisual==null)actor.healingVisual=HealingAuraVisual.Create(actor.root.transform);
+                    actor.healingVisual.Pulse();
+                }
+                else if(actor.healingVisual!=null)actor.healingVisual.gameObject.SetActive(false);
+                actor.healPulse=nextHealPulse;
+            }
+            actor.slowed=live!=null?minion.slowRemaining>0:enemy.baseSpeed>0&&enemy.speed<enemy.baseSpeed*(1+enemy.packBonus*.025f+enemy.speedAuraApplied)*.999f;
+            ApplySlowMark(actor);
             ApplyRuneMark(actor);
             actor.speed=live!=null?minion.MovementSpeed:enemy.speed;
             if(actor.animator!=null)actor.animator.speed=actor.presentation.animationSpeed*actor.speed/actor.presentation.animationReferenceSpeed;
@@ -493,8 +510,34 @@ public sealed partial class BoardVisual : IDisposable
     }
     private readonly Dictionary<int,int> runePulseSeen=new Dictionary<int,int>();
     private int DisplayRange(int cell)=>HexRange.Empowered(progression.Find((TowerKind)towerFrame.towerKinds[cell])?.range??2,DisplayEmpower(cell,HexEmpowerment.Reach)+DisplayUpgrade(cell,UpgradeStat.Range));
+    private void ApplySlowMark(Actor actor)
+    {
+        if(actor.slowed&&actor.slowMark==null)
+        {
+            if(slowMarkerMaterial==null)
+            {
+                slowMarkerMaterial=new Material(Resources.Load<Material>("GameplayUnlit")){name="Slow root marker"};
+                var colour=new Color(.65f,1f,.32f);
+                if(slowMarkerMaterial.HasProperty("_BaseColor"))slowMarkerMaterial.SetColor("_BaseColor",colour);
+                if(slowMarkerMaterial.HasProperty("_Color"))slowMarkerMaterial.SetColor("_Color",colour);
+            }
+            var go=new GameObject("Slowed root marker",typeof(LineRenderer));go.transform.SetParent(actor.root.transform,false);
+            var line=go.GetComponent<LineRenderer>();line.useWorldSpace=false;line.loop=false;
+            line.sharedMaterial=slowMarkerMaterial;line.startWidth=line.endWidth=.025f;
+            line.shadowCastingMode=ShadowCastingMode.Off;line.receiveShadows=false;
+            var points=new[]{new Vector3(0,.15f,0),new Vector3(0,.02f,0),new Vector3(-.12f,.09f,0),new Vector3(0,.02f,0),new Vector3(.12f,.09f,0),new Vector3(0,.02f,0),new Vector3(0,-.05f,0),new Vector3(-.13f,-.15f,0),new Vector3(-.07f,-.10f,0),new Vector3(-.14f,-.07f,0),new Vector3(-.07f,-.10f,0),new Vector3(0,-.05f,0),new Vector3(0,-.17f,0),new Vector3(0,-.05f,0),new Vector3(.13f,-.15f,0),new Vector3(.07f,-.10f,0),new Vector3(.14f,-.07f,0)};
+            line.positionCount=points.Length;line.SetPositions(points);actor.slowMark=line;
+        }
+        if(actor.slowMark==null)return;
+        actor.slowMark.gameObject.SetActive(actor.slowed);
+        actor.slowMark.transform.localPosition=Vector3.up*(actor.height+.28f);
+    }
     private void ApplyRuneMark(Actor actor)
     {
+        if(actor.guardianActive&&actor.guardianVisual==null)actor.guardianVisual=GuardianBubbleVisual.Create(actor.root.transform,actor.guardianRadius);
+        if(actor.guardianVisual!=null)actor.guardianVisual.gameObject.SetActive(actor.guardianActive);
+        if(actor.shield>0&&actor.shieldVisual==null)actor.shieldVisual=SporeShieldVisual.Create(actor.root.transform,actor.height+.12f);
+        if(actor.shieldVisual!=null)actor.shieldVisual.gameObject.SetActive(actor.shield>0);
         if(actor.runeCount>0&&actor.runeMark==null)
         {
             var go=new GameObject("Stacked enemy Runes",typeof(LineRenderer));go.transform.SetParent(actor.root.transform,false);
@@ -586,7 +629,20 @@ public sealed partial class BoardVisual : IDisposable
         }
         var mesh=new Mesh{name="Scraplings twelve-tooth flying saw"};mesh.vertices=vertices;mesh.triangles=triangles;mesh.RecalculateNormals();mesh.RecalculateBounds();return mesh;
     }
-    public void Update(float dt,Camera camera=null)
+    private readonly Dictionary<int,BoardSnapshot.Orc> playbackTargets=new Dictionary<int,BoardSnapshot.Orc>();
+    private void InterpolateRemote(BoardSnapshot from,BoardSnapshot to,float blend)
+    {
+        playbackTargets.Clear();
+        foreach(var unit in to.orcs)playbackTargets[unit.id]=unit;
+        foreach(var unit in from.orcs)
+        {
+            if(!actors.TryGetValue(unit.id,out var actor))continue;
+            var destination=playbackTargets.TryGetValue(unit.id,out var next)?next:unit;
+            actor.root.transform.position=Map.transform.TransformPoint(Vector3.Lerp(unit.p,destination.p,blend));
+            actor.root.transform.rotation=Map.transform.rotation*Quaternion.Slerp(Quaternion.Euler(0,unit.yaw,0),Quaternion.Euler(0,destination.yaw,0),blend);
+        }
+    }
+    public void Update(float dt,Camera camera=null,BoardSnapshot playbackFrom=null,BoardSnapshot playbackTo=null,float playbackBlend=0)
     {
         if(!IsVisible||terrainAndTowersOnly)return;
         portalEffects?.Tick();
@@ -599,6 +655,11 @@ public sealed partial class BoardVisual : IDisposable
             actor.runeMark.transform.localScale=Vector3.one*(1+pop*.65f);
             actor.runeMark.startWidth=actor.runeMark.endWidth=.027f+pop*.025f;
             actor.runeMark.transform.rotation=camera!=null?camera.transform.rotation:Quaternion.identity;
+        }
+        foreach(var actor in actors.Values)if(actor.slowed&&actor.slowMark!=null)
+        {
+            actor.slowMark.transform.rotation=camera!=null?camera.transform.rotation:Quaternion.identity;
+            actor.slowMark.transform.localScale=Vector3.one*(1f+.08f*Mathf.Sin(Time.unscaledTime*5f));
         }
         foreach(var weapon in weaponViews)if(weapon!=null)weapon.Step(dt);
         for(int i=flights.Count-1;i>=0;i--)
@@ -657,6 +718,7 @@ public sealed partial class BoardVisual : IDisposable
             actor.root.transform.position=Vector3.Lerp(actor.start,actor.target,factor);actor.root.transform.rotation=Quaternion.RotateTowards(actor.root.transform.rotation,actor.rotation,160f*dt);
             if(actor.animator==null&&dt>0)actor.body.localPosition=actor.bodyBase+Vector3.up*(Mathf.Abs(Mathf.Sin(Time.unscaledTime*actor.speed*9f))* .04f);
         }
+        if(playbackFrom!=null&&playbackTo!=null)InterpolateRemote(playbackFrom,playbackTo,playbackBlend);
         foreach(var beam in beamViews)if(beam!=null)
         {
             if(beam.target<=0){beam.visual.Hide();continue;}
@@ -812,7 +874,7 @@ public sealed partial class BoardVisual : IDisposable
         GUI.color=filled?trait:new Color(.07f,.1f,.15f);GUI.DrawTexture(new Rect(center.x-3.5f,center.y-3.5f,7,7),Texture2D.whiteTexture);
         GUI.matrix=matrix;GUI.color=colour;
     }
-    public void Dispose(){if(seedCircleTexture!=null)UnityEngine.Object.Destroy(seedCircleTexture);foreach(var material in portalFrameMaterials)UnityEngine.Object.Destroy(material);portalEffects?.Dispose();DisposeRoad();DisposeEmpowermentMarks();DisposeDeathEffects();sunspireHexEffect.Dispose();sanctuaryBlessings.Dispose();foreach(var beam in beamViews)beam?.visual.Dispose();if(actorRoot!=null)UnityEngine.Object.Destroy(actorRoot.gameObject);if(arrowMaterial!=null)UnityEngine.Object.Destroy(arrowMaterial);if(cannonMaterial!=null)UnityEngine.Object.Destroy(cannonMaterial);if(runeMaterial!=null)UnityEngine.Object.Destroy(runeMaterial);if(runeWaveMaterial!=null)UnityEngine.Object.Destroy(runeWaveMaterial);if(fangMaterial!=null)UnityEngine.Object.Destroy(fangMaterial);if(sporeMaterial!=null)UnityEngine.Object.Destroy(sporeMaterial);if(blobMaterial!=null)UnityEngine.Object.Destroy(blobMaterial);if(blobMesh!=null)UnityEngine.Object.Destroy(blobMesh);if(arrowMesh!=null)UnityEngine.Object.Destroy(arrowMesh);if(cannonMesh!=null)UnityEngine.Object.Destroy(cannonMesh);if(sawMesh!=null)UnityEngine.Object.Destroy(sawMesh);}
+    public void Dispose(){if(slowMarkerMaterial!=null)UnityEngine.Object.Destroy(slowMarkerMaterial);if(seedCircleTexture!=null)UnityEngine.Object.Destroy(seedCircleTexture);foreach(var material in portalFrameMaterials)UnityEngine.Object.Destroy(material);portalEffects?.Dispose();DisposeRoad();DisposeEmpowermentMarks();DisposeDeathEffects();sunspireHexEffect.Dispose();sanctuaryBlessings.Dispose();foreach(var beam in beamViews)beam?.visual.Dispose();if(actorRoot!=null)UnityEngine.Object.Destroy(actorRoot.gameObject);if(arrowMaterial!=null)UnityEngine.Object.Destroy(arrowMaterial);if(cannonMaterial!=null)UnityEngine.Object.Destroy(cannonMaterial);if(runeMaterial!=null)UnityEngine.Object.Destroy(runeMaterial);if(runeWaveMaterial!=null)UnityEngine.Object.Destroy(runeWaveMaterial);if(fangMaterial!=null)UnityEngine.Object.Destroy(fangMaterial);if(sporeMaterial!=null)UnityEngine.Object.Destroy(sporeMaterial);if(blobMaterial!=null)UnityEngine.Object.Destroy(blobMaterial);if(blobMesh!=null)UnityEngine.Object.Destroy(blobMesh);if(arrowMesh!=null)UnityEngine.Object.Destroy(arrowMesh);if(cannonMesh!=null)UnityEngine.Object.Destroy(cannonMesh);if(sawMesh!=null)UnityEngine.Object.Destroy(sawMesh);}
 }
 
 
@@ -829,7 +891,7 @@ public sealed partial class BoardVisual
         public Vector3[] velocities;
         public float age,size;
     }
-    public Action<Vector3,int> GoldEarned;
+    public Action<Vector3,int,bool> GoldEarned;
     private int feedbackBoard=-1,lastKillFeedback;
     private readonly List<DeathEffect> deathEffects=new List<DeathEffect>();
     private readonly Stack<DeathEffect> deathPool=new Stack<DeathEffect>();
@@ -847,7 +909,8 @@ public sealed partial class BoardVisual
         {
             if(item.sequence<=lastKillFeedback)continue;lastKillFeedback=item.sequence;
             ShowDeathEffect(item.position,item.size,item.sequence);
-            if(item.amount>0)GoldEarned?.Invoke(Map.transform.TransformPoint(item.position),item.amount);
+            if(item.blastRadius>0)BomberBlastVisual.Show(item.position,Map.transform,item.blastRadius);
+            if(item.amount>0)GoldEarned?.Invoke(Map.transform.TransformPoint(item.position),item.amount,item.bossReward);
         }
     }
     private void PrepareBloodMeshes()

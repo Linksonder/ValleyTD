@@ -38,7 +38,10 @@ public sealed class TowerIdleMotion : MonoBehaviour
     [SerializeField] bool chargeDriven;
     [SerializeField] bool dramaticCharge;
     [SerializeField,Min(0)] float chargeSpinTopSpeed=1000;
-    [SerializeField,Range(.5f,.99f)] float chargeStopAt=.9f;
+    [SerializeField,Min(1)] float chargeSpinMinimum=45;
+    [SerializeField,Min(.1f)] float chargeSpinAcceleration=6;
+    [SerializeField,Min(.1f)] float chargeSpinDeceleration=18;
+    float chargeSpinSpeed;
     [SerializeField,Min(.01f)] float releaseFlashDuration=.16f;
     float releaseFlashLeft;
     void SampleBurstCharge()
@@ -98,7 +101,7 @@ public sealed class TowerIdleMotion : MonoBehaviour
     float enabledAt;
     public bool Paused { get; set; }
 
-    void OnEnable() => enabledAt = Time.unscaledTime;
+    void OnEnable(){enabledAt=Time.unscaledTime;chargeSpinSpeed=chargeSpinMinimum;}
     void Update()
     {
         if(Paused){enabledAt+=Time.unscaledDeltaTime;return;}
@@ -106,8 +109,14 @@ public sealed class TowerIdleMotion : MonoBehaviour
         {
             charge=Mathf.Lerp(charge,chargeTarget,1-Mathf.Exp(-16*Time.deltaTime));
             releaseFlashLeft=Mathf.Max(0,releaseFlashLeft-Time.deltaTime);
-            bool locked=dramaticCharge&&(chargeTarget>=chargeStopAt||releaseFlashLeft>0);
-            if(!locked)chargeAngle+=Mathf.Lerp(dramaticCharge?0:15,dramaticCharge?chargeSpinTopSpeed:240,charge*charge)*Time.deltaTime;
+            if(dramaticCharge)
+            {
+                float targetSpeed=Mathf.Lerp(chargeSpinMinimum,Mathf.Max(chargeSpinMinimum,chargeSpinTopSpeed),charge*charge);
+                float response=targetSpeed<chargeSpinSpeed?chargeSpinDeceleration:chargeSpinAcceleration;
+                chargeSpinSpeed=Mathf.Lerp(chargeSpinSpeed,targetSpeed,1-Mathf.Exp(-response*Time.deltaTime));
+                chargeAngle+=Mathf.Max(chargeSpinMinimum,chargeSpinSpeed)*Time.deltaTime;
+            }
+            else chargeAngle+=Mathf.Lerp(15,240,charge*charge)*Time.deltaTime;
         }
         Sample(Time.unscaledTime-enabledAt);
     }

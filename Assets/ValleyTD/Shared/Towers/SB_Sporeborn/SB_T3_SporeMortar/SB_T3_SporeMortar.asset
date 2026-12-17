@@ -15,12 +15,12 @@ MonoBehaviour:
   definition:
     id: spore_mortar
     name: Spore Mortar
-    description: Lobs a heavy poisonous spore at one enemy.
+    description: Lobs spores only at unpoisoned targets, damaging and poisoning all enemies in the blast.
     prefabResource: Towers/Sporeborn/SporeMortar
     kind: 30
     trait: 3
     tier: 3
-    attack: 0
+    attack: 2
     splashRadius: 1.5
     slowMultiplier: 1
     slowDuration: 0

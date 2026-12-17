@@ -1,0 +1,161 @@
+{
+  "schemaVersion": 1,
+  "sourceBlend": "Assets/ValleyTD/Shared/Monsters/WildfangWolf/Source~/WildfangWolf.blend",
+  "sourceSha256": "2da07b0c75a7132386d65a3cabdbc0cbd7e98c8958bea6bf9762c1a32d8e2021",
+  "modelSha256": "e6ede25ad6c1e989ce90b3909c92ffcf56743790cd404ac764ad5f25873492e3",
+  "solidPanels": [],
+  "materials": [
+    {
+      "name": "Forager cream",
+      "baseColorLinear": [
+        0.949999988079071,
+        0.6299999952316284,
+        0.23999999463558197,
+        1.0
+      ],
+      "metallic": 0.0,
+      "roughness": 0.6499999761581421,
+      "alpha": 1.0,
+      "emissionLinear": [
+        0.0,
+        0.0,
+        0.0,
+        1
+      ],
+      "doubleSided": true
+    },
+    {
+      "name": "Forager eyes",
+      "baseColorLinear": [
+        1.0,
+        0.7799999713897705,
+        0.014999999664723873,
+        1.0
+      ],
+      "metallic": 0.0,
+      "roughness": 0.6499999761581421,
+      "alpha": 1.0,
+      "emissionLinear": [
+        0.6000000238418579,
+        0.4680000014305108,
+        0.009000000156462185,
+        1
+      ],
+      "doubleSided": true
+    },
+    {
+      "name": "Runner red scarf",
+      "baseColorLinear": [
+        0.6100000143051147,
+        0.06499999761581421,
+        0.017999999225139618,
+        1.0
+      ],
+      "metallic": 0.0,
+      "roughness": 0.6499999761581421,
+      "alpha": 1.0,
+      "emissionLinear": [
+        0.0,
+        0.0,
+        0.0,
+        1
+      ],
+      "doubleSided": true
+    },
+    {
+      "name": "Soldier gold",
+      "baseColorLinear": [
+        0.8999999761581421,
+        0.47999998927116394,
+        0.06499999761581421,
+        1.0
+      ],
+      "metallic": 0.30000001192092896,
+      "roughness": 0.6499999761581421,
+      "alpha": 1.0,
+      "emissionLinear": [
+        0.0,
+        0.0,
+        0.0,
+        1
+      ],
+      "doubleSided": true
+    },
+    {
+      "name": "Wolf gray fur",
+      "baseColorLinear": [
+        0.20000000298023224,
+        0.15000000596046448,
+        0.20000000298023224,
+        1.0
+      ],
+      "metallic": 0.0,
+      "roughness": 0.6499999761581421,
+      "alpha": 1.0,
+      "emissionLinear": [
+        0.0,
+        0.0,
+        0.0,
+        1
+      ],
+      "doubleSided": true
+    },
+    {
+      "name": "Wolf ivory fur",
+      "baseColorLinear": [
+        0.7300000190734863,
+        0.550000011920929,
+        0.3100000023841858,
+        1.0
+      ],
+      "metallic": 0.0,
+      "roughness": 0.6499999761581421,
+      "alpha": 1.0,
+      "emissionLinear": [
+        0.0,
+        0.0,
+        0.0,
+        1
+      ],
+      "doubleSided": true
+    },
+    {
+      "name": "Wolf mane",
+      "baseColorLinear": [
+        0.3100000023841858,
+        0.23000000417232513,
+        0.28999999165534973,
+        1.0
+      ],
+      "metallic": 0.0,
+      "roughness": 0.6499999761581421,
+      "alpha": 1.0,
+      "emissionLinear": [
+        0.0,
+        0.0,
+        0.0,
+        1
+      ],
+      "doubleSided": true
+    },
+    {
+      "name": "Wolf nose",
+      "baseColorLinear": [
+        0.02500000037252903,
+        0.017999999225139618,
+        0.02500000037252903,
+        1.0
+      ],
+      "metallic": 0.0,
+      "roughness": 0.6499999761581421,
+      "alpha": 1.0,
+      "emissionLinear": [
+        0.0,
+        0.0,
+        0.0,
+        1
+      ],
+      "doubleSided": true
+    }
+  ]
+}

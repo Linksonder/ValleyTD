@@ -62,6 +62,7 @@ public sealed class TowerWeaponView : MonoBehaviour
             shotAudio.dopplerLevel = 0f;
         }
         nextShotSound = Time.unscaledTime + .1f;
+        shotAudio.volume=GameSoundSettings.TowerShots;
         shotAudio.PlayOneShot(shotClip, shotVolume);
     }
     public void SetOverheated(bool value)

@@ -6,6 +6,9 @@ using ValleyTD.Match;
 [RequireComponent(typeof(ModularTower))]
 public sealed class TowerBuffReceiver : MonoBehaviour
 {
+    private float stunnedUntil;
+    public bool IsStunned=>Time.time<stunnedUntil;
+    public void Stun(float seconds)=>stunnedUntil=Mathf.Max(stunnedUntil,Time.time+seconds);
     ModularTower tower;
     TowerBlessingVisual visual;
     HexTile visualTile;

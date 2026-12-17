@@ -54,12 +54,13 @@ public sealed class MatchPerformanceOverlay : MonoBehaviour
             $"Bordweergave CPU/frame: {viewTotal/frames:F3} ms\nLaatste snapshot/netwerk-publicatie: {publishPeak:F3} ms\n"+
             $"Snapshots gemaakt (0,5 s): {Math.Max(0,captures-lastCaptures)}\nMinions totaal: {minions}   zichtbaar bord: {runtime?.View?.VisibleActors??0}\nTorens totaal: {towers}\n"+
             $"Managed heap gebruikt: {Profiler.GetMonoUsedSizeLong()/1048576f:F1} MB\nGC-collecties (0,5 s): {g0-gc0}/{g1-gc1}/{g2-gc2}\nCPU-metingen; GPU-tijd niet gemeten.";
+        if(runtime!=null&&runtime.Lockstep!=null)
+            runtime.Lockstep.FrameReport=$"{frames/frameTotal:F0} FPS · frame {frameTotal*1000/frames:F1} ms · peak {framePeak*1000:F1} ms\nSim peak {simPeak:F1} ms · view avg {viewTotal/frames:F1} ms";
         lastCaptures=captures;gc0=g0;gc1=g1;gc2=g2;
         window=frameTotal=framePeak=0;frames=ticks=0;simTotal=simPeak=viewTotal=publishPeak=0;
     }
     private void OnGUI()
     {
-        if(GUI.Button(new Rect(12,70,172,27),expanded?"Prestaties sluiten [Tab]":"Prestaties [Tab]"))expanded=!expanded;
         if(!expanded)return;
         GUI.Box(new Rect(12,100,440,321),GUIContent.none);
         if(reportStyle==null)reportStyle=new GUIStyle(GUI.skin.label){font=PlaytestUi.SoftFont,fontSize=13,wordWrap=false};

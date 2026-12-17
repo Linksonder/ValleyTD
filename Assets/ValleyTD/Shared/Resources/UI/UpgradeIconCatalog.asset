@@ -1,0 +1,85 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 68e81d429e7a4da9bbec3aefedc82131, type: 3}
+  m_Name: UpgradeIconCatalog
+  m_EditorClassIdentifier:
+  entries:
+  - key: Justicars/justicars_ascension
+    texture: {fileID: 2800000, guid: 3d809bb94f1bce047bfa8785d971a988, type: 3}
+  - key: Justicars/justicars_blessing
+    texture: {fileID: 2800000, guid: c6749eed6b1f77647b3e4d126e6e0819, type: 3}
+  - key: Justicars/justicars_divine_reach
+    texture: {fileID: 2800000, guid: 87b39a6c33e8ebd4aa2df23cb1ccc07c, type: 3}
+  - key: Justicars/justicars_divine_socket
+    texture: {fileID: 2800000, guid: 4d5e547992564b0459d043fddf0205c8, type: 3}
+  - key: Justicars/justicars_greater_blessing
+    texture: {fileID: 2800000, guid: c282937651eeefe428abb27e08437f59, type: 3}
+  - key: Justicars/justicars_holy_mark
+    texture: {fileID: 2800000, guid: d898e1e37b5b5e74497e6e4df1a7c20b, type: 3}
+  - key: Justicars/justicars_holy_weapon
+    texture: {fileID: 2800000, guid: a34da90aec9e1064195096a474d5ebe9, type: 3}
+  - key: Justicars/justicars_inspiration
+    texture: {fileID: 2800000, guid: 9866da55dcb443743a0d04ee8be40958, type: 3}
+  - key: Runekeepers/runekeepers_arcane_corruption
+    texture: {fileID: 2800000, guid: dc7022a5965cc62449ea86f39f2175b9, type: 3}
+  - key: Runekeepers/runekeepers_arcane_focus
+    texture: {fileID: 2800000, guid: 30a4bd39789c47e4cabc879f01c05edd, type: 3}
+  - key: Runekeepers/runekeepers_arcane_infusion
+    texture: {fileID: 2800000, guid: f003b3d357baf6a40a19ea524560397e, type: 3}
+  - key: Runekeepers/runekeepers_runic_inscription
+    texture: {fileID: 2800000, guid: ba7d292ab0d889b4b9d840290f795b06, type: 3}
+  - key: Runekeepers/runekeepers_spell_echo
+    texture: {fileID: 2800000, guid: 608162a171eb4a64bba149a503eb8247, type: 3}
+  - key: Runekeepers/runekeepers_spell_resonance
+    texture: {fileID: 2800000, guid: 0e0c767d10e847647830c4d21f90a140, type: 3}
+  - key: Runekeepers/runekeepers_unstable_energy
+    texture: {fileID: 2800000, guid: e2ee67495cad889458d5b86e76c68f78, type: 3}
+  - key: Scraplings/scraplings_efficiency
+    texture: {fileID: 2800000, guid: 5e54a9483057e4f4792265a3b08a2c73, type: 3}
+  - key: Scraplings/scraplings_expansion
+    texture: {fileID: 2800000, guid: 339ba597ee416ca4dad7f296df0fad5f, type: 3}
+  - key: Scraplings/scraplings_heavy_caliber
+    texture: {fileID: 2800000, guid: 59cd6d71f3df754499f9ac2d5bd56675, type: 3}
+  - key: Scraplings/scraplings_heavy_weapon
+    texture: {fileID: 2800000, guid: c53bfa2e0a245d44ea5b86b4a04ee632, type: 3}
+  - key: Scraplings/scraplings_incendiary_rounds
+    texture: {fileID: 2800000, guid: b11ce2dbf8be6ea4094ec6cd098682c0, type: 3}
+  - key: Scraplings/scraplings_opening_shot
+    texture: {fileID: 2800000, guid: 5159771b93cbfa34aa487152edec81b5, type: 3}
+  - key: Scraplings/scraplings_overcapacity
+    texture: {fileID: 2800000, guid: 95bf9d0753cb3df47a779f8bb23e6b16, type: 3}
+  - key: Sporeborn/sporeborn_accelerated_decay
+    texture: {fileID: 2800000, guid: 8d55934da83fe4045bf8518123c007ab, type: 3}
+  - key: Sporeborn/sporeborn_contagion
+    texture: {fileID: 2800000, guid: db40eee25b9906b4d8aeef75d4c857c7, type: 3}
+  - key: Sporeborn/sporeborn_persistence
+    texture: {fileID: 2800000, guid: 1ece66ed912d8f14899a6c9b1895cc82, type: 3}
+  - key: Sporeborn/sporeborn_potency
+    texture: {fileID: 2800000, guid: 504d3baab5336b34790e9a93588c7afa, type: 3}
+  - key: Sporeborn/sporeborn_proliferation
+    texture: {fileID: 2800000, guid: 8e7e093fc37c77441887af4281fa6512, type: 3}
+  - key: Sporeborn/sporeborn_rapid_growth
+    texture: {fileID: 2800000, guid: a63613ffdd0d3e64fa8e1a63e8b1fad3, type: 3}
+  - key: Sporeborn/sporeborn_toxic_weapon
+    texture: {fileID: 2800000, guid: 2218f9b05faa7e3479c5a616106461da, type: 3}
+  - key: Wildfang/wildfang_bloodlust
+    texture: {fileID: 2800000, guid: dcd2a4ea2de970f448a15d4488149986, type: 3}
+  - key: Wildfang/wildfang_double_strike
+    texture: {fileID: 2800000, guid: c2b3392599af8b545b5060aaf934c995, type: 3}
+  - key: Wildfang/wildfang_executioner
+    texture: {fileID: 2800000, guid: 8c2c4c973dd3a41458039c67f2625f84, type: 3}
+  - key: Wildfang/wildfang_frenzy
+    texture: {fileID: 2800000, guid: f6f52f71349935948a6eda7a61a70839, type: 3}
+  - key: Wildfang/wildfang_predator
+    texture: {fileID: 2800000, guid: 35344358cfe2fb54dbc74cdbcb90482a, type: 3}
+  - key: Wildfang/wildfang_savage_strike
+    texture: {fileID: 2800000, guid: b4ecc281dcf69fc4d8960818cd16e700, type: 3}

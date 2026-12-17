@@ -17,7 +17,7 @@ MonoBehaviour:
     displayName: Alien Leader
     family: 0
     role: Boss
-    description: "Boss boss summon. Unlocks at wave 10. Attack only, no income gain. Purchases scale with the current wave."
+    description: "Boss boss summon. Unlocks at wave 10. Purchases scale with the current wave."
     stats:
       health: 320
       speed: 0.8
@@ -33,7 +33,7 @@ MonoBehaviour:
     multiplayer:
       enabled: 1
       price: 1000
-      incomeGain: 0
+      incomeGain: 1
       tier: 5
       role: 4
       unlockWave: 10

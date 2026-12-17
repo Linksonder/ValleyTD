@@ -78,6 +78,7 @@ public sealed class ArrowProjectile : MonoBehaviour
         if(attack==TowerAttack.Pierce)Sweep(transform.position,Vector3.MoveTowards(transform.position,destination,travel));
         if (direction.sqrMagnitude <= travel * travel)
         {
+            if(EnemyHealth.ProjectileShielded(destination,gameObject.scene)){Destroy(gameObject);return;}
             if(attack==TowerAttack.Splash)Explode(destination);
             else if(attack==TowerAttack.Arrow)target.TakeDamage(damage, owner);
             Destroy(gameObject);
@@ -125,7 +126,7 @@ public sealed class ArrowProjectile : MonoBehaviour
             float t=length>0?Mathf.Clamp01(Vector3.Dot(point-from,delta)/length):0;
             if((point-from-delta*t).sqrMagnitude<=TowerStats.PierceHalfWidth*TowerStats.PierceHalfWidth)hits.Add(enemy);
         }
-        foreach(var enemy in hits){pierced.Add(enemy);enemy.TakeDamage(damage,owner);}
+        foreach(var enemy in hits){if(EnemyHealth.ProjectileShielded(enemy.transform.position,gameObject.scene)){Destroy(gameObject);return;}pierced.Add(enemy);enemy.TakeDamage(damage,owner);}
     }
 
     private void OnDestroy()

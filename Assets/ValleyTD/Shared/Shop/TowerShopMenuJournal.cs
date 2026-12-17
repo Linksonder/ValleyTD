@@ -137,6 +137,11 @@ public sealed partial class TowerShop
         treeText=null;traitMilestones.Clear();treeNodes.Clear();BuildMenuMazes();
         var panel=(RectTransform)new GameObject("Maze Journal",typeof(RectTransform)).transform;panel.SetParent(uiRoot.transform,false);treePanel=panel.gameObject;
         Layout(panel,Vector2.zero,Vector2.one,Vector2.zero,Vector2.zero);
+        var back=HoverFrame("Back to menu",panel);back.GetComponent<TowerBuyFrame>().raycastTarget=true;
+        Layout(back,new Vector2(0,1),new Vector2(0,1),new Vector2(48,-86),new Vector2(200,-40));
+        back.gameObject.AddComponent<Button>().onClick.AddListener(()=>{HideTraitTowerHover();treePanel.SetActive(false);});
+        var backLabel=Label("Back label",back,20,TextAnchor.MiddleCenter);backLabel.text="Back";
+        Layout(backLabel.rectTransform,Vector2.zero,Vector2.one,Vector2.zero,Vector2.zero);
         var title=Label("Maze journal heading",panel,30,TextAnchor.MiddleLeft);title.text="MAZE JOURNAL";
         Layout(title.rectTransform,new Vector2(0,1),new Vector2(0,1),new Vector2(48,-165),new Vector2(360,-115));
         var explanation=Label("Mazing explanation",panel,20,TextAnchor.UpperLeft);

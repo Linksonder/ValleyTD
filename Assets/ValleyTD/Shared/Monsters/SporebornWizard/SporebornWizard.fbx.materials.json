@@ -1,0 +1,142 @@
+{
+  "schemaVersion": 1,
+  "sourceBlend": "Assets/ValleyTD/Shared/Monsters/SporebornWizard/Source~/SporebornWizard.blend",
+  "sourceSha256": "c67ff4f9dc95316bdf7714fcec3a39ec751decb61209dc6bc6249e64e12d58c6",
+  "modelSha256": "25560cd648461ada74cd7140ad4355676016428ad2bb1d6dca3b724b243e7d58",
+  "solidPanels": [],
+  "materials": [
+    {
+      "name": "Forager cream",
+      "baseColorLinear": [
+        0.949999988079071,
+        0.6299999952316284,
+        0.23999999463558197,
+        1.0
+      ],
+      "metallic": 0.0,
+      "roughness": 0.6499999761581421,
+      "alpha": 1.0,
+      "emissionLinear": [
+        0.0,
+        0.0,
+        0.0,
+        1
+      ],
+      "doubleSided": true
+    },
+    {
+      "name": "Forager eyes",
+      "baseColorLinear": [
+        1.0,
+        0.7799999713897705,
+        0.014999999664723873,
+        1.0
+      ],
+      "metallic": 0.0,
+      "roughness": 0.6499999761581421,
+      "alpha": 1.0,
+      "emissionLinear": [
+        0.6000000238418579,
+        0.4680000014305108,
+        0.009000000156462185,
+        1
+      ],
+      "doubleSided": true
+    },
+    {
+      "name": "Forager leaves",
+      "baseColorLinear": [
+        0.30000001192092896,
+        0.4300000071525574,
+        0.014999999664723873,
+        1.0
+      ],
+      "metallic": 0.0,
+      "roughness": 0.6499999761581421,
+      "alpha": 1.0,
+      "emissionLinear": [
+        0.0,
+        0.0,
+        0.0,
+        1
+      ],
+      "doubleSided": true
+    },
+    {
+      "name": "Forager purple cap",
+      "baseColorLinear": [
+        0.46000000834465027,
+        0.03500000014901161,
+        0.2800000011920929,
+        1.0
+      ],
+      "metallic": 0.0,
+      "roughness": 0.6499999761581421,
+      "alpha": 1.0,
+      "emissionLinear": [
+        0.0,
+        0.0,
+        0.0,
+        1
+      ],
+      "doubleSided": true
+    },
+    {
+      "name": "Soldier gold",
+      "baseColorLinear": [
+        0.8999999761581421,
+        0.47999998927116394,
+        0.06499999761581421,
+        1.0
+      ],
+      "metallic": 0.30000001192092896,
+      "roughness": 0.6499999761581421,
+      "alpha": 1.0,
+      "emissionLinear": [
+        0.0,
+        0.0,
+        0.0,
+        1
+      ],
+      "doubleSided": true
+    },
+    {
+      "name": "Soldier leather",
+      "baseColorLinear": [
+        0.11999999731779099,
+        0.06499999761581421,
+        0.03999999910593033,
+        1.0
+      ],
+      "metallic": 0.0,
+      "roughness": 0.6499999761581421,
+      "alpha": 1.0,
+      "emissionLinear": [
+        0.0,
+        0.0,
+        0.0,
+        1
+      ],
+      "doubleSided": true
+    },
+    {
+      "name": "Wizard violet robe",
+      "baseColorLinear": [
+        0.25,
+        0.03500000014901161,
+        0.1599999964237213,
+        1.0
+      ],
+      "metallic": 0.0,
+      "roughness": 0.6499999761581421,
+      "alpha": 1.0,
+      "emissionLinear": [
+        0.0,
+        0.0,
+        0.0,
+        1
+      ],
+      "doubleSided": true
+    }
+  ]
+}

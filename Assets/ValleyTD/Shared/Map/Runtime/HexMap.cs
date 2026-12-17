@@ -21,6 +21,17 @@ public sealed class HexMap : MonoBehaviour
     [SerializeField, HideInInspector] private List<TileMonsterAssignment> tileMonsters = new List<TileMonsterAssignment>();
 
     public int ScenerySeed => scenerySeed;
+    private MaterialPropertyBlock disabledProperties;
+    public void SetDisabledRendering(bool disabled)
+    {
+        if(disabledProperties==null)disabledProperties=new MaterialPropertyBlock();
+        foreach(var renderer in GetComponentsInChildren<Renderer>(true))
+        {
+            renderer.GetPropertyBlock(disabledProperties);
+            disabledProperties.SetFloat("_IslandDisabled",disabled?1f:0f);
+            renderer.SetPropertyBlock(disabledProperties);
+        }
+    }
 
     public bool TryGetWorldBounds(out Bounds bounds)
     {

@@ -1,0 +1,85 @@
+{
+  "schemaVersion": 1,
+  "sourceBlend": "Assets/ValleyTD/Shared/Map/Scenery/WorldCrystal/Source~/WorldCrystal.blend",
+  "sourceSha256": "47cf862e7d2a8a2035e2400ca6c308475b95123dc33b8d38e36354b255778aaf",
+  "modelSha256": "5830d1640f23577fca31d423a481f7602f04fd00f3a9fbf419226b1f207449ce",
+  "solidPanels": [],
+  "materials": [
+    {
+      "name": "Amethyst",
+      "baseColorLinear": [
+        0.3100000023841858,
+        0.03500000014901161,
+        0.6399999856948853,
+        1.0
+      ],
+      "metallic": 0.0,
+      "roughness": 0.5799999833106995,
+      "alpha": 1.0,
+      "emissionLinear": [
+        0.037199999454617494,
+        0.0041999999240040775,
+        0.0767999965667725,
+        1
+      ],
+      "doubleSided": true
+    },
+    {
+      "name": "Deep fracture",
+      "baseColorLinear": [
+        0.12999999523162842,
+        0.012000000104308128,
+        0.28999999165534973,
+        1.0
+      ],
+      "metallic": 0.0,
+      "roughness": 0.5799999833106995,
+      "alpha": 1.0,
+      "emissionLinear": [
+        0.015599999079108251,
+        0.001439999980330467,
+        0.034799998220801376,
+        1
+      ],
+      "doubleSided": true
+    },
+    {
+      "name": "Lilac facet",
+      "baseColorLinear": [
+        0.6899999976158142,
+        0.25,
+        0.949999988079071,
+        1.0
+      ],
+      "metallic": 0.0,
+      "roughness": 0.5799999833106995,
+      "alpha": 1.0,
+      "emissionLinear": [
+        0.08279999786317349,
+        0.029999999329447746,
+        0.11399999602139,
+        1
+      ],
+      "doubleSided": true
+    },
+    {
+      "name": "Violet",
+      "baseColorLinear": [
+        0.47999998927116394,
+        0.07000000029802322,
+        0.8299999833106995,
+        1.0
+      ],
+      "metallic": 0.0,
+      "roughness": 0.5799999833106995,
+      "alpha": 1.0,
+      "emissionLinear": [
+        0.057599997425079374,
+        0.008399999848008155,
+        0.0995999957710505,
+        1
+      ],
+      "doubleSided": true
+    }
+  ]
+}

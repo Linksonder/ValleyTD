@@ -17,7 +17,7 @@ MonoBehaviour:
     displayName: Skeleton Warrior
     family: 0
     role: Tank - Level 3
-    description: "Level 3 tank summon. Unlocks at wave 5. Attack only, no income gain. Purchases scale with the current wave."
+    description: "Level 3 tank summon. Unlocks at wave 5. Purchases scale with the current wave."
     stats:
       health: 200
       speed: 0.8
@@ -33,7 +33,7 @@ MonoBehaviour:
     multiplayer:
       enabled: 1
       price: 300
-      incomeGain: 0
+      incomeGain: 1
       tier: 3
       role: 3
       unlockWave: 5

@@ -28,12 +28,12 @@ MonoBehaviour:
       speedGrowthPerWave: 0.025
     solo:
       enabled: 1
-      price: 20
+      price: 10
       totalKillGold: 1
     multiplayer:
       enabled: 1
-      price: 20
-      incomeGain: 10
+      price: 10
+      incomeGain: 3
       tier: 2
       role: 2
       unlockWave: 3

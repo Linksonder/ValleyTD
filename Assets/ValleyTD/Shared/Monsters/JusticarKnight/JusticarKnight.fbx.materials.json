@@ -1,0 +1,161 @@
+{
+  "schemaVersion": 1,
+  "sourceBlend": "Assets/ValleyTD/Shared/Monsters/JusticarKnight/Source~/JusticarKnight.blend",
+  "sourceSha256": "6cafc791eaf5fb610c903c2780ddf316877ee3e5dc54a9f2a861f6dbfbff6e59",
+  "modelSha256": "e8f97f33fd054e59023a39ee3ff1398a54b6f72b06b76be9a206b32a83bb857c",
+  "solidPanels": [],
+  "materials": [
+    {
+      "name": "Knight hooves",
+      "baseColorLinear": [
+        0.11999999731779099,
+        0.07000000029802322,
+        0.04500000178813934,
+        1.0
+      ],
+      "metallic": 0.0,
+      "roughness": 0.6499999761581421,
+      "alpha": 1.0,
+      "emissionLinear": [
+        0.0,
+        0.0,
+        0.0,
+        1
+      ],
+      "doubleSided": true
+    },
+    {
+      "name": "Knight ivory horse",
+      "baseColorLinear": [
+        0.6600000262260437,
+        0.5299999713897705,
+        0.4399999976158142,
+        1.0
+      ],
+      "metallic": 0.0,
+      "roughness": 0.6499999761581421,
+      "alpha": 1.0,
+      "emissionLinear": [
+        0.0,
+        0.0,
+        0.0,
+        1
+      ],
+      "doubleSided": true
+    },
+    {
+      "name": "Knight pale mane",
+      "baseColorLinear": [
+        0.8799999952316284,
+        0.7400000095367432,
+        0.5699999928474426,
+        1.0
+      ],
+      "metallic": 0.0,
+      "roughness": 0.6499999761581421,
+      "alpha": 1.0,
+      "emissionLinear": [
+        0.0,
+        0.0,
+        0.0,
+        1
+      ],
+      "doubleSided": true
+    },
+    {
+      "name": "Soldier gold",
+      "baseColorLinear": [
+        0.8999999761581421,
+        0.47999998927116394,
+        0.06499999761581421,
+        1.0
+      ],
+      "metallic": 0.30000001192092896,
+      "roughness": 0.6499999761581421,
+      "alpha": 1.0,
+      "emissionLinear": [
+        0.0,
+        0.0,
+        0.0,
+        1
+      ],
+      "doubleSided": true
+    },
+    {
+      "name": "Soldier leather",
+      "baseColorLinear": [
+        0.11999999731779099,
+        0.06499999761581421,
+        0.03999999910593033,
+        1.0
+      ],
+      "metallic": 0.0,
+      "roughness": 0.6499999761581421,
+      "alpha": 1.0,
+      "emissionLinear": [
+        0.0,
+        0.0,
+        0.0,
+        1
+      ],
+      "doubleSided": true
+    },
+    {
+      "name": "Soldier navy",
+      "baseColorLinear": [
+        0.02500000037252903,
+        0.06499999761581421,
+        0.1899999976158142,
+        1.0
+      ],
+      "metallic": 0.0,
+      "roughness": 0.6499999761581421,
+      "alpha": 1.0,
+      "emissionLinear": [
+        0.0,
+        0.0,
+        0.0,
+        1
+      ],
+      "doubleSided": true
+    },
+    {
+      "name": "Soldier visor",
+      "baseColorLinear": [
+        0.013000000268220901,
+        0.012000000104308128,
+        0.014000000432133675,
+        1.0
+      ],
+      "metallic": 0.0,
+      "roughness": 0.6499999761581421,
+      "alpha": 1.0,
+      "emissionLinear": [
+        0.0,
+        0.0,
+        0.0,
+        1
+      ],
+      "doubleSided": true
+    },
+    {
+      "name": "Soldier warm silver",
+      "baseColorLinear": [
+        0.5299999713897705,
+        0.47999998927116394,
+        0.44999998807907104,
+        1.0
+      ],
+      "metallic": 0.3499999940395355,
+      "roughness": 0.6499999761581421,
+      "alpha": 1.0,
+      "emissionLinear": [
+        0.0,
+        0.0,
+        0.0,
+        1
+      ],
+      "doubleSided": true
+    }
+  ]
+}

@@ -17,7 +17,7 @@ MonoBehaviour:
     displayName: Dog
     family: 1
     role: Fast - Level 2
-    description: "Level 2 fast summon. Unlocks at wave 3. Attack only, no income gain. Purchases scale with the current wave."
+    description: "Level 2 fast summon. Unlocks at wave 3. Purchases scale with the current wave."
     stats:
       health: 70
       speed: 1.2
@@ -33,7 +33,7 @@ MonoBehaviour:
     multiplayer:
       enabled: 1
       price: 30
-      incomeGain: 0
+      incomeGain: 1
       tier: 2
       role: 1
       unlockWave: 3

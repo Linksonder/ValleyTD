@@ -132,6 +132,12 @@ public sealed partial class TowerShop
     }
     void UpdateGiftPresentation()
     {
+        if(match!=null&&(match.IntroPlaying||!match.GameplayStarted))
+        {
+            if(giftBox!=null)giftBox.SetActive(false);
+            return;
+        }
+        if(giftBox!=null)giftBox.SetActive(true);
         if(flyingGift!=null)
         {
             inventoryPanel.gameObject.SetActive(true);giftFlight+=Time.unscaledDeltaTime;
@@ -341,19 +347,21 @@ public sealed partial class TowerShop
         {
             var divider=new GameObject("Hex shop divider",typeof(RectTransform),typeof(Image));divider.transform.SetParent(shopPanel,false);
             divider.GetComponent<Image>().color=new Color(1,1,1,.18f);divider.GetComponent<Image>().raycastTarget=false;
-            Layout((RectTransform)divider.transform,new Vector2(1,0),new Vector2(1,1),new Vector2(-94+line*3,12),new Vector2(-93+line*3,-12));
+            Layout((RectTransform)divider.transform,new Vector2(6f/7,0),new Vector2(6f/7,1),new Vector2(-1+line*3,12),new Vector2(line*3,-12));
         }
-        var buy=Panel("Buy normal hex",shopPanel,new Color(.12f,.28f,.2f));Layout(buy,new Vector2(1,0),new Vector2(1,0),new Vector2(-86,5),new Vector2(-5,99));
+        var buy=Panel("Buy normal hex",shopPanel,new Color(.12f,.28f,.2f));Layout(buy,new Vector2(6f/7,0),Vector2.one,new Vector2(3,5),new Vector2(-3,-5));
         normalHexBuy=buy.gameObject.AddComponent<Button>();normalHexBuy.onClick.AddListener(()=>{
             CancelPlacement();placingNormalHex=true;if(match!=null)match.View.SendingPanelOpen=false;
             UpdateHexPlacementButtonLock();
         });
         PlaytestUi.CleanShopSurface(buy.GetComponent<Image>());buy.GetComponent<Image>().color=Color.clear;
         var hexIcon=HudIcon.Add(buy,HudIconKind.Hexagon,new Color(.72f,.87f,.30f),0);
-        Layout(hexIcon.rectTransform,new Vector2(.5f,0),new Vector2(.5f,0),new Vector2(-17,41),new Vector2(17,75));
+        Layout(hexIcon.rectTransform,new Vector2(.5f,0),new Vector2(.5f,0),new Vector2(-17,43),new Vector2(17,77));
         normalHexPriceLabel=Label("Hex price",buy,16,TextAnchor.MiddleCenter);normalHexPriceLabel.color=new Color(1,.83f,.38f);
         Layout(normalHexPriceLabel.rectTransform,Vector2.zero,new Vector2(1,.4f),new Vector2(4,5),new Vector2(-4,0));
-        AddPriceCoin(normalHexPriceLabel,15);
+        var hexPriceStrip=Panel("Hex price strip",buy,Color.clear);
+        Layout(hexPriceStrip,Vector2.zero,new Vector2(1,0),Vector2.zero,new Vector2(0,34));
+        normalHexPriceLabel.transform.SetParent(hexPriceStrip,false);AddPriceCoin(normalHexPriceLabel,15);
         buy.gameObject.AddComponent<TowerHover>().Content=()=>"Place hexes · next "+NextNormalHexPrice+" gold\nClick valid ground to keep placing. Each purchased hex costs 1 more gold. Right-click / Esc cancels. Invalid clicks cost nothing.";
         var cancel=Panel("Cancel hex placement",shopPanel,new Color(.32f,.13f,.10f));
         Layout(cancel,new Vector2(1,0),new Vector2(1,0),new Vector2(-24,65),new Vector2(-5,84));

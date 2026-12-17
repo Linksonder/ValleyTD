@@ -17,7 +17,7 @@ MonoBehaviour:
     displayName: Orc
     family: 0
     role: Tank - Level 2
-    description: "Level 2 tank summon. Unlocks at wave 3. Attack only, no income gain. Purchases scale with the current wave."
+    description: "Level 2 tank summon. Unlocks at wave 3. Purchases scale with the current wave."
     stats:
       health: 100
       speed: 0.9
@@ -33,7 +33,7 @@ MonoBehaviour:
     multiplayer:
       enabled: 1
       price: 30
-      incomeGain: 0
+      incomeGain: 1
       tier: 2
       role: 3
       unlockWave: 3

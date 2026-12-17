@@ -102,8 +102,25 @@ public sealed class NeighbourBoardViews : IDisposable
     public void UpdateRing(int viewed,int incoming,int target,bool world,Vector3[] centres,Quaternion[] rotations,Vector3 sourceCentre,Camera camera)
     {
         VisibleCount=0;
-        for(int player=0;player<runtime.Session.PlayerCount;player++)
+        for(int player=0;player<6;player++)
         {
+            if(player>=runtime.Session.PlayerCount)
+            {
+                if(world&&maps[player]==null)
+                {
+                    var terrain=runtime.GetPreview(viewed);
+                    if(terrain==null)continue;
+                    Prepare(player);
+                    visuals[player].Apply(new BoardSnapshot{board=player,sequence=1,heights=terrain.heights,towers=new bool[terrain.heights.Length]});
+                }
+                if(maps[player]!=null)
+                {
+                    maps[player].transform.SetPositionAndRotation(centres[player]-rotations[player]*sourceCentre,rotations[player]);
+                    maps[player].gameObject.SetActive(world);
+                    if(world)maps[player].SetDisabledRendering(true);
+                }
+                continue;
+            }
             bool visible=player!=viewed&&(world||player==incoming||player==target);
             var preview=runtime.GetPreview(player);
             if(visible&&preview!=null)

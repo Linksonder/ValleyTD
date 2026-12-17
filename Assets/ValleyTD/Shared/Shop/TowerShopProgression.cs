@@ -212,7 +212,7 @@ public sealed partial class TowerShop
     private void BuildProgressionUI()
     {
         var rail=Panel("Traits",uiRoot.transform,Color.clear);rail.GetComponent<Image>().raycastTarget=false;
-        Layout(rail,new Vector2(0,.5f),new Vector2(0,.5f),new Vector2(16,-70),new Vector2(180,110));
+        Layout(rail,new Vector2(0,.5f),new Vector2(0,.5f),new Vector2(16,-125),new Vector2(180,125));
         for(int i=0;i<TowerStats.TraitCount;i++)
         {
             var item=Panel("Trait "+TowerPresentation.TraitName(i),rail,Color.clear);
@@ -290,17 +290,17 @@ public sealed partial class TowerShop
         treeText=Label("Trait title",panel,32,TextAnchor.MiddleLeft);treeText.fontStyle=FontStyle.Bold;
         Layout(treeText.rectTransform,new Vector2(0,1),Vector2.one,new Vector2(140,-65),new Vector2(-90,-15));
         var identity=Label("Trait identity",panel,17,TextAnchor.MiddleLeft);
-        identity.text=treeTrait==0?"Support, cooperation and overlapping auras.":treeTrait==1?"Fast attacks, critical hits and sustained pressure.":treeTrait==2?"Charged magic, focused damage and enchantments for any attacking trait.":treeTrait==3?"Damage over time, debuffs and seed regrowth.":"Heavy attacks, area damage and overheating.";
+        identity.text=treeTrait==0?"Support, cooperation and overlapping auras.":treeTrait==1?"Fast attacks, critical hits and sustained pressure.":treeTrait==2?"Charged magic, focused damage and enchantments for any attacking trait.":treeTrait==3?"Burst with stored seeds, then regrow shots. Only targets enemies without that tower's poison or slow.":"Heavy attacks, area damage and overheating.";
         Layout(identity.rectTransform,new Vector2(0,1),Vector2.one,new Vector2(140,-106),new Vector2(-70,-62));
         var close=HoverFrame("Close trait window",panel);close.GetComponent<TowerBuyFrame>().raycastTarget=true;
         Layout(close,new Vector2(1,1),Vector2.one,new Vector2(-66,-64),new Vector2(-20,-18));
         close.gameObject.AddComponent<Button>().onClick.AddListener(()=>{HideTraitTowerHover();treePanel.SetActive(false);});
         var x=Label("Close",close,28,TextAnchor.MiddleCenter);x.text="X";Layout(x.rectTransform,Vector2.zero,Vector2.one,Vector2.zero,Vector2.zero);
         var viewport=Panel("Milestone viewport",panel,new Color(.025f,.03f,.05f,.1f));
-        Layout(viewport,Vector2.zero,Vector2.one,new Vector2(20,54),new Vector2(-20,-164));
+        Layout(viewport,Vector2.zero,Vector2.one,new Vector2(20,22),new Vector2(-20,-164));
         viewport.gameObject.AddComponent<RectMask2D>();
         var content=Panel("Milestones",viewport,Color.clear);treeBody=content;content.GetComponent<Image>().raycastTarget=false;
-        content.anchorMin=new Vector2(0,1);content.anchorMax=Vector2.one;content.pivot=new Vector2(.5f,1);content.offsetMin=new Vector2(0,-900);content.offsetMax=Vector2.zero;
+        content.anchorMin=new Vector2(0,1);content.anchorMax=Vector2.one;content.pivot=new Vector2(.5f,1);content.offsetMin=new Vector2(0,-1100);content.offsetMax=Vector2.zero;
         var scroll=viewport.gameObject.AddComponent<ScrollRect>();scroll.viewport=viewport;scroll.content=content;scroll.horizontal=false;scroll.movementType=ScrollRect.MovementType.Clamped;scroll.scrollSensitivity=32;
         var forms=progression.forms.Where(f=>f.trait==treeTrait&&TowerProgressionSettings.IsPlayableCard(f.card)).OrderBy(f=>f.tier).ToArray();
         var rules=progression.shardUpgrades;
@@ -308,12 +308,12 @@ public sealed partial class TowerShop
         for(int row=0;row<5;row++)
         {
             var band=Panel("Milestone "+row,content,Color.clear);band.GetComponent<Image>().raycastTarget=false;
-            Layout(band,new Vector2(0,1),Vector2.one,new Vector2(0,-180*(row+1)),new Vector2(0,-180*row));
+            Layout(band,new Vector2(0,1),Vector2.one,new Vector2(0,-220*(row+1)),new Vector2(0,-220*row));
             var divider=Panel("Separator",band,new Color(.45f,.39f,.35f,.7f));divider.GetComponent<Image>().raycastTarget=false;
             Layout(divider,Vector2.zero,new Vector2(1,0),new Vector2(5,0),new Vector2(-5,1));
             var badge=TraitWidgetShape.Add(band,"Milestone badge",true,TowerPresentation.TraitColour(treeTrait)*.65f);
             Layout(badge.rectTransform,new Vector2(0,1),new Vector2(0,1),new Vector2(28,-95),new Vector2(96,-20));
-            var numeral=Label("Stage",badge.transform,30,TextAnchor.MiddleCenter);numeral.text=TraitLevelNumeral(row+1);
+            var numeral=Label("Stage",badge.transform,30,TextAnchor.MiddleCenter);numeral.text=TraitLevelNumeral(row);
             Layout(numeral.rectTransform,Vector2.zero,Vector2.one,Vector2.zero,Vector2.zero);
             var requirement=Label("Affinity required",band,16,TextAnchor.MiddleCenter);
             Layout(requirement.rectTransform,new Vector2(0,1),new Vector2(0,1),new Vector2(5,-151),new Vector2(123,-102));
@@ -332,29 +332,30 @@ public sealed partial class TowerShop
                 var towerOffer=f.card;var hover=portrait.gameObject.AddComponent<TowerHover>();hover.CustomPopup=true;
                 hover.HoverStarted=()=>ShowTraitTowerHover(towerOffer);hover.HoverEnded=HideTraitTowerHover;
             }
+            float unlockLeft=JournalUnitAtMilestone(band,thresholds[row])?418:294;
             var heading=Label("Unlocks",band,19,TextAnchor.MiddleLeft);heading.fontStyle=FontStyle.Bold;
-            heading.text=row==0?"First tower":row==1?"Second tower + basic upgrades":row==2?"Third tower + advanced upgrades":row==3?"Special upgrades":"Legendary upgrades";
-            Layout(heading.rectTransform,new Vector2(0,1),Vector2.one,new Vector2(294,-43),new Vector2(-12,-10));
+            heading.text=row==0?"First tower":"Unlocked buffs";
+            Layout(heading.rectTransform,new Vector2(0,1),Vector2.one,new Vector2(unlockLeft,-43),new Vector2(-12,-10));
             if(row==0)
             {
                 var summary=Label("How to progress",band,17,TextAnchor.UpperLeft);
                 summary.text=(f?.description??"")+"\n\nBuy towers to build affinity. Hover a tower portrait for stats and abilities.";
-                Layout(summary.rectTransform,Vector2.zero,Vector2.one,new Vector2(294,23),new Vector2(-20,-54));
+                Layout(summary.rectTransform,Vector2.zero,Vector2.one,new Vector2(unlockLeft,23),new Vector2(-20,-54));
             }
             else
             {
                 var tier=row==1?UpgradeTier.Basic:row==2?UpgradeTier.Advanced:row==3?UpgradeTier.Special:UpgradeTier.Mastery;
-                var upgrades=rules.definitions.Where(d=>d.tier==tier&&d.shardTraits.Contains(treeTrait)).ToArray();
+                var upgrades=rules.definitions.Where(d=>d.functional&&d.tier==tier&&d.shardTraits.Contains(treeTrait)).ToArray();
                 for(int u=0;u<upgrades.Length;u++)
                 {
-                    var d=upgrades[u];int col=u%3,line=u/3;
+                    var d=upgrades[u];int col=u%6,line=u/6;
                     var chip=HoverFrame("Upgrade "+d.id,band);chip.GetComponent<TowerBuyFrame>().raycastTarget=true;
-                    Layout(chip,new Vector2(0,1),new Vector2(0,1),new Vector2(294+col*181,-80-line*29),new Vector2(468+col*181,-54-line*29));
-                    var glyph=HudIcon.Add(chip,UpgradeGlyph(d.modifiers[0].stat),TowerPresentation.TraitColour(treeTrait),0);
-                    Layout(glyph.rectTransform,new Vector2(0,.5f),new Vector2(0,.5f),new Vector2(7,-8),new Vector2(23,8));
-                    var label=Label("Upgrade name",chip,13,TextAnchor.MiddleLeft);label.text=d.name;
-                    Layout(label.rectTransform,Vector2.zero,Vector2.one,new Vector2(28,1),new Vector2(-4,-1));
-                    chip.gameObject.AddComponent<TowerHover>().Content=()=>UpgradeDetails(d);
+                    Layout(chip,new Vector2(0,1),new Vector2(0,1),new Vector2(unlockLeft+col*69,-136-line*78),new Vector2(unlockLeft+col*69+63,-60-line*78));
+                    var glyph=TowerPresentation.UpgradeGraphic(chip,d,TowerPresentation.TraitColour(treeTrait),0,d.modifiers.Length>0?UpgradeGlyph(d.modifiers[0].stat):HudIconKind.Crystal);
+                    Layout(glyph.rectTransform,Vector2.zero,Vector2.one,new Vector2(2,29),new Vector2(-2,-2));
+                    var buffName=Label("Buff name",chip,11,TextAnchor.MiddleCenter);buffName.text=d.name;buffName.horizontalOverflow=HorizontalWrapMode.Wrap;
+                    Layout(buffName.rectTransform,Vector2.zero,new Vector2(1,0),new Vector2(2,2),new Vector2(-2,29));
+                    chip.gameObject.AddComponent<TowerHover>().Upgrade=d;
                 }
             }
         }

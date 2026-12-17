@@ -87,7 +87,13 @@ public sealed class TestLaneUnitSpawner : MonoBehaviour
         var unit = Instantiate(unitPrefab, waypoints[0], Quaternion.identity, unitRoot);
         unit.name = unitPrefab.name + " (Test Lane)";
         float offset = MonsterVisualPreparation.Prepare(unit, null, unitHeight);
-        if (!unit.TryGetComponent<EnemyHealth>(out _)) unit.AddComponent<EnemyHealth>();
+        if (!unit.TryGetComponent<EnemyHealth>(out var health)) health=unit.AddComponent<EnemyHealth>();
+        var catalog=Resources.Load<ValleyTD.Monsters.MonsterCatalogAsset>("Monsters/MonsterCatalog");
+        if(catalog!=null)
+        {
+            foreach(var entry in catalog.Entries)
+                if(entry!=null&&entry.Prefab==unitPrefab){var stats=entry.CreateDefinition().stats;health.SetDefenses(stats.physicalArmor,stats.magicResistance,stats.healsFromSporeborn);health.SetHealingAura(stats.auraHealAmount,stats.auraHealRadius);health.SetDeathStun(stats.deathStunRadius);health.SetSporeShield(stats.sporeShieldAmount,stats.sporeShieldRadius);health.SetPackWolf(stats.packWolf);health.SetSpeedAura(stats.speedAuraBonus,stats.speedAuraRadius);health.SetProjectileShield(stats.projectileShieldRadius);break;}
+        }
         Animator animator = unit.GetComponentInChildren<Animator>();
         bool animated = animator != null && animator.runtimeAnimatorController != null;
         if (animated) { animator.applyRootMotion = false; animator.speed = animationSpeed; }
@@ -100,10 +106,13 @@ public sealed class TestLaneUnitSpawner : MonoBehaviour
         Vector3 position = waypoints[0];
         int next = 1;
         float distanceWalked = 0f;
+        var health=unit.GetComponent<EnemyHealth>();var animator=unit.GetComponentInChildren<Animator>();
         Face(unit.transform, waypoints[next] - position, true);
         while (unit != null && next < waypoints.Count)
         {
-            float remaining = moveSpeed * Time.deltaTime;
+            float packSpeed=health!=null?health.MovementSpeedMultiplier:1;
+            float remaining = moveSpeed * packSpeed * Time.deltaTime;
+            if(animator!=null&&animator.runtimeAnimatorController!=null)animator.speed=animationSpeed*packSpeed;
             while (remaining > 0f && next < waypoints.Count)
             {
                 float distance = Vector3.Distance(position, waypoints[next]);

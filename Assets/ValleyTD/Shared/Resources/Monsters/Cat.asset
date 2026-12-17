@@ -17,7 +17,7 @@ MonoBehaviour:
     displayName: Cat
     family: 1
     role: Fast - Level 1
-    description: "Level 1 fast summon. Unlocks at wave 1. Attack only, no income gain. Purchases scale with the current wave."
+    description: "Level 1 fast summon. Unlocks at wave 1. Purchases scale with the current wave."
     stats:
       health: 36
       speed: 1.35
@@ -33,7 +33,7 @@ MonoBehaviour:
     multiplayer:
       enabled: 1
       price: 3
-      incomeGain: 0
+      incomeGain: 1
       tier: 1
       role: 1
       unlockWave: 1

@@ -2,6 +2,7 @@ Shader "ValleyTD/Calm Diorama Terrain"
 {
     Properties
     {
+        [Toggle] _IslandDisabled ("Disabled island", Float) = 0
         _BaseColor ("Base colour", Color) = (.518,.596,.31,1)
         _LightColor ("Light patch colour", Color) = (.588,.659,.357,1)
         [Toggle] _UsePalette ("Use five patch colours", Float) = 0
@@ -34,11 +35,18 @@ Shader "ValleyTD/Calm Diorama Terrain"
         #include "Packages/com.unity.render-pipelines.universal/ShaderLibrary/Core.hlsl"
         #include "Packages/com.unity.render-pipelines.core/ShaderLibrary/CommonMaterial.hlsl"
         CBUFFER_START(UnityPerMaterial)
+            float _IslandDisabled;
             half4 _BaseColor, _LightColor, _PatchColor3, _PatchColor4, _PatchColor5;
             float4 _BaseMap_ST;
             float _UsePalette, _PatternScale, _Variation, _RaisedLightness, _TerrainType, _TerrainHeight, _Cutoff;
             float _BoardFade, _SoftGrass, _GrassMottleScale, _CliffDepthShade, _GrassPatchSoftness, _GrassSurfaceDetail, _CliffShadeFloor, _CliffSurfaceDetail;
         CBUFFER_END
+            half4 IslandDisabledColour(half4 colour)
+            {
+                half grey=dot(colour.rgb,half3(.2126,.7152,.0722));
+                colour.rgb=lerp(colour.rgb,grey.xxx*.75h,saturate(_IslandDisabled));
+                return colour;
+            }
         // Editor diagnostic globals; zero leaves production rendering unchanged.
         float _GrassDiagnosticUnlit, _GrassDiagnosticNoRaisedLightness;
         float2 PatchHash(float2 p)
@@ -185,7 +193,7 @@ Shader "ValleyTD/Calm Diorama Terrain"
                     colour*=lerp(1-_CliffDepthShade,1,smoothstep(0,1,localHeight));
                 }
                 if(_TerrainType<.5)colour+=_RaisedLightness*step(1.5,_TerrainHeight)*(1-saturate(_GrassDiagnosticNoRaisedLightness));
-                if(_TerrainType<.5 && _GrassDiagnosticUnlit>.5)return half4(colour,_BoardFade);
+                if(_TerrainType<.5 && _GrassDiagnosticUnlit>.5)return IslandDisabledColour(half4(colour,_BoardFade));
                 InputData lighting=(InputData)0;lighting.positionWS=input.positionWS;lighting.positionCS=input.positionCS;
                 lighting.normalWS=NormalizeNormalPerPixel(input.normalWS);
                 if(_TerrainType>.5 && _CliffSurfaceDetail>0)
@@ -202,7 +210,7 @@ Shader "ValleyTD/Calm Diorama Terrain"
                 SurfaceData surface=(SurfaceData)0;surface.albedo=colour;surface.alpha=1;surface.occlusion=1;surface.normalTS=half3(0,0,1);surface.metallic=0;surface.smoothness=0;
                 half4 result=UniversalFragmentPBR(lighting,surface);
                 if(_TerrainType>.5)result.rgb=max(result.rgb,colour*_CliffShadeFloor);
-                result.rgb=MixFog(result.rgb,input.fog);result.a=_BoardFade;return result;
+                result.rgb=MixFog(result.rgb,input.fog);result.a=_BoardFade;return IslandDisabledColour(result);
             }
             ENDHLSL
         }

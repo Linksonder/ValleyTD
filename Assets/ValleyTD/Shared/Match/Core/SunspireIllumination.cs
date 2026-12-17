@@ -31,7 +31,7 @@ namespace ValleyTD.Match
             }
             for(int source=0;source<Towers.Length;source++)
             {
-                if(!Towers[source]||TowerKinds[source]!=TowerKind.SunspireBeacon)continue;
+                if(!Towers[source]||TowerStunRemaining[source]>0||TowerKinds[source]!=TowerKind.SunspireBeacon)continue;
                 cooldown[source]-=dt;if(cooldown[source]>.00001f)continue;
                 var form=Progression.Find(TowerKinds[source]);
                 int cell=SunspireBehavior.ChooseHex(Definition.Cells[source].position,AttackRange(source),illuminationCenters,illuminationCounts,
@@ -46,6 +46,7 @@ namespace ValleyTD.Match
         }
         void PulseIllumination(IlluminatedHex patch)
         {
+            if(TowerStunRemaining[patch.sourceCell]>0)return;
             var target=Minions.FirstOrDefault(m=>m.hp>0&&SunspireBehavior.Contains(m.position,Definition.Cells[patch.cell].position));
             if(target==null)return;
             int damage=patch.damage;int magic=PrepareArcaneAttack(patch.sourceCell,target,ref damage,out bool echo);

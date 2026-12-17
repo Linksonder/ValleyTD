@@ -426,11 +426,12 @@ MonoBehaviour:
         heatCapacity: 10
         coolingRate: 2
         heatPerAttack: 4
+        overheatCoolingMultiplier: 4
         seedCapacity: 6
         seedGrowthRate: 1
         seedDamagePerSeed: 0.25
         seedsAreStoredShots: 1
-        seedShotIntervalMultiplier: 0.35
+        seedShotIntervalMultiplier: 0.15
         poisonDuration: 4
         poisonTickInterval: 1
         poisonDamageFraction: 0.2
@@ -448,6 +449,9 @@ MonoBehaviour:
           grants: 0
           duration: 3
           spreadRadius: 3
+          maximum: 0.5
+          tickInterval: 1
+          runeStacks: 3
           spreadTargets: 1
           maxStacks: 1
           weight: 1
@@ -467,6 +471,9 @@ MonoBehaviour:
           grants: 0
           duration: 3
           spreadRadius: 3
+          maximum: 0.5
+          tickInterval: 1
+          runeStacks: 3
           spreadTargets: 1
           maxStacks: 1
           weight: 1
@@ -488,6 +495,9 @@ MonoBehaviour:
           grants: 8
           duration: 3
           spreadRadius: 3
+          maximum: 0.5
+          tickInterval: 1
+          runeStacks: 3
           spreadTargets: 1
           maxStacks: 1
           weight: 1
@@ -507,6 +517,9 @@ MonoBehaviour:
           grants: 0
           duration: 3
           spreadRadius: 3
+          maximum: 0.5
+          tickInterval: 1
+          runeStacks: 3
           spreadTargets: 1
           maxStacks: 1
           weight: 1
@@ -526,6 +539,9 @@ MonoBehaviour:
           grants: 4
           duration: 2
           spreadRadius: 3
+          maximum: 0.5
+          tickInterval: 1
+          runeStacks: 3
           spreadTargets: 1
           maxStacks: 1
           weight: 1
@@ -545,6 +561,9 @@ MonoBehaviour:
           grants: 8
           duration: 3
           spreadRadius: 3
+          maximum: 0.5
+          tickInterval: 1
+          runeStacks: 3
           spreadTargets: 1
           maxStacks: 1
           weight: 1
@@ -562,10 +581,13 @@ MonoBehaviour:
           required: 8
           goldCost: 10
           slotConsumption: 1
-          functional: 1
+          functional: 0
           grants: 0
           duration: 3
           spreadRadius: 3
+          maximum: 0.5
+          tickInterval: 1
+          runeStacks: 3
           spreadTargets: 1
           maxStacks: 1
           weight: 1
@@ -581,10 +603,13 @@ MonoBehaviour:
           required: 1
           goldCost: 10
           slotConsumption: 1
-          functional: 1
+          functional: 0
           grants: 0
           duration: 3
           spreadRadius: 3
+          maximum: 0.5
+          tickInterval: 1
+          runeStacks: 3
           spreadTargets: 1
           maxStacks: 1
           weight: 1
@@ -600,10 +625,13 @@ MonoBehaviour:
           required: 1
           goldCost: 10
           slotConsumption: 1
-          functional: 1
+          functional: 0
           grants: 0
           duration: 3
           spreadRadius: 3
+          maximum: 0.5
+          tickInterval: 1
+          runeStacks: 3
           spreadTargets: 1
           maxStacks: 1
           weight: 1
@@ -623,6 +651,9 @@ MonoBehaviour:
           grants: 0
           duration: 3
           spreadRadius: 3
+          maximum: 0.5
+          tickInterval: 1
+          runeStacks: 3
           spreadTargets: 1
           maxStacks: 1
           weight: 1
@@ -642,6 +673,9 @@ MonoBehaviour:
           grants: 0
           duration: 3
           spreadRadius: 3
+          maximum: 0.5
+          tickInterval: 1
+          runeStacks: 3
           spreadTargets: 1
           maxStacks: 1
           weight: 1
@@ -661,6 +695,9 @@ MonoBehaviour:
           grants: 0
           duration: 3
           spreadRadius: 3
+          maximum: 0.5
+          tickInterval: 1
+          runeStacks: 3
           spreadTargets: 1
           maxStacks: 1
           weight: 1
@@ -680,6 +717,9 @@ MonoBehaviour:
           grants: 0
           duration: 3
           spreadRadius: 3
+          maximum: 0.5
+          tickInterval: 1
+          runeStacks: 3
           spreadTargets: 1
           maxStacks: 1
           weight: 1
@@ -699,6 +739,9 @@ MonoBehaviour:
           grants: 0
           duration: 3
           spreadRadius: 3
+          maximum: 0.5
+          tickInterval: 1
+          runeStacks: 3
           spreadTargets: 1
           maxStacks: 1
           weight: 1
@@ -718,6 +761,9 @@ MonoBehaviour:
           grants: 0
           duration: 3
           spreadRadius: 3
+          maximum: 0.5
+          tickInterval: 1
+          runeStacks: 3
           spreadTargets: 1
           maxStacks: 1
           weight: 1
@@ -737,6 +783,9 @@ MonoBehaviour:
           grants: 0
           duration: 3
           spreadRadius: 3
+          maximum: 0.5
+          tickInterval: 1
+          runeStacks: 3
           spreadTargets: 1
           maxStacks: 1
           weight: 1
@@ -757,6 +806,9 @@ MonoBehaviour:
           grants: 0
           duration: 3
           spreadRadius: 3
+          maximum: 0.5
+          tickInterval: 1
+          runeStacks: 3
           spreadTargets: 1
           maxStacks: 1
           weight: 1
@@ -776,6 +828,9 @@ MonoBehaviour:
           grants: 0
           duration: 3
           spreadRadius: 3
+          maximum: 0.5
+          tickInterval: 1
+          runeStacks: 3
           spreadTargets: 1
           maxStacks: 1
           weight: 1
@@ -796,6 +851,9 @@ MonoBehaviour:
           grants: 0
           duration: 3
           spreadRadius: 3
+          maximum: 0.5
+          tickInterval: 1
+          runeStacks: 3
           spreadTargets: 1
           maxStacks: 1
           weight: 1
@@ -816,6 +874,9 @@ MonoBehaviour:
           grants: 0
           duration: 3
           spreadRadius: 3
+          maximum: 0.5
+          tickInterval: 1
+          runeStacks: 3
           spreadTargets: 1
           maxStacks: 1
           weight: 1
@@ -835,6 +896,9 @@ MonoBehaviour:
           grants: 0
           duration: 3
           spreadRadius: 3
+          maximum: 0.5
+          tickInterval: 1
+          runeStacks: 3
           spreadTargets: 1
           maxStacks: 1
           weight: 1
@@ -854,6 +918,9 @@ MonoBehaviour:
           grants: 0
           duration: 3
           spreadRadius: 3
+          maximum: 0.5
+          tickInterval: 1
+          runeStacks: 3
           spreadTargets: 1
           maxStacks: 1
           weight: 1
@@ -874,6 +941,9 @@ MonoBehaviour:
           grants: 0
           duration: 3
           spreadRadius: 3
+          maximum: 0.5
+          tickInterval: 1
+          runeStacks: 3
           spreadTargets: 1
           maxStacks: 1
           weight: 1
@@ -893,6 +963,9 @@ MonoBehaviour:
           grants: 1556
           duration: 4
           spreadRadius: 3
+          maximum: 0.5
+          tickInterval: 1
+          runeStacks: 3
           spreadTargets: 1
           maxStacks: 1
           weight: 1
@@ -912,6 +985,9 @@ MonoBehaviour:
           grants: 0
           duration: 3
           spreadRadius: 3
+          maximum: 0.5
+          tickInterval: 1
+          runeStacks: 3
           spreadTargets: 1
           maxStacks: 1
           weight: 1
@@ -931,6 +1007,9 @@ MonoBehaviour:
           grants: 0
           duration: 3
           spreadRadius: 3
+          maximum: 0.5
+          tickInterval: 1
+          runeStacks: 3
           spreadTargets: 1
           maxStacks: 1
           weight: 1
@@ -950,6 +1029,9 @@ MonoBehaviour:
           grants: 0
           duration: 3
           spreadRadius: 3
+          maximum: 0.5
+          tickInterval: 1
+          runeStacks: 3
           spreadTargets: 1
           maxStacks: 1
           weight: 1
@@ -969,6 +1051,9 @@ MonoBehaviour:
           grants: 0
           duration: 3
           spreadRadius: 3
+          maximum: 0.5
+          tickInterval: 1
+          runeStacks: 3
           spreadTargets: 1
           maxStacks: 1
           weight: 1
@@ -988,6 +1073,9 @@ MonoBehaviour:
           grants: 0
           duration: 3
           spreadRadius: 3
+          maximum: 0.5
+          tickInterval: 1
+          runeStacks: 3
           spreadTargets: 1
           maxStacks: 1
           weight: 1
@@ -1007,6 +1095,9 @@ MonoBehaviour:
           grants: 0
           duration: 3
           spreadRadius: 3
+          maximum: 0.5
+          tickInterval: 1
+          runeStacks: 3
           spreadTargets: 2
           maxStacks: 1
           weight: 1
@@ -1027,6 +1118,9 @@ MonoBehaviour:
           grants: 0
           duration: 3
           spreadRadius: 3
+          maximum: 0.5
+          tickInterval: 1
+          runeStacks: 3
           spreadTargets: 1
           maxStacks: 1
           weight: 1
@@ -1046,6 +1140,9 @@ MonoBehaviour:
           grants: 0
           duration: 3
           spreadRadius: 3
+          maximum: 0.5
+          tickInterval: 1
+          runeStacks: 3
           spreadTargets: 1
           maxStacks: 1
           weight: 1
@@ -1066,6 +1163,9 @@ MonoBehaviour:
           grants: 0
           duration: 3
           spreadRadius: 3
+          maximum: 0.5
+          tickInterval: 1
+          runeStacks: 3
           spreadTargets: 1
           maxStacks: 1
           weight: 1
@@ -1085,6 +1185,9 @@ MonoBehaviour:
           grants: 0
           duration: 3
           spreadRadius: 3
+          maximum: 0.5
+          tickInterval: 1
+          runeStacks: 3
           spreadTargets: 1
           maxStacks: 1
           weight: 1
@@ -1104,6 +1207,9 @@ MonoBehaviour:
           grants: 0
           duration: 3
           spreadRadius: 3
+          maximum: 0.5
+          tickInterval: 1
+          runeStacks: 3
           spreadTargets: 1
           maxStacks: 1
           weight: 1
@@ -1123,6 +1229,9 @@ MonoBehaviour:
           grants: 0
           duration: 3
           spreadRadius: 3
+          maximum: 0.5
+          tickInterval: 1
+          runeStacks: 3
           spreadTargets: 1
           maxStacks: 1
           weight: 1
@@ -1142,6 +1251,9 @@ MonoBehaviour:
           grants: 0
           duration: 3
           spreadRadius: 3
+          maximum: 0.5
+          tickInterval: 1
+          runeStacks: 3
           spreadTargets: 1
           maxStacks: 1
           weight: 1
@@ -1161,6 +1273,9 @@ MonoBehaviour:
           grants: 532
           duration: 3
           spreadRadius: 3
+          maximum: 0.5
+          tickInterval: 1
+          runeStacks: 3
           spreadTargets: 1
           maxStacks: 1
           weight: 1
@@ -1180,6 +1295,9 @@ MonoBehaviour:
           grants: 0
           duration: 3
           spreadRadius: 3
+          maximum: 0.5
+          tickInterval: 1
+          runeStacks: 3
           spreadTargets: 1
           maxStacks: 1
           weight: 1
@@ -1201,6 +1319,9 @@ MonoBehaviour:
           grants: 0
           duration: 3
           spreadRadius: 3
+          maximum: 0.5
+          tickInterval: 1
+          runeStacks: 3
           spreadTargets: 1
           maxStacks: 1
           weight: 1
@@ -1220,6 +1341,9 @@ MonoBehaviour:
           grants: 0
           duration: 3
           spreadRadius: 3
+          maximum: 0.5
+          tickInterval: 1
+          runeStacks: 3
           spreadTargets: 1
           maxStacks: 1
           weight: 1
@@ -1239,6 +1363,9 @@ MonoBehaviour:
           grants: 0
           duration: 3
           spreadRadius: 3
+          maximum: 0.5
+          tickInterval: 1
+          runeStacks: 3
           spreadTargets: 1
           maxStacks: 1
           weight: 1
@@ -1258,6 +1385,9 @@ MonoBehaviour:
           grants: 0
           duration: 3
           spreadRadius: 3
+          maximum: 0.5
+          tickInterval: 1
+          runeStacks: 3
           spreadTargets: 1
           maxStacks: 1
           weight: 1
@@ -1277,6 +1407,9 @@ MonoBehaviour:
           grants: 0
           duration: 3
           spreadRadius: 3
+          maximum: 0.5
+          tickInterval: 1
+          runeStacks: 3
           spreadTargets: 1
           maxStacks: 1
           weight: 1
@@ -1296,6 +1429,9 @@ MonoBehaviour:
           grants: 0
           duration: 3
           spreadRadius: 3
+          maximum: 0.5
+          tickInterval: 1
+          runeStacks: 3
           spreadTargets: 1
           maxStacks: 1
           weight: 1
@@ -1304,7 +1440,8 @@ MonoBehaviour:
             value: 0
         - id: arcane_infusion
           name: Arcane Infusion
-          description: Each attack adds 5 magic damage, preserving its original damage type.
+          description: Each attack adds 5 magic damage, preserving its original damage
+            type.
           iconResource: 
           shardTraits: 02000000
           tier: 0
@@ -1314,10 +1451,10 @@ MonoBehaviour:
           functional: 1
           grants: 0
           duration: 3
+          spreadRadius: 3
           maximum: 0.5
           tickInterval: 1
           runeStacks: 3
-          spreadRadius: 3
           spreadTargets: 1
           maxStacks: 1
           weight: 1
@@ -1326,7 +1463,8 @@ MonoBehaviour:
             value: 5
         - id: spell_echo
           name: Spell Echo
-          description: Every fifth attack repeats for free. Echoes cannot trigger another Echo.
+          description: Every fifth attack repeats for free. Echoes cannot trigger
+            another Echo.
           iconResource: 
           shardTraits: 02000000
           tier: 1
@@ -1336,10 +1474,10 @@ MonoBehaviour:
           functional: 1
           grants: 0
           duration: 3
+          spreadRadius: 3
           maximum: 0.5
           tickInterval: 1
           runeStacks: 3
-          spreadRadius: 3
           spreadTargets: 1
           maxStacks: 1
           weight: 1
@@ -1348,7 +1486,8 @@ MonoBehaviour:
             value: 5
         - id: arcane_focus
           name: Arcane Focus
-          description: Gain 10% damage per consecutive second attacking the same target, up to 50%.
+          description: Gain 10% damage per consecutive second attacking the same
+            target, up to 50%.
           iconResource: 
           shardTraits: 02000000
           tier: 1
@@ -1358,10 +1497,10 @@ MonoBehaviour:
           functional: 1
           grants: 0
           duration: 3
+          spreadRadius: 3
           maximum: 0.5
           tickInterval: 1
           runeStacks: 3
-          spreadRadius: 3
           spreadTargets: 1
           maxStacks: 1
           weight: 1
@@ -1370,7 +1509,8 @@ MonoBehaviour:
             value: 0.1
         - id: runic_inscription
           name: Runic Inscription
-          description: Attacks apply a Rune after impact. Later non-magic hits consume one for 24 magic damage; up to 3 stacks.
+          description: Attacks apply a Rune after impact. Later non-magic hits consume
+            one for 24 magic damage; up to 3 stacks.
           iconResource: 
           shardTraits: 02000000
           tier: 0
@@ -1380,10 +1520,10 @@ MonoBehaviour:
           functional: 1
           grants: 0
           duration: 3
+          spreadRadius: 3
           maximum: 0.5
           tickInterval: 1
           runeStacks: 3
-          spreadRadius: 3
           spreadTargets: 1
           maxStacks: 1
           weight: 1
@@ -1392,7 +1532,8 @@ MonoBehaviour:
             value: 24
         - id: unstable_energy
           name: Unstable Energy
-          description: Every 5 seconds, the next attack adds 100% of its damage as magic damage.
+          description: Every 5 seconds, the next attack adds 100% of its damage as
+            magic damage.
           iconResource: 
           shardTraits: 02000000
           tier: 2
@@ -1402,10 +1543,10 @@ MonoBehaviour:
           functional: 1
           grants: 0
           duration: 5
+          spreadRadius: 3
           maximum: 0.5
           tickInterval: 1
           runeStacks: 3
-          spreadRadius: 3
           spreadTargets: 1
           maxStacks: 1
           weight: 1
@@ -1414,7 +1555,9 @@ MonoBehaviour:
             value: 1
         - id: arcane_corruption
           name: Arcane Corruption
-          description: Each damage instance, including poison and burn ticks, adds an independent 3-second stack dealing 2 magic damage per second. Corruption cannot trigger itself.
+          description: Each damage instance, including poison and burn ticks, adds
+            an independent 3-second stack dealing 2 magic damage per second. Corruption
+            cannot trigger itself.
           iconResource: 
           shardTraits: 02000000
           tier: 2
@@ -1424,10 +1567,10 @@ MonoBehaviour:
           functional: 1
           grants: 0
           duration: 3
+          spreadRadius: 3
           maximum: 0.5
           tickInterval: 1
           runeStacks: 3
-          spreadRadius: 3
           spreadTargets: 1
           maxStacks: 1
           weight: 1
@@ -1436,7 +1579,8 @@ MonoBehaviour:
             value: 2
         - id: spell_resonance
           name: Spell Resonance
-          description: Kills collect one Rune, even if the killing hit consumed its last Rune. The next attack adds 30 magic damage per stored Rune.
+          description: Kills collect one Rune, even if the killing hit consumed its
+            last Rune. The next attack adds 30 magic damage per stored Rune.
           iconResource: 
           shardTraits: 02000000
           tier: 3
@@ -1446,10 +1590,10 @@ MonoBehaviour:
           functional: 1
           grants: 0
           duration: 3
+          spreadRadius: 3
           maximum: 0.5
           tickInterval: 1
           runeStacks: 3
-          spreadRadius: 3
           spreadTargets: 1
           maxStacks: 1
           weight: 1
@@ -1473,6 +1617,11 @@ MonoBehaviour:
         splashRadius: 1
         slowMultiplier: 1
         slowDuration: 0
+        chargeDuration: 3.5
+        pulseDuration: 1.2
+        splashDamageFraction: 0.12
+        runeDamage: 24
+        maxRuneStacks: 3
         card: 6
         price: 10
         affinityRequired: 0
@@ -1500,14 +1649,24 @@ MonoBehaviour:
         splashRadius: 1.15
         slowMultiplier: 1
         slowDuration: 0
+        chargeDuration: 3
+        pulseDuration: 1.2
+        splashDamageFraction: 0.12
+        runeDamage: 24
+        maxRuneStacks: 3
         card: 2
         price: 10
         affinityRequired: 0
         damage: 10
         blessingDamage: 0
         interval: 0.4
-        range: 2
         blessingRange: 3.5
+        range: 2
+        minimumRange: 0
+        upgrades:
+        - name: Empower
+          damageBonus: 0.1
+          attackSpeedBonus: 0.1
         evolution: 0
         sourceKind: 5
         sourceLevel: 1
@@ -1522,6 +1681,11 @@ MonoBehaviour:
         splashRadius: 1.15
         slowMultiplier: 1
         slowDuration: 0
+        chargeDuration: 3.5
+        pulseDuration: 1.2
+        splashDamageFraction: 0.12
+        runeDamage: 24
+        maxRuneStacks: 3
         card: 3
         price: 10
         affinityRequired: 0
@@ -1540,7 +1704,8 @@ MonoBehaviour:
         sourceLevel: 1
       - id: sporeborn
         name: Sporeborn
-        description: Poisons one enemy, favouring targets that aren't poisoned.
+        description: Fires poisonous spores only at enemies without poison. Waits
+          until a fresh target is available.
         prefabResource: Towers/SporebornTower
         kind: 24
         trait: 3
@@ -1549,6 +1714,11 @@ MonoBehaviour:
         splashRadius: 1.1
         slowMultiplier: 1
         slowDuration: 0
+        chargeDuration: 3.5
+        pulseDuration: 1.2
+        splashDamageFraction: 0.12
+        runeDamage: 24
+        maxRuneStacks: 3
         card: 25
         price: 12
         affinityRequired: 0
@@ -1567,8 +1737,8 @@ MonoBehaviour:
         sourceLevel: 1
       - id: sunspire_beacon
         name: Sunspire Beacon
-        description: Lights a crowded hex, damaging enemies and making them take more damage.
-          damage and 40% more damage from towers.
+        description: Lights a crowded hex, damaging enemies and making them take
+          more damage.
         prefabResource: Towers/Justicars/SunspireBeacon
         kind: 25
         trait: 0
@@ -1577,6 +1747,11 @@ MonoBehaviour:
         splashRadius: 1.2
         slowMultiplier: 1
         slowDuration: 0
+        chargeDuration: 3.5
+        pulseDuration: 1.2
+        splashDamageFraction: 0.12
+        runeDamage: 24
+        maxRuneStacks: 3
         card: 26
         price: 16
         affinityRequired: 10
@@ -1604,14 +1779,24 @@ MonoBehaviour:
         splashRadius: 1.15
         slowMultiplier: 1
         slowDuration: 0
+        chargeDuration: 3.5
+        pulseDuration: 1.2
+        splashDamageFraction: 0.12
+        runeDamage: 24
+        maxRuneStacks: 3
         card: 27
         price: 18
         affinityRequired: 20
         damage: 0
         blessingDamage: 0
         interval: 2.5
-        range: 0
         blessingRange: 0
+        range: 0
+        minimumRange: 0
+        upgrades:
+        - name: Empower
+          damageBonus: 0.1
+          attackSpeedBonus: 0.1
         evolution: 0
         sourceKind: 5
         sourceLevel: 1
@@ -1626,14 +1811,24 @@ MonoBehaviour:
         splashRadius: 1.15
         slowMultiplier: 1
         slowDuration: 0
+        chargeDuration: 3.5
+        pulseDuration: 1.2
+        splashDamageFraction: 0.12
+        runeDamage: 24
+        maxRuneStacks: 3
         card: 28
         price: 16
         affinityRequired: 10
         damage: 28
         blessingDamage: 0
         interval: 1.5
-        range: 2
         blessingRange: 3.5
+        range: 2
+        minimumRange: 0
+        upgrades:
+        - name: Empower
+          damageBonus: 0.1
+          attackSpeedBonus: 0.1
         evolution: 0
         sourceKind: 5
         sourceLevel: 1
@@ -1648,66 +1843,96 @@ MonoBehaviour:
         splashRadius: 1.15
         slowMultiplier: 1
         slowDuration: 0
+        chargeDuration: 3.5
+        pulseDuration: 1.2
+        splashDamageFraction: 0.12
+        runeDamage: 24
+        maxRuneStacks: 3
         card: 29
         price: 18
         affinityRequired: 20
         damage: 14
         blessingDamage: 0
         interval: 0.65
-        range: 2
         blessingRange: 3.5
+        range: 2
+        minimumRange: 0
+        upgrades:
+        - name: Empower
+          damageBonus: 0.1
+          attackSpeedBonus: 0.1
         evolution: 0
         sourceKind: 5
         sourceLevel: 1
       - id: spiral_totem
         name: Spiral Totem
-        description: Fires poisonous spores at individual enemies.
+        description: Poisons and slows one enemy by 20% for 2 seconds. Only targets
+          enemies without slow; slows do not stack.
         prefabResource: Towers/Sporeborn/SpiralTotem
         kind: 29
         trait: 3
         tier: 2
         attack: 0
         splashRadius: 1.3
-        slowMultiplier: 1
-        slowDuration: 0
+        slowMultiplier: 0.8
+        slowDuration: 2
+        chargeDuration: 3.5
+        pulseDuration: 1.2
+        splashDamageFraction: 0.12
+        runeDamage: 24
+        maxRuneStacks: 3
         card: 30
         price: 16
         affinityRequired: 10
         damage: 12
         blessingDamage: 0
-        interval: 1.8
-        range: 2
+        interval: 0.6
         blessingRange: 3.5
+        range: 2
+        minimumRange: 0
+        upgrades:
+        - name: Empower
+          damageBonus: 0.1
+          attackSpeedBonus: 0.1
         evolution: 0
         sourceKind: 5
         sourceLevel: 1
       - id: spore_mortar
         name: Spore Mortar
-        description: Lobs a heavy poisonous spore at one enemy.
+        description: Lobs spores only at unpoisoned targets, damaging and poisoning
+          all enemies in the blast.
         prefabResource: Towers/Sporeborn/SporeMortar
         kind: 30
         trait: 3
         tier: 3
-        attack: 0
+        attack: 2
         splashRadius: 1.5
         slowMultiplier: 1
         slowDuration: 0
+        chargeDuration: 3.5
+        pulseDuration: 1.2
+        splashDamageFraction: 0.12
+        runeDamage: 24
+        maxRuneStacks: 3
         card: 31
         price: 18
         affinityRequired: 20
         damage: 18
         blessingDamage: 0
         interval: 2.1
+        blessingRange: 3.5
         range: 2
         minimumRange: 0
-        blessingRange: 3.5
+        upgrades:
+        - name: Empower
+          damageBonus: 0.1
+          attackSpeedBonus: 0.1
         evolution: 0
         sourceKind: 5
         sourceLevel: 1
       - id: scrapling_boltwatch
         name: Scrapling Boltwatch
-        description: Fires heavy scrap bolts at a single enemy.
-          creatures.
+        description: Fires heavy scrap bolts at a single enemy. creatures.
         prefabResource: Towers/Scraplings/Boltwatch
         kind: 31
         trait: 4
@@ -1716,6 +1941,11 @@ MonoBehaviour:
         splashRadius: 1.15
         slowMultiplier: 1
         slowDuration: 0
+        chargeDuration: 3.5
+        pulseDuration: 1.2
+        splashDamageFraction: 0.12
+        runeDamage: 24
+        maxRuneStacks: 3
         card: 37
         price: 10
         affinityRequired: 0
@@ -1743,15 +1973,24 @@ MonoBehaviour:
         splashRadius: 1.3
         slowMultiplier: 1
         slowDuration: 0
+        chargeDuration: 3.5
+        pulseDuration: 1.2
+        splashDamageFraction: 0.12
+        runeDamage: 24
+        maxRuneStacks: 3
         card: 39
         price: 16
         affinityRequired: 10
         damage: 32
         blessingDamage: 0
         interval: 2.3
+        blessingRange: 3.5
         range: 3
         minimumRange: 1
-        blessingRange: 3.5
+        upgrades:
+        - name: Empower
+          damageBonus: 0.1
+          attackSpeedBonus: 0.1
         evolution: 0
         sourceKind: 5
         sourceLevel: 1
@@ -1766,6 +2005,11 @@ MonoBehaviour:
         splashRadius: 1.15
         slowMultiplier: 1
         slowDuration: 0
+        chargeDuration: 3.5
+        pulseDuration: 1.2
+        splashDamageFraction: 0.12
+        runeDamage: 24
+        maxRuneStacks: 3
         card: 40
         price: 18
         affinityRequired: 20
@@ -1784,7 +2028,8 @@ MonoBehaviour:
         sourceLevel: 1
       - id: arcane_burst
         name: Arcane Burst
-        description: Charges a powerful magic orb, with a small blast around its target.
+        description: Charges a powerful magic orb, with a small blast around its
+          target.
         prefabResource: Towers/Runekeepers/ArcaneBurst
         kind: 18
         trait: 2
@@ -1793,6 +2038,11 @@ MonoBehaviour:
         splashRadius: 1.1
         slowMultiplier: 1
         slowDuration: 0
+        chargeDuration: 3.5
+        pulseDuration: 1.2
+        splashDamageFraction: 0.12
+        runeDamage: 24
+        maxRuneStacks: 3
         card: 19
         price: 16
         affinityRequired: 3
@@ -1802,10 +2052,6 @@ MonoBehaviour:
         blessingRange: 3.5
         range: 3
         minimumRange: 0
-        chargeDuration: 3.5
-        splashDamageFraction: 0.12
-        runeDamage: 24
-        maxRuneStacks: 3
         upgrades:
         - name: Empower
           damageBonus: 0.1
@@ -1824,6 +2070,11 @@ MonoBehaviour:
         splashRadius: 1.15
         slowMultiplier: 1
         slowDuration: 0
+        chargeDuration: 3
+        pulseDuration: 1.2
+        splashDamageFraction: 0.12
+        runeDamage: 24
+        maxRuneStacks: 3
         card: 86
         price: 18
         affinityRequired: 6
@@ -1833,11 +2084,6 @@ MonoBehaviour:
         blessingRange: 3.5
         range: 2
         minimumRange: 0
-        chargeDuration: 3
-        pulseDuration: 1.2
-        splashDamageFraction: 0.12
-        runeDamage: 24
-        maxRuneStacks: 3
         upgrades:
         - name: Empower
           damageBonus: 0.1
@@ -1846,6 +2092,9 @@ MonoBehaviour:
         sourceKind: 5
         sourceLevel: 1
   randomizeSeed: 1
+  networkingMode: 1
+  lockstepBufferSeconds: 0.2
+  lockstepDiagnostics: 0
   journalMap: {fileID: 7861803775183637651, guid: a0f0e779e5772c2409c75f492a1bbaff, type: 3}
   journalLightingProfile: {fileID: 11400000, guid: 6fa375ee2445b57438a63e9a6bce9d45, type: 2}
 --- !u!4 &241498239

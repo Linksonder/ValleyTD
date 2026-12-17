@@ -11,12 +11,23 @@ namespace ValleyTD.Match
     public sealed class MonsterStats
     {
         public int health = 50;
+        public int physicalArmor,magicResistance;
+        public int auraHealAmount;
+        public int projectileShieldRadius;
+        public float speedAuraBonus;
+        public int speedAuraRadius=2;
+        public int sporeShieldAmount,sporeShieldRadius=2;
+        public int deathStunRadius;
+        public int auraHealRadius=2;
+        public bool healsFromSporeborn,packWolf;
         public float speed = .9f;
         public float groundRadius = .10f;
         public int killGold = 1;
         public int leakDamage = 1;
         public float healthGrowthPerWave = .15f;
         public float speedGrowthPerWave = .15f;
+        // Flat defenses may absorb at most 90% of a positive hit, rounded up.
+        public static int ReduceDamage(int damage,int defense)=>damage<=0?0:Math.Max(damage/10+(damage%10>0?1:0),damage-Math.Max(0,defense));
         public MonsterStats Copy() => (MonsterStats)MemberwiseClone();
     }
 
@@ -34,7 +45,7 @@ namespace ValleyTD.Match
     {
         public bool enabled;
         public int price = 3;
-        public int incomeGain;
+        public int incomeGain=1;
         public int tier=1,unlockWave=1;
         public SummonRole role;
         public bool useAttackStats;
@@ -50,6 +61,7 @@ namespace ValleyTD.Match
         public string id = "orc";
         public string displayName = "Orc";
         public CreatureFamily family;
+        public int shopTrait=-1,shopAffinityRequired;
         public string role="Balanced",description="";
         public MonsterStats stats = new MonsterStats();
         public SoloMonsterOffer solo = new SoloMonsterOffer();
@@ -58,6 +70,7 @@ namespace ValleyTD.Match
 
         public IEnumerable<string> ValidationErrors()
         {
+            if(shopTrait< -1||shopTrait>=TowerStats.TraitCount||shopAffinityRequired<0)yield return "Invalid shop affinity requirement.";
             if (string.IsNullOrEmpty(id) || id.Length>64 || !Regex.IsMatch(id, "\\A[a-z][a-z0-9_-]*\\z"))
                 yield return "ID must start with a lowercase letter and contain only a-z, 0-9, _ or -.";
             if (string.IsNullOrWhiteSpace(displayName)) yield return "Display name is required.";
@@ -65,6 +78,13 @@ namespace ValleyTD.Match
             else
             {
                 if (stats.health < 1) yield return "Health must be positive.";
+                if(stats.projectileShieldRadius<0)yield return "Invalid projectile shield radius.";
+                if(!Finite(stats.speedAuraBonus)||stats.speedAuraBonus<0||stats.speedAuraRadius<1)yield return "Invalid movement aura.";
+                if(stats.sporeShieldAmount<0||stats.sporeShieldRadius<1)yield return "Invalid spore shield.";
+                if(stats.deathStunRadius<0)yield return "Invalid death stun radius.";
+                if(stats.auraHealAmount<0||!Finite(stats.auraHealRadius)||stats.auraHealRadius<=0)yield return "Invalid healing aura.";
+                if (stats.magicResistance < 0) yield return "Magic resistance must be nonnegative.";
+                if (stats.physicalArmor < 0) yield return "Physical armor must be nonnegative.";
                 if (!Finite(stats.speed) || stats.speed <= 0) yield return "Speed must be finite and positive.";
                 if (!Finite(stats.groundRadius) || stats.groundRadius < .05f || stats.groundRadius > .3f) yield return "Ground radius must be between 0.05 and 0.3.";
                 if (stats.killGold < 0 || stats.leakDamage < 0) yield return "Kill gold and leak damage must be nonnegative.";
@@ -87,7 +107,7 @@ namespace ValleyTD.Match
         private static bool Finite(float value) => !float.IsNaN(value) && !float.IsInfinity(value);
         public MonsterDefinition Copy()
         {
-            return new MonsterDefinition { id = id, displayName = displayName, family=family,role=role,description=description,stats = stats?.Copy(),
+            return new MonsterDefinition { id = id, displayName = displayName, family=family,shopTrait=shopTrait,shopAffinityRequired=shopAffinityRequired,role=role,description=description,stats = stats?.Copy(),
                 solo = solo?.Copy(), multiplayer = multiplayer?.Copy(),wave=wave?.Copy() };
         }
     }

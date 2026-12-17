@@ -1,0 +1,104 @@
+{
+  "schemaVersion": 1,
+  "sourceBlend": "Assets/ValleyTD/Shared/Monsters/SporebornForager/Source~/SporebornForager.blend",
+  "sourceSha256": "451f19f23bee86c876840b27a5863a689dba7b33aae7406632dde8a88f202481",
+  "modelSha256": "346eddc20bb70981850688f6126042fa7e7adbc7a02c11ca48fc7e4499cef7ee",
+  "solidPanels": [],
+  "materials": [
+    {
+      "name": "Forager cream",
+      "baseColorLinear": [
+        0.949999988079071,
+        0.6299999952316284,
+        0.23999999463558197,
+        1.0
+      ],
+      "metallic": 0.0,
+      "roughness": 0.6499999761581421,
+      "alpha": 1.0,
+      "emissionLinear": [
+        0.0,
+        0.0,
+        0.0,
+        1
+      ],
+      "doubleSided": true
+    },
+    {
+      "name": "Forager eyes",
+      "baseColorLinear": [
+        1.0,
+        0.7799999713897705,
+        0.014999999664723873,
+        1.0
+      ],
+      "metallic": 0.0,
+      "roughness": 0.6499999761581421,
+      "alpha": 1.0,
+      "emissionLinear": [
+        0.6000000238418579,
+        0.4680000014305108,
+        0.009000000156462185,
+        1
+      ],
+      "doubleSided": true
+    },
+    {
+      "name": "Forager leaves",
+      "baseColorLinear": [
+        0.30000001192092896,
+        0.4300000071525574,
+        0.014999999664723873,
+        1.0
+      ],
+      "metallic": 0.0,
+      "roughness": 0.6499999761581421,
+      "alpha": 1.0,
+      "emissionLinear": [
+        0.0,
+        0.0,
+        0.0,
+        1
+      ],
+      "doubleSided": true
+    },
+    {
+      "name": "Forager purple cap",
+      "baseColorLinear": [
+        0.46000000834465027,
+        0.03500000014901161,
+        0.2800000011920929,
+        1.0
+      ],
+      "metallic": 0.0,
+      "roughness": 0.6499999761581421,
+      "alpha": 1.0,
+      "emissionLinear": [
+        0.0,
+        0.0,
+        0.0,
+        1
+      ],
+      "doubleSided": true
+    },
+    {
+      "name": "Soldier leather",
+      "baseColorLinear": [
+        0.11999999731779099,
+        0.06499999761581421,
+        0.03999999910593033,
+        1.0
+      ],
+      "metallic": 0.0,
+      "roughness": 0.6499999761581421,
+      "alpha": 1.0,
+      "emissionLinear": [
+        0.0,
+        0.0,
+        0.0,
+        1
+      ],
+      "doubleSided": true
+    }
+  ]
+}

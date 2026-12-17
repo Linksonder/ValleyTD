@@ -159,7 +159,7 @@ public sealed partial class TowerShop
             var d=rules.definitions.FirstOrDefault(x=>x.id==applied[i]);if(d==null)continue;
             var chip=Panel(d.name,upgradeBody,new Color(.12f,.1f,.08f));
             Layout(chip,new Vector2(0,1),new Vector2(0,1),new Vector2(10+i%6*90,-90-i/6*90),new Vector2(90+i%6*90,-10-i/6*90));
-            var icon=HudIcon.Add(chip,HudIconKind.Crystal,TowerPresentation.TraitColour(d.shardTraits[0]),12);
+            var icon=TowerPresentation.UpgradeGraphic(chip,d,TowerPresentation.TraitColour(d.shardTraits[0]),12,HudIconKind.Crystal);
             chip.gameObject.AddComponent<TowerHover>().Content=()=>d.name+"\n"+d.description;
         }
     }

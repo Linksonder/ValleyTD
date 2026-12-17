@@ -15,7 +15,7 @@ MonoBehaviour:
   definition:
     id: sporeborn
     name: Sporeborn
-    description: Poisons one enemy, favouring targets that aren't poisoned.
+    description: Fires poisonous spores only at enemies without poison. Waits until a fresh target is available.
     prefabResource: Towers/SporebornTower
     kind: 24
     trait: 3

@@ -17,7 +17,7 @@ MonoBehaviour:
     displayName: Alien Grunt
     family: 0
     role: Normal - Level 3
-    description: "Level 3 normal summon. Unlocks at wave 5. Attack only, no income gain. Purchases scale with the current wave."
+    description: "Level 3 normal summon. Unlocks at wave 5. Purchases scale with the current wave."
     stats:
       health: 130
       speed: 0.95
@@ -33,7 +33,7 @@ MonoBehaviour:
     multiplayer:
       enabled: 1
       price: 200
-      incomeGain: 0
+      incomeGain: 1
       tier: 3
       role: 0
       unlockWave: 5

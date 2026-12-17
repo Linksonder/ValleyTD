@@ -17,7 +17,7 @@ MonoBehaviour:
     displayName: Werewolf
     family: 0
     role: Fast - Level 4
-    description: "Level 4 fast summon. Unlocks at wave 7. Attack only, no income gain. Purchases scale with the current wave."
+    description: "Level 4 fast summon. Unlocks at wave 7. Purchases scale with the current wave."
     stats:
       health: 180
       speed: 1.5
@@ -33,7 +33,7 @@ MonoBehaviour:
     multiplayer:
       enabled: 1
       price: 3000
-      incomeGain: 0
+      incomeGain: 1
       tier: 4
       role: 1
       unlockWave: 7

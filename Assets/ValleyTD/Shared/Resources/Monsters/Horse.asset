@@ -17,7 +17,7 @@ MonoBehaviour:
     displayName: Horse
     family: 1
     role: Normal - Level 4
-    description: "Level 4 normal summon. Unlocks at wave 7. Attack only, no income gain. Purchases scale with the current wave."
+    description: "Level 4 normal summon. Unlocks at wave 7. Purchases scale with the current wave."
     stats:
       health: 180
       speed: 1.1
@@ -33,7 +33,7 @@ MonoBehaviour:
     multiplayer:
       enabled: 1
       price: 2000
-      incomeGain: 0
+      incomeGain: 1
       tier: 4
       role: 0
       unlockWave: 7

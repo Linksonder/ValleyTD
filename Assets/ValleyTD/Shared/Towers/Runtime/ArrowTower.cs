@@ -39,6 +39,7 @@ public sealed class ArrowTower : MonoBehaviour
 
     private void Update()
     {
+        if(buffs!=null&&buffs.IsStunned){nextShot=Time.time;return;}
         bool weaver=Definition?.attack==ValleyTD.Match.TowerAttack.RunePulse;
         if(weaver)UpdateRuneWaves(Time.deltaTime);
         bool arcane=weaver||Definition?.kind==ValleyTD.Match.TowerKind.ArcaneBurst;

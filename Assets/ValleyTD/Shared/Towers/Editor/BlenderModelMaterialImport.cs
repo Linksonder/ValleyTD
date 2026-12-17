@@ -6,6 +6,11 @@ using UnityEngine;
 /// <summary>Opt-in import of Blender-authored Principled values, without palette substitutions.</summary>
 public sealed class BlenderModelMaterialImport : AssetPostprocessor
 {
+    static void OnPostprocessAllAssets(string[] imported,string[] deleted,string[] moved,string[] movedFrom)
+    {
+        if(Array.Exists(imported,p=>p.StartsWith("Assets/ValleyTD/Shared/Monsters/",StringComparison.Ordinal)&&(p.EndsWith("/JusticarSoldier.fbx",StringComparison.Ordinal)||p.EndsWith("/JusticarPaladin.fbx",StringComparison.Ordinal)||p.EndsWith("/JusticarKnight.fbx",StringComparison.Ordinal)||p.EndsWith("/RunekeeperMage.fbx",StringComparison.Ordinal)||p.EndsWith("/ScraplingRunner.fbx",StringComparison.Ordinal)||p.EndsWith("/ScraplingBomber.fbx",StringComparison.Ordinal)||p.EndsWith("/SporebornForager.fbx",StringComparison.Ordinal)||p.EndsWith("/SporebornWizard.fbx",StringComparison.Ordinal)||p.EndsWith("/WildfangWolf.fbx",StringComparison.Ordinal)||p.EndsWith("/WildfangBear.fbx",StringComparison.Ordinal)||p.EndsWith("/RunekeeperGuardian.fbx",StringComparison.Ordinal))))
+            EditorApplication.delayCall+=CreatureCatalogBuilder.InstallJusticarSoldier;
+    }
 #pragma warning disable 0649 // These fields are populated by JsonUtility from the Blender export.
     [Serializable] sealed class Manifest
     {

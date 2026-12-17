@@ -156,9 +156,10 @@ namespace ValleyTD.Match
             var cells=HexPieceCells(variant,anchor);
             if(cells.Length==0||cells.Any(c=>c<0||Towers[c]||Definition.Cells[c].river||c==SpawnCell||c==GoalCell||(!Definition.FixedPortalRoute&&Definition.Portals.Contains(c))||!Mathf.Approximately(Heights[c],1)))return false;
             if(Minions.Any(m=>m.hp>0&&cells.Any(c=>m.cell==c||TouchesHex(m.position,c,m.groundRadius))))return false;
+            var originalHeights=cells.Select(c=>Heights[c]).ToArray();
             foreach(int c in cells)Heights[c]+=RaiseHeightIncrement;
             try{var flow=Flow(-1);return flow[SpawnCell]>=0&&(Definition.FixedPortalRoute||Definition.Portals.All(p=>flow[p]>=0))&&Minions.All(m=>m.hp<=0||flow[m.cell]>=0);}
-            finally{foreach(int c in cells)Heights[c]-=RaiseHeightIncrement;}
+            finally{for(int i=0;i<cells.Length;i++)Heights[cells[i]]=originalHeights[i];}
         }
         public bool PlaceHexPiece(int anchor)
         {
@@ -286,6 +287,7 @@ namespace ValleyTD.Match
         public int[] PreviewRouteAfter(int[] blocked)
         {
             if(blocked==null||blocked.Any(c=>c<0||c>=Heights.Length))return Array.Empty<int>();
+            var originalHeights=blocked.Select(c=>Heights[c]).ToArray();
             foreach(int cell in blocked)Heights[cell]+=RaiseHeightIncrement;
             try
             {
@@ -293,7 +295,7 @@ namespace ValleyTD.Match
                 while(current!=GoalCell&&path.Count<Heights.Length){path.Add(current);current=Definition.Neighbours[current].Where(n=>flow[n]>=0&&flow[n]<flow[current]).OrderBy(n=>flow[n]).ThenBy(n=>CrowdHash(n)).DefaultIfEmpty(-1).First();if(current<0)return Array.Empty<int>();}
                 path.Add(GoalCell);return path.ToArray();
             }
-            finally{foreach(int cell in blocked)Heights[cell]-=RaiseHeightIncrement;}
+            finally{for(int i=0;i<blocked.Length;i++)Heights[blocked[i]]=originalHeights[i];}
         }
     }
 }

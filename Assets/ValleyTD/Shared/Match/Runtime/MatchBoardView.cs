@@ -17,6 +17,10 @@ public sealed class MatchBoardView : MonoBehaviour
     private MatchHud hud;
     private MapCameraController.ViewState[] cameraViews;
     private int viewed=-1,requestedSequence,shopSequence;
+    private const float RemotePlaybackDelay=.2f;
+    private readonly System.Collections.Generic.List<(BoardSnapshot state,float received)> remoteFrames=new System.Collections.Generic.List<(BoardSnapshot,float)>();
+    private BoardSnapshot playbackFrom,playbackTo;
+    private float playbackBlend;
     private bool mixedTypesReported,wasEliminated;
     private bool presentationActive=true;
     private double boardRequestedAt;
@@ -40,6 +44,9 @@ public sealed class MatchBoardView : MonoBehaviour
         if(!CanUseOffense)return false;
         IsOffense=true;return SelectBoard(runtime.Session.PlayerCount==1?runtime.Session.LocalBoard:runtime.Summary.players[runtime.Session.LocalBoard].target);
     }
+    public int ZoomLevel=>pan!=null?pan.ZoomLevel:1;
+    public bool HasZoomLevels=>pan!=null&&pan.UsesThreeLevelZoom;
+    public void SetZoomLevel(int level)=>pan.SetZoomLevel(level);
     public bool ShowDefense(){IsOffense=false;return SelectBoard(runtime.Session.LocalBoard);}
     public HexMap ViewedMap=>map;
     public bool IsReady { get; private set; }
@@ -53,9 +60,9 @@ public sealed class MatchBoardView : MonoBehaviour
         shop=scene.GetRootGameObjects().SelectMany(r=>r.GetComponentsInChildren<TowerShop>()).First();
         camera=scene.GetRootGameObjects().SelectMany(r=>r.GetComponentsInChildren<Camera>()).First(c=>c.CompareTag("MainCamera"));pan=camera.GetComponent<MapCameraController>();
         if(pan==null)pan=camera.gameObject.AddComponent<MapCameraController>();
-        pan.SetMap(map);pan.EnableMatchControls();
+        pan.SetMap(map);pan.EnableMatchControls();pan.ScrollZoomEnabled=false;
         cameraViews=Enumerable.Repeat(pan.CaptureView(),runtime.Session.PlayerCount).ToArray();viewed=runtime.Session.LocalBoard;
-        visual=new BoardVisual(map,shop.ArrowTowerPrefab,scene);hud=gameObject.AddComponent<MatchHud>();hud.Initialize(runtime,this);visual.GoldEarned=(position,amount)=>{if(viewed==runtime.Session.LocalBoard)hud.ShowKillGold(position,amount,camera);};
+        visual=new BoardVisual(map,shop.ArrowTowerPrefab,scene);hud=gameObject.AddComponent<MatchHud>();hud.Initialize(runtime,this);visual.GoldEarned=(position,amount,bossReward)=>{if(viewed==runtime.Session.LocalBoard)hud.ShowKillGold(position,amount,camera,bossReward);};
         if(map.TryGetComponent<SixPortalMap>(out var portals))map.gameObject.AddComponent<SixPortalPresentation>().Initialize(runtime,this,portals,camera);
     }
     private void Update()
@@ -87,13 +94,14 @@ public sealed class MatchBoardView : MonoBehaviour
         bool overview=WorldOverview||map.GetComponent<SixPortalMap>()!=null&&pan.ZoomLevel==2;
         visual.SetVisible(!overview||WorldOverview);
         visual.SetActorsVisible((!overview||WorldOverview)&&!WorldOverview);
-        if(!WorldOverview)visual.Update(runtime.CombatPaused?0:Time.unscaledDeltaTime*runtime.SimulationSpeed,camera);
+        if(!WorldOverview)visual.Update(runtime.CombatPaused?0:Time.unscaledDeltaTime*runtime.SimulationSpeed,camera,playbackFrom,playbackTo,playbackBlend);
         LastViewMilliseconds=(System.Diagnostics.Stopwatch.GetTimestamp()-started)*1000.0/System.Diagnostics.Stopwatch.Frequency;
         bool readOnly=overview||SendingPanelOpen||IsOffense||!IsReady||viewed!=runtime.Session.LocalBoard||runtime.Session.State.players[runtime.Session.LocalBoard].bot||runtime.Summary!=null&&(runtime.Summary.finished||runtime.Summary.players[runtime.Session.LocalBoard].eliminated);
         if(shop.IsSpectating!=readOnly)shop.SetSpectating(readOnly);
     }
     private void ApplyCurrent()
     {
+        playbackFrom=playbackTo=null;
         bool measure=measureBoard;
         double started=measure?Time.realtimeSinceStartupAsDouble:0,visualMs=0,waitMs=measure?(started-boardRequestedAt)*1000:0;
         if(runtime.OwnsBoard(viewed))
@@ -108,7 +116,15 @@ public sealed class MatchBoardView : MonoBehaviour
         var snapshot=runtime.GetBoard(viewed);IsReady=snapshot!=null;
         if(IsReady)
         {
-            visual.Apply(snapshot,runtime.Engine!=null?runtime.Engine.Rules.tickSeconds:.2f*runtime.SimulationSpeed);
+            if(remoteFrames.Count==0||remoteFrames[remoteFrames.Count-1].state.sequence!=snapshot.sequence)
+                remoteFrames.Add((snapshot,Time.unscaledTime));
+            float playbackTime=Time.unscaledTime-RemotePlaybackDelay;
+            while(remoteFrames.Count>1&&remoteFrames[1].received<=playbackTime)remoteFrames.RemoveAt(0);
+            while(remoteFrames.Count>8)remoteFrames.RemoveAt(0);
+            var from=remoteFrames[0];var to=remoteFrames.Count>1?remoteFrames[1]:from;
+            playbackFrom=from.state;playbackTo=to.state;
+            playbackBlend=to.received>from.received?Mathf.Clamp01((playbackTime-from.received)/(to.received-from.received)):0;
+            visual.Apply(playbackFrom,runtime.Engine!=null?runtime.Engine.Rules.tickSeconds:.2f*runtime.SimulationSpeed);
             if(measure)visualMs=(Time.realtimeSinceStartupAsDouble-started)*1000;
             if(viewed==runtime.Session.LocalBoard&&snapshot.sequence!=shopSequence){shopSequence=snapshot.sequence;shop.ApplyMatchState(snapshot);}
             if(measure)LogBoardTiming(started,waitMs,visualMs);
@@ -125,6 +141,7 @@ public sealed class MatchBoardView : MonoBehaviour
         if(player<0||player>=runtime.Session.PlayerCount||runtime.Session.Phase!=MatchSession.SessionPhase.Playing)return false;
         measureBoard=true;boardRequestedAt=Time.realtimeSinceStartupAsDouble;
         if(viewed>=0)cameraViews[viewed]=pan.CaptureView();
+        remoteFrames.Clear();playbackFrom=playbackTo=null;
         viewed=player;requestedSequence=runtime.Summary?.sequence??0;runtime.Watch(player);
         if(map.GetComponent<SixPortalMap>()==null&&map.GetComponent<V2DetailScene>()==null)pan.RestoreView(cameraViews[player]);
         else if(pan.ZoomLevel==2)pan.SetZoomLevel(1);

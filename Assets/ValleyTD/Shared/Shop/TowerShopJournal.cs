@@ -66,12 +66,38 @@ public sealed partial class TowerShop
         Layout(label.rectTransform,Vector2.zero,Vector2.one,Vector2.zero,Vector2.zero);
         button.gameObject.AddComponent<TowerHover>().Content=()=>"Browse tower traits, affinity milestones and upgrades.";
     }
+    private RectTransform journalMonsterInfo;
+    private void HideJournalMonsterInfo(){if(journalMonsterInfo!=null)journalMonsterInfo.gameObject.SetActive(false);}
+    private void ShowJournalMonsterInfo(MonsterDefinition unit)
+    {
+        HideTraitTowerHover();
+        if(journalMonsterInfo!=null){journalMonsterInfo.gameObject.SetActive(false);Destroy(journalMonsterInfo.gameObject);}
+        var summary=match?.Summary;
+        journalMonsterInfo=MatchHud.CreateMonsterInfo(uiRoot.transform,unit,!menuJournalMode&&match!=null&&match.Session.PlayerCount==1,
+            summary?.summonHealthScale??1,summary?.summonSpeedScale??1);
+        journalMonsterInfo.SetAsLastSibling();
+    }
+    private bool JournalUnitAtMilestone(Transform band,int affinity)
+    {
+        var catalog=Resources.Load<ValleyTD.Monsters.MonsterCatalogAsset>("Monsters/MonsterCatalog");
+        var unit=catalog?.Entries.Where(a=>a!=null).Select(a=>a.CreateDefinition()).FirstOrDefault(d=>d.shopTrait==treeTrait&&d.shopAffinityRequired==affinity);
+        if(unit==null)return false;
+        var portrait=HoverFrame("Unit portrait",band);portrait.GetComponent<TowerBuyFrame>().raycastTarget=true;
+        Layout(portrait,new Vector2(0,1),new Vector2(0,1),new Vector2(282,-160),new Vector2(400,-12));
+        var image=HudIcon.Portrait(portrait,ValleyTD.Monsters.MonsterPresentation.Icon(unit.id),5);
+        Layout(image.rectTransform,Vector2.zero,Vector2.one,new Vector2(6,32),new Vector2(-6,-6));
+        var name=Label("Tower name",portrait,14,TextAnchor.MiddleCenter);name.text=unit.displayName;
+        Layout(name.rectTransform,Vector2.zero,new Vector2(1,0),new Vector2(4,4),new Vector2(-4,35));
+        var hover=portrait.gameObject.AddComponent<TowerHover>();hover.CustomPopup=true;
+        hover.HoverStarted=()=>ShowJournalMonsterInfo(unit);hover.HoverEnded=HideJournalMonsterInfo;
+        return true;
+    }
     private void ExtendJournal(RectTransform panel)
     {
         JournalNavigation(panel);
         if(menuJournalMode)
             foreach(var milestone in traitMilestones)milestone.label.text="Affinity "+milestone.affinity;
-        treeLegend.text="Tower traits and upgrades - Hover portraits for details - Scroll to browse";
+        treeLegend.gameObject.SetActive(false);
         ApplyJournalTheme(panel);
     }
 }

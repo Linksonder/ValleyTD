@@ -35,8 +35,16 @@ public sealed class MapCameraController : MonoBehaviour
     private float worldSize;
     private Vector3 worldFocus;
     private System.Action<int> leaveWorld;
-    public void ShowWorld(float size,Vector3 focus,System.Action<int> leave)
+    private System.Func<Vector2,Vector3?> worldScrollTarget;
+    private System.Action enterScrollTarget;
+    private float zoomVelocity;
+    private bool centreWhileZoomingOut;
+    private Vector3 zoomOutStartFocus;
+    private float zoomOutStartSize;
+    public void ShowWorld(float size,Vector3 focus,System.Action<int> leave,System.Func<Vector2,Vector3?> scrollTarget=null,System.Action enterTarget=null)
     {
+        worldScrollTarget=scrollTarget;enterScrollTarget=enterTarget;
+        centreWhileZoomingOut=false;
         worldZoom=true;worldSize=size;worldFocus=focus;leaveWorld=leave;SetZoomLevel(2);
     }
     public void LeaveWorld(){worldZoom=false;zoomLevel=1;}
@@ -49,7 +57,7 @@ public sealed class MapCameraController : MonoBehaviour
     public bool UsesSceneZoom=>sceneZoomMode;
     public void ConfigureSceneZoom(float closeSize,float boardSize,Vector3 focus,System.Action overview,int level=0)
     {
-        sceneZoomMode=threeLevelZoom=true;sceneCloseSize=closeSize;sceneBoardSize=boardSize;boardFocus=focus;sceneOverview=overview;
+        ScrollZoomEnabled=true;sceneZoomMode=threeLevelZoom=true;sceneCloseSize=closeSize;sceneBoardSize=boardSize;boardFocus=focus;sceneOverview=overview;
         if(view==null)view=GetComponent<Camera>();
         if(view.orthographic)
         {
@@ -60,8 +68,10 @@ public sealed class MapCameraController : MonoBehaviour
     }
     private int zoomLevel=1;
     private float nextZoomStep;
+    private float boardBoundaryReached=-1f;
     private Vector3 boardFocus,ringFocus,presetFocus;
     public int ZoomLevel=>zoomLevel;
+    public bool ScrollZoomEnabled {get;set;}=true;
     public bool UsesThreeLevelZoom=>threeLevelZoom;
     public void ConfigureThreeLevelZoom(Vector3 boardCentre,Vector3 ringCentre)
     {
@@ -85,7 +95,7 @@ public sealed class MapCameraController : MonoBehaviour
                 zoomLevel=2;SetSceneProjection(false);targetZoom=worldSize/initialSize;presetFocus=worldFocus;presetFocusMoving=true;zoomAtPointer=false;return;
             }
             if(worldZoom){worldZoom=false;leaveWorld?.Invoke(level);}
-            zoomLevel=Mathf.Clamp(level,0,1);SetSceneProjection(zoomLevel==0&&perspectiveAtCloseZoom);targetZoom=(zoomLevel==0?sceneCloseSize:sceneBoardSize)/initialSize;
+            zoomLevel=1;SetSceneProjection(false);targetZoom=sceneCloseSize/initialSize;boardBoundaryReached=-1f;
             presetFocus=boardFocus-(zoomLevel==1?Vector3.ProjectOnPlane(transform.forward,Vector3.up).normalized*4f:Vector3.zero);presetFocusMoving=true;zoomAtPointer=false;return;
         }
         zoomLevel=Mathf.Clamp(level,0,2);
@@ -93,6 +103,47 @@ public sealed class MapCameraController : MonoBehaviour
         presetFocus=zoomLevel==2?ringFocus:boardFocus-(zoomLevel==1?Vector3.ProjectOnPlane(transform.forward,Vector3.up).normalized*4f:Vector3.zero);presetFocusMoving=true;zoomAtPointer=false;
     }
 
+    private void ScrollScene(float scroll,Vector2 pointer)
+    {
+        float boundary=sceneBoardSize/initialSize;
+        float factor=Mathf.Exp(-Mathf.Clamp(scroll,-4f,4f)*zoomPerNotch*1.5f);
+        if(worldZoom)
+        {
+            Vector3? focus=scroll>0?worldScrollTarget?.Invoke(pointer):null;
+            if(scroll>0&&!focus.HasValue)
+            {
+                targetZoom=Mathf.Max(targetZoom,boundary);return;
+            }
+            if(focus.HasValue){centreWhileZoomingOut=false;presetFocus=focus.Value;presetFocusMoving=true;zoomAtPointer=false;}
+            else if(scroll<0&&!centreWhileZoomingOut)BeginWorldZoomOut();
+            float next=targetZoom*factor;
+            targetZoom=Mathf.Clamp(next,boundary*.9f,worldSize/initialSize);
+            return;
+        }
+        if(scroll<0&&targetZoom>=boundary*.999f)
+        {
+            if(boardBoundaryReached<0)boardBoundaryReached=Time.unscaledTime;
+            if(Time.unscaledTime-boardBoundaryReached>=.25f&&zoom>=boundary*.97f)
+            {
+                var previous=CaptureView();sceneOverview?.Invoke();AnimateFrom(previous);
+                targetZoom=boundary*1.04f;BeginWorldZoomOut();boardBoundaryReached=-1f;
+            }
+            return;
+        }
+        boardBoundaryReached=-1f;
+        targetZoom=Mathf.Clamp(targetZoom*factor,sceneCloseSize/initialSize,boundary);
+        if(targetZoom>=boundary*.999f)boardBoundaryReached=Time.unscaledTime;
+        presetFocusMoving=false;zoomPointer=pointer;zoomAtPointer=true;
+    }
+    private void BeginWorldZoomOut()
+    {
+        var plane=new Plane(Vector3.up,new Vector3(0,mapBounds.center.y,0));
+        var ray=view.ViewportPointToRay(new Vector3(.5f,.5f,0));
+        if(!plane.Raycast(ray,out float distance))return;
+        zoomOutStartFocus=ray.GetPoint(distance);zoomOutStartSize=zoom;
+        centreWhileZoomingOut=true;presetFocus=zoomOutStartFocus;
+        presetFocusMoving=true;zoomAtPointer=false;
+    }
     private void SetSceneProjection(bool perspective)
     {
         if(view==null)view=GetComponent<Camera>();
@@ -139,11 +190,20 @@ public sealed class MapCameraController : MonoBehaviour
         public float zoom;
     }
     public ViewState CaptureView()=>new ViewState{position=transform.position,zoom=zoom};
+    public void FinishZoom()
+    {
+        var plane=new Plane(Vector3.up,new Vector3(0,mapBounds.center.y,0));
+        var ray=view.ViewportPointToRay(new Vector3(.5f,.5f,0));
+        if(plane.Raycast(ray,out float distance))transform.position+=Vector3.ProjectOnPlane(presetFocus-ray.GetPoint(distance),Vector3.up);
+        RestoreView(new ViewState{position=transform.position,zoom=targetZoom});
+        presetFocusMoving=false;zoomVelocity=0;
+    }
     public void RestoreView(ViewState state)
     {
         transform.position=state.position;
         zoom=targetZoom=state.zoom;
         if(view.orthographic)view.orthographicSize=initialSize*zoom;
+        EnsureSceneClipDistance();
         dragging=zoomAtPointer=false;
     }
 
@@ -168,7 +228,7 @@ public sealed class MapCameraController : MonoBehaviour
     private void Update()
     {
         // A disabled Camera can still have an enabled MonoBehaviour (including old map roots).
-        if(view==null||!view.isActiveAndEnabled){dragging=false;return;}
+        if(GameSoundSettings.MenuOpen||view==null||!view.isActiveAndEnabled){dragging=false;return;}
         if (Time.unscaledTime >= nextBoundsRefresh) RefreshBounds();
         if (!Application.isFocused || confineToMap && !hasBounds) { dragging = false; return; }
         Vector2 input = Vector2.zero;
@@ -186,7 +246,13 @@ public sealed class MapCameraController : MonoBehaviour
             middleDown=Mouse.current.middleButton.wasPressedThisFrame;
             middleHeld=Mouse.current.middleButton.isPressed;
         }
-        if(Mouse.current!=null)scroll=Mouse.current.scroll.ReadValue().y/120f;
+        if(Mouse.current!=null)
+        {
+            scroll=Mouse.current.scroll.ReadValue().y;
+            // Current Input System versions normalize wheel input by default.
+            if(InputSystem.settings.scrollDeltaBehavior==InputSettings.ScrollDeltaBehavior.KeepPlatformSpecificInputRange&&
+                (Application.platform==RuntimePlatform.WindowsEditor||Application.platform==RuntimePlatform.WindowsPlayer))scroll/=120f;
+        }
         if(keyboard!=null)resetZoom=keyboard.homeKey.wasPressedThisFrame;
         if (keyboard != null && !typing)
         {
@@ -210,10 +276,12 @@ public sealed class MapCameraController : MonoBehaviour
             (EventSystem.current == null || !EventSystem.current.IsPointerOverGameObject()))
             input += GetEdgeInput(Input.mousePosition, view.pixelRect, edgeSize);
 #endif
+        if(!ScrollZoomEnabled)scroll=0;
         if(resetZoom && !typing){if(threeLevelZoom)SetZoomLevel(2);else{targetZoom=1f;zoomAtPointer=false;}}
         else if(Mathf.Abs(scroll)>.0001f)
         {
-            if(threeLevelZoom)
+        if(sceneZoomMode){ScrollScene(scroll,pointer);}
+            else if(threeLevelZoom)
             {
                 if(Time.unscaledTime>=nextZoomStep){SetZoomLevel(zoomLevel-(scroll>0?1:-1));nextZoomStep=Time.unscaledTime+.16f;}
             }
@@ -223,7 +291,7 @@ public sealed class MapCameraController : MonoBehaviour
                 zoomPointer=pointer;zoomAtPointer=true;
             }
         }
-        if(middleDown&&!overUI&&view.pixelRect.Contains(pointer)&&(!threeLevelZoom||zoomLevel==0))
+        if(middleDown&&!overUI&&view.pixelRect.Contains(pointer)&&(!threeLevelZoom||sceneZoomMode&&!worldZoom||zoomLevel==0))
         {
             dragging=true;previousPointer=pointer;zoomAtPointer=false;
             if(!threeLevelZoom)targetZoom=zoom; // Discrete zoom always finishes at a preset.
@@ -322,7 +390,7 @@ public sealed class MapCameraController : MonoBehaviour
     {
         return Mathf.Clamp(desired,Mathf.Min(current,min),Mathf.Max(current,max));
     }
-    private void ApplyZoom(float dt)
+    private void EnsureSceneClipDistance()
     {
         if(sceneZoomMode&&view.orthographic)
         {
@@ -339,6 +407,17 @@ public sealed class MapCameraController : MonoBehaviour
                 view.farClipPlane=Mathf.Max(view.farClipPlane,safeDistance+span*2f+30f);
             }
         }
+    }
+    private void ApplyZoom(float dt)
+    {
+        EnsureSceneClipDistance();
+        if(worldZoom&&centreWhileZoomingOut)
+        {
+            float progress=Mathf.InverseLerp(zoomOutStartSize,worldSize/initialSize,zoom);
+            // Centre as the view opens, rather than pulling toward the crystal at entry.
+            presetFocus=Vector3.Lerp(zoomOutStartFocus,worldFocus,Mathf.SmoothStep(0f,1f,progress));
+            presetFocusMoving=true;
+        }
         if(threeLevelZoom&&presetFocusMoving)
         {
             var ground=new Plane(Vector3.up,new Vector3(0,mapBounds.center.y,0));
@@ -350,7 +429,7 @@ public sealed class MapCameraController : MonoBehaviour
                 if(delta.sqrMagnitude<.0001f)presetFocusMoving=false;
             }
         }
-        float next=Mathf.Lerp(zoom,targetZoom,1-Mathf.Exp(-(threeLevelZoom?8f:12f)*dt));
+        float next=sceneZoomMode?Mathf.SmoothDamp(zoom,targetZoom,ref zoomVelocity,.16f,Mathf.Infinity,dt):Mathf.Lerp(zoom,targetZoom,1-Mathf.Exp(-(threeLevelZoom?8f:12f)*dt));
         if(Mathf.Abs(next-zoom)<.000001f)return;
         Vector3 anchor=default;
         bool anchored=zoomAtPointer&&TryGroundPoint(zoomPointer,out anchor);
@@ -365,5 +444,10 @@ public sealed class MapCameraController : MonoBehaviour
         }
         zoom=next;
         if(anchored&&TryGroundPoint(zoomPointer,out var after))MoveGround(anchor-after);
+        if(worldZoom&&targetZoom<sceneBoardSize/initialSize&&zoom<=sceneBoardSize/initialSize)
+        {
+            enterScrollTarget?.Invoke();
+            if(!worldZoom)targetZoom=sceneBoardSize/initialSize*.9f;
+        }
     }
 }

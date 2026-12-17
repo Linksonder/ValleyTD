@@ -17,7 +17,7 @@ MonoBehaviour:
     displayName: Skeleton
     family: 0
     role: Normal - Level 2
-    description: "Level 2 normal summon. Unlocks at wave 3. Attack only, no income gain. Purchases scale with the current wave."
+    description: "Level 2 normal summon. Unlocks at wave 3. Purchases scale with the current wave."
     stats:
       health: 60
       speed: 1.15
@@ -33,7 +33,7 @@ MonoBehaviour:
     multiplayer:
       enabled: 1
       price: 20
-      incomeGain: 0
+      incomeGain: 1
       tier: 2
       role: 0
       unlockWave: 3

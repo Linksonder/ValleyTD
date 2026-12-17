@@ -37,10 +37,12 @@ namespace ValleyTD.Match
         public float hexRadiusWorld=1.732f;
         public float baseCriticalChance=.05f,baseCriticalMultiplier=1.5f;
         public float heatCapacity=10,coolingRate=2,heatPerAttack=4;
+        public float overheatCoolingMultiplier=4;
         public float seedCapacity=6,seedGrowthRate=1,seedDamagePerSeed=.25f;
         public bool seedsAreStoredShots=true;
-        [Min(.01f)] public float seedShotIntervalMultiplier=.35f;
-        public float SeedIntervalMultiplier(TowerFormDefinition form)=>seedsAreStoredShots&&form?.trait==3?seedShotIntervalMultiplier:1;
+        [Min(.01f)] public float seedShotIntervalMultiplier=.15f;
+        public float SeedIntervalMultiplier(TowerFormDefinition form)=>seedsAreStoredShots&&form?.trait==3?(form.kind==TowerKind.SporeMortar?1.2f/Mathf.Max(.1f,form.interval):seedShotIntervalMultiplier):1;
+        public float SeedReloadRate(TowerFormDefinition form)=>seedsAreStoredShots&&form?.trait==3?seedGrowthRate/Mathf.Max(.1f,form.interval):seedGrowthRate;
         public float poisonDuration=4,poisonTickInterval=1,poisonDamageFraction=.2f;
         public ShardUpgradeDefinition[] definitions=Defaults();
         public float Modifier(TowerUpgradeState state,UpgradeStat stat)
@@ -67,7 +69,7 @@ namespace ValleyTD.Match
         public void Validate()
         {
             bool Good(float v)=>!float.IsNaN(v)&&!float.IsInfinity(v)&&v>0;
-            if(float.IsNaN(upgradeOfferChance)||upgradeOfferChance<0||upgradeOfferChance>1||!Good(specialWeight)||!Good(legendaryWeight)||!Good(hexRadiusWorld)||!Good(baseCriticalChance)||baseCriticalChance>1||!Good(baseCriticalMultiplier)||secondTowerAffinity<0||thirdTowerAffinity<secondTowerAffinity||upgradeAffinity==null||upgradeAffinity.Length!=4||upgradeAffinity.Any(v=>v<0)||!upgradeAffinity.SequenceEqual(upgradeAffinity.OrderBy(v=>v))||destroyTowerPrice<1||affinityPerShard<0||maxUpgradesPerTower<0||!Good(heatCapacity)||!Good(coolingRate)||!Good(heatPerAttack)||!Good(seedShotIntervalMultiplier)||!Good(seedCapacity)||!Good(seedGrowthRate)||!Good(seedDamagePerSeed)||!Good(poisonDuration)||!Good(poisonTickInterval)||!Good(poisonDamageFraction))throw new ArgumentException("Invalid shard progression/resource settings.");
+            if(float.IsNaN(upgradeOfferChance)||upgradeOfferChance<0||upgradeOfferChance>1||!Good(specialWeight)||!Good(legendaryWeight)||!Good(hexRadiusWorld)||!Good(baseCriticalChance)||baseCriticalChance>1||!Good(baseCriticalMultiplier)||secondTowerAffinity<0||thirdTowerAffinity<secondTowerAffinity||upgradeAffinity==null||upgradeAffinity.Length!=4||upgradeAffinity.Any(v=>v<0)||!upgradeAffinity.SequenceEqual(upgradeAffinity.OrderBy(v=>v))||destroyTowerPrice<1||affinityPerShard<0||maxUpgradesPerTower<0||!Good(heatCapacity)||!Good(coolingRate)||!Good(overheatCoolingMultiplier)||!Good(heatPerAttack)||!Good(seedShotIntervalMultiplier)||!Good(seedCapacity)||!Good(seedGrowthRate)||!Good(seedDamagePerSeed)||!Good(poisonDuration)||!Good(poisonTickInterval)||!Good(poisonDamageFraction))throw new ArgumentException("Invalid shard progression/resource settings.");
             if(definitions==null||definitions.Length>52||definitions.Any(d=>d==null||string.IsNullOrWhiteSpace(d.id)||string.IsNullOrWhiteSpace(d.name)||d.shardTraits==null||d.shardTraits.Length==0||d.shardTraits.Any(t=>!ActiveTrait(t))||!Enum.IsDefined(typeof(UpgradeTier),d.tier)||!Good(d.weight)||d.maxStacks<0||d.goldCost<1||!Good(d.duration)||!Good(d.spreadRadius)||d.spreadTargets<0||d.slotConsumption<0||float.IsNaN(d.maximum)||float.IsInfinity(d.maximum)||d.maximum<0||!Good(d.tickInterval)||d.runeStacks<1||d.runeStacks>32||d.modifiers==null||d.modifiers.Length==0||d.modifiers.Any(m=>m==null||!Enum.IsDefined(typeof(UpgradeStat),m.stat)||float.IsNaN(m.value)||float.IsInfinity(m.value)))||definitions.Select(d=>d.id).Distinct().Count()!=definitions.Length)throw new ArgumentException("Invalid shard upgrade catalogue.");
         }
         public static bool ActiveTrait(int trait)=>trait>=0&&trait<TowerStats.TraitCount;
@@ -104,7 +106,10 @@ namespace ValleyTD.Match
         {
             var list=new System.Collections.Generic.List<ShardUpgradeDefinition>();
             void Add(string id,string name,string text,int trait,UpgradeTier tier,TowerCapability caps,bool live,params UpgradeModifier[] mods)
-            {list.Add(new ShardUpgradeDefinition{id=id,name=name,description=text,shardTraits=new[]{trait},tier=tier,required=caps,functional=live,maxStacks=1,modifiers=mods});}
+            {
+                string folder=trait==0?"Justicars":trait==1?"Wildfang":trait==2?"Runekeepers":trait==3?"Sporeborn":"Scraplings";
+                list.Add(new ShardUpgradeDefinition{id=id,name=name,description=text,iconResource=folder+"/"+folder.ToLowerInvariant()+"_"+id,shardTraits=new[]{trait},tier=tier,required=caps,functional=live,maxStacks=1,modifiers=mods});
+            }
             UpgradeModifier M(UpgradeStat stat,float value)=>new UpgradeModifier{stat=stat,value=value};
             var A=TowerCapability.Attack;var R=TowerCapability.Resource;var E=TowerCapability.Effect;var P=TowerCapability.DamageOverTime;
             var B=UpgradeTier.Basic;var V=UpgradeTier.Advanced;var S=UpgradeTier.Special;var L=UpgradeTier.Mastery;
@@ -115,9 +120,9 @@ namespace ValleyTD.Match
             Add("divine_reach","Divine Reach","+1 attack range.",0,B,A,true,M(UpgradeStat.Range,1));
             Add("holy_mark","Holy Mark","Attacks mark enemies: +5% damage from all sources for 2 seconds.",0,B,A,true,M(UpgradeStat.Mark,.05f));list[list.Count-1].duration=2;list[list.Count-1].grants=TowerCapability.Effect;
             Add("greater_blessing","Greater Blessing","Adjacent towers gain +10% damage and attack speed.",0,V,TowerCapability.None,true,M(UpgradeStat.AuraSpeed,.1f),M(UpgradeStat.AuraDamage,.1f));list[list.Count-1].grants=TowerCapability.Aura;
-            Add("radiant_reach","Radiant Reach","+1 aura radius.",0,V,TowerCapability.Aura,true,M(UpgradeStat.AuraRadius,1));
-            Add("sanctuary","Sanctuary","Incoming buffs are 25% stronger.",0,V,A,true,M(UpgradeStat.IncomingBuff,.25f));
-            Add("judgment","Judgment","Marked enemies take 10% more damage from this tower.",0,V,A,true,M(UpgradeStat.MarkedDamage,.1f));
+            Add("radiant_reach","Radiant Reach","+1 aura radius.",0,V,TowerCapability.Aura,false,M(UpgradeStat.AuraRadius,1));
+            Add("sanctuary","Sanctuary","Incoming buffs are 25% stronger.",0,V,A,false,M(UpgradeStat.IncomingBuff,.25f));
+            Add("judgment","Judgment","Marked enemies take 10% more damage from this tower.",0,V,A,false,M(UpgradeStat.MarkedDamage,.1f));
             Add("divine_socket","Divine Socket","Adds one upgrade slot; consumes no slot.",0,S,TowerCapability.None,true,M(UpgradeStat.Slots,1));list[list.Count-1].slotConsumption=0;
             Add("ascension","Ascension","Adds two upgrade slots; consumes no slot.",0,L,TowerCapability.None,true,M(UpgradeStat.Slots,2));list[list.Count-1].slotConsumption=0;
             Add("frenzy","Frenzy","+25% attack speed.",1,B,A,true,M(UpgradeStat.AttackSpeed,.25f));
@@ -362,12 +367,14 @@ namespace ValleyTD.Match
             for(int cell=0;cell<Towers.Length;cell++)
             {
                 if(!Towers[cell])continue;UpgradeStates[cell].killSpeedRemaining=Mathf.Max(0,UpgradeStates[cell].killSpeedRemaining-dt);var f=Progression.Find(TowerKinds[cell]);if(f==null||f.trait!=3&&f.trait!=4)continue;
-                var state=UpgradeStates[cell];float rate=(f.trait==4?Progression.shardUpgrades.coolingRate:Progression.shardUpgrades.seedGrowthRate)*(1+Modifier(cell,UpgradeStat.ResourceRecovery));
+                var state=UpgradeStates[cell];var resourceRules=Progression.shardUpgrades;
+                float rate=(f.trait==4?resourceRules.coolingRate*(state.overheated?resourceRules.overheatCoolingMultiplier:1):resourceRules.SeedReloadRate(f))*(1+Modifier(cell,UpgradeStat.ResourceRecovery));
                 if(f.trait==3&&Progression.shardUpgrades.seedsAreStoredShots)
                 {
                     state.seedFireDelay=Mathf.Max(0,state.seedFireDelay-dt);
-                    // Finish the current firing cadence before beginning another reload.
-                    if(cooldown[cell]>0||state.seedFireDelay>0)continue;
+                    // Empty magazines reload during the final shot's cooldown rather
+                    // than adding its firing delay on top of the reload time.
+                    if(cooldown[cell]>0&&state.resource>=1||state.seedFireDelay>0)continue;
                     float capacity=ResourceCapacity(cell);
                     if(state.resource>=capacity){state.resource=capacity;state.seedReloadProgress=0;continue;}
                     state.seedReloadProgress+=rate*dt;
@@ -376,7 +383,7 @@ namespace ValleyTD.Match
                         state.resource=Mathf.Min(capacity,state.resource+1);
                         state.seedReloadProgress=0;
                         // Let the newly loaded seed be visible briefly before it fires.
-                        state.seedFireDelay=.18f;
+                        state.seedFireDelay=f.kind==TowerKind.SporeMortar?0:.08f;
                     }
                 }
                 else state.resource=Mathf.Clamp(state.resource+(f.trait==4?-1:1)*rate*dt,0,ResourceCapacity(cell));

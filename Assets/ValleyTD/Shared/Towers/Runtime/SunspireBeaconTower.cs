@@ -47,6 +47,7 @@ public sealed class SunspireBeaconTower : MonoBehaviour
     bool Contains(int cell,EnemyHealth enemy)=>tiles[cell]!=null&&SunspireBehavior.Contains(tiles[cell].transform.InverseTransformPoint(enemy.transform.position),Vector3.zero);
     void Update()
     {
+        if(GetComponent<TowerBuffReceiver>()?.IsStunned==true)return;
         var origin=GetComponentInParent<HexTile>();if(origin==null){field.Clear();TargetHex=null;return;}
         if(tiles==null||Time.time>=nextScan)
         {

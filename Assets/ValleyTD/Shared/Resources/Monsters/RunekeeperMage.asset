@@ -1,0 +1,70 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 592ce9310edaaa9584f2925ff7c07d80, type: 3}
+  m_Name: RunekeeperMage
+  m_EditorClassIdentifier: 
+  definition:
+    id: runekeeper_mage
+    displayName: Runekeeper Mage
+    family: 0
+    shopTrait: 2
+    shopAffinityRequired: 3
+    role: Magic resistant
+    description: A hooded mage with 10 flat magic resistance. Strong against repeated
+      small magic hits; weak against physical attacks and large bursts.
+    stats:
+      health: 120
+      physicalArmor: 0
+      magicResistance: 10
+      auraHealAmount: 0
+      projectileShieldRadius: 0
+      speedAuraBonus: 0
+      speedAuraRadius: 2
+      sporeShieldAmount: 0
+      sporeShieldRadius: 2
+      deathStunRadius: 0
+      auraHealRadius: 2
+      healsFromSporeborn: 0
+      packWolf: 0
+      speed: 1.35
+      groundRadius: 0.0525
+      killGold: 1
+      leakDamage: 1
+      healthGrowthPerWave: 0.12
+      speedGrowthPerWave: 0.025
+    solo:
+      enabled: 1
+      price: 6
+      totalKillGold: 1
+    multiplayer:
+      enabled: 1
+      price: 6
+      incomeGain: 2
+      tier: 1
+      unlockWave: 1
+      role: 0
+      useAttackStats: 1
+      attackHealth: 120
+      attackLeakDamage: 1
+      attackKillGold: 1
+      attackSpeed: 1.35
+    wave:
+      enabled: 0
+      threatCost: 6
+      unlockWave: 2
+      weight: 1
+  prefab: {fileID: 1415473275419055492, guid: 8d96e41526f3adb4ba08a0376aee812d, type: 3}
+  presentation:
+    heightScale: 1.15
+    animationReferenceSpeed: 1.35
+    animationSpeed: 1
+    preserveMaterials: 1

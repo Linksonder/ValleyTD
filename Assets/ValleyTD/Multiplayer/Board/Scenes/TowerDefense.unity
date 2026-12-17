@@ -55123,7 +55123,7 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: 
   closeGameplaySize: 4
-  spacing: 28.24871
+  spacing: 32.5
   ringRotation: 30
   neighbours:
   - {fileID: 103081287}

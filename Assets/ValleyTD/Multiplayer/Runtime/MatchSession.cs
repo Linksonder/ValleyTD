@@ -18,11 +18,12 @@ using ValleyTD.Towers;
 public sealed partial class MatchSession : MonoBehaviour
 {
     public enum SessionPhase { Menu, Connecting, Lobby, Playing, Ended }
+    public enum NetworkingMode { OwnerSnapshots, ExperimentalLockstep }
     [Serializable] public sealed class Player { public ulong clientId;public int board;public bool ready,bot;public string name; }
     [Serializable] private sealed class JoinIdentity { public string token,name; }
-    [Serializable] public sealed class LobbyState { public string matchId,reason;public SessionPhase phase;public Player[] players=Array.Empty<Player>(); }
+    [Serializable] public sealed class LobbyState { public string matchId,reason;public SessionPhase phase;public Player[] players=Array.Empty<Player>();public bool lockstep,lockstepDiagnostics;public float lockstepBufferSeconds=.2f; }
     [Serializable] private sealed class ReadyCommand { public bool ready; }
-    private const string StateMessage="match.lobby.v25",ReadyMessage="match.ready.v25",Protocol="valley-match/33:";
+    private const string StateMessage="match.lobby.v25",ReadyMessage="match.ready.v25",Protocol="valley-match/36:";
     private string playerName="Player";
     private readonly Dictionary<ulong,string> approvedNames=new Dictionary<ulong,string>();
     private static string CleanName(string value)
@@ -36,6 +37,10 @@ public sealed partial class MatchSession : MonoBehaviour
     [SerializeField] private ushort defaultPort=7777;
     [SerializeField] private MatchRules rules=new MatchRules();
     [SerializeField,Tooltip("New seed for each normal match. Disable to replay Rules.seed.")] private bool randomizeSeed=true;
+    [SerializeField] private NetworkingMode networkingMode;
+    [SerializeField,Range(.05f,1f)] private float lockstepBufferSeconds=.2f;
+    [SerializeField] private bool lockstepDiagnostics;
+    public bool LockstepActive=>state.lockstep;
     private NetworkManager network;
     private UnityTransport transport;
     private LobbyState state=new LobbyState{phase=SessionPhase.Menu};
@@ -44,6 +49,9 @@ public sealed partial class MatchSession : MonoBehaviour
     private bool registered,closing,boardLoading,returnPending,localSimulation,testMode,autoReady;
     private AsyncOperation boardLoadOperation;
     private float loadingStarted;
+    private bool soundSettingsOpen,matchMenuOpen;
+    private GameObject settingsInputShield;
+    public bool SoundSettingsOpen=>soundSettingsOpen;
     private bool directSoloScene;
     private string LoadedBoardScene => !directSoloScene && localSimulation && PlayerCount == 1 ? "Singleplayer" : boardScene;
     private float deadline,exitAt,nextAddress;
@@ -83,6 +91,7 @@ public sealed partial class MatchSession : MonoBehaviour
     {
         DontDestroyOnLoad(gameObject);if(rules==null)rules=new MatchRules();rules.UpgradeLegacyOpening();rules.openingFreeRaises=0;
         transport=gameObject.AddComponent<UnityTransport>();network=gameObject.AddComponent<NetworkManager>();
+        transport.MaxPacketQueueSize=1024;
         network.NetworkConfig=new NetworkConfig{NetworkTransport=transport,EnableSceneManagement=false,ConnectionApproval=true,PlayerPrefab=null,TickRate=30,ClientConnectionBufferTimeout=10,ProtocolVersion=33};
         network.ConnectionApprovalCallback+=Approve;network.OnClientConnectedCallback+=Connected;network.OnClientDisconnectCallback+=Disconnected;network.OnTransportFailure+=TransportFailed;
         portText=defaultPort.ToString(CultureInfo.InvariantCulture);
@@ -91,12 +100,71 @@ public sealed partial class MatchSession : MonoBehaviour
     private IEnumerator Start()
     {
         yield return null;var args=Environment.GetCommandLineArgs();testMode=args.Contains("--td-test");autoReady=args.Contains("--td-ready");
+#if UNITY_EDITOR
+        if(!args.Contains("--td-host")&&Argument(args,"--td-join")==null&&!args.Contains("--td-solo")&&!args.Contains("--td-bots"))
+        {
+            string role=EditorMultiplayerRole();
+            if(role!=null)
+            {
+                yield return StartEditorLockstep(role);
+                yield break;
+            }
+        }
+#endif
         string port=Argument(args,"--td-port");if(port!=null)portText=port;
         if(float.TryParse(Argument(args,"--td-exit-after"),NumberStyles.Float,CultureInfo.InvariantCulture,out float seconds))exitAt=Time.unscaledTime+seconds;
         if(args.Contains("--td-host"))StartHost();string join=Argument(args,"--td-join");if(join!=null){address=join;Join();}
         if(args.Contains("--td-bots"))StartSimulation(Capacity,args.Contains("--td-all-bots"));
         if(args.Contains("--td-solo"))StartSimulation(1);
     }
+#if UNITY_EDITOR
+    private static string EditorMultiplayerRole()
+    {
+        // The package is editor tooling and may still be resolving after a checkout.
+        // Call its public tag API without making player builds depend on that assembly.
+        var type=Type.GetType("Unity.Multiplayer.Playmode.CurrentPlayer, Unity.Multiplayer.Playmode");
+        var readTags=type?.GetMethod("ReadOnlyTags",System.Reflection.BindingFlags.Public|System.Reflection.BindingFlags.Static);
+        if(readTags==null)return null;
+        try
+        {
+            var tags=readTags.Invoke(null,null) as string[];
+            bool host=tags!=null&&tags.Contains("ValleyTD-Host"),client=tags!=null&&tags.Contains("ValleyTD-Client");
+            if(host&&client){Debug.LogError("Assign only one ValleyTD role tag per editor player.");return null;}
+            return host?"host":client?"client":null;
+        }
+        catch(Exception error){Debug.LogWarning("Could not read Multiplayer Play Mode tags: "+error.GetBaseException().Message);return null;}
+    }
+    private IEnumerator StartEditorLockstep(string role)
+    {
+        networkingMode=NetworkingMode.ExperimentalLockstep;autoReady=true;
+        playerName=role=="host"?"EditorHost":"EditorPeer";
+        address="127.0.0.1";portText=defaultPort.ToString(CultureInfo.InvariantCulture);
+        Application.runInBackground=true;
+        Debug.Log("LOCKSTEP_EDITOR_AUTOSTART role="+role+" port="+portText);
+        if(role=="host")
+        {
+            StartHost();yield break;
+        }
+        // Virtual Players may enter Play Mode before the main editor finishes loading.
+        double stopAt=Time.realtimeSinceStartupAsDouble+45;
+        double nextAttempt=0;
+        while(Time.realtimeSinceStartupAsDouble<stopAt&&!closing)
+        {
+            if(state.phase==SessionPhase.Lobby||state.phase==SessionPhase.Playing)yield break;
+            if(state.phase==SessionPhase.Ended&&!returnPending)
+            {
+                ReturnToMenu();
+                while(returnPending)yield return null;
+            }
+            if(state.phase==SessionPhase.Menu&&!returnPending&&!network.ShutdownInProgress&&Time.realtimeSinceStartupAsDouble>=nextAttempt)
+            {
+                Join();nextAttempt=Time.realtimeSinceStartupAsDouble+2;
+            }
+            yield return null;
+        }
+        Debug.LogWarning("Lockstep editor client could not find the host. Check the main editor's ValleyTD-Host tag and LAN port.");
+    }
+#endif
     private static string Argument(string[] args,string key){int i=Array.IndexOf(args,key);return i>=0&&i+1<args.Length?args[i+1]:null;}
     private void ChooseSeed(){rules.UpgradeLegacyOpening();rules.openingFreeRaises=0;if(randomizeSeed&&!Environment.GetCommandLineArgs().Contains("--td-test"))rules.seed=Guid.NewGuid().GetHashCode();}
     private string BuildCompatibilityToken()
@@ -144,6 +212,14 @@ public sealed partial class MatchSession : MonoBehaviour
     public bool StartMatch()
     {
         if(onlineBusy||!IsAuthority||state.phase!=SessionPhase.Lobby||pending.Count>0||PlayerCount<(localSimulation?1:2)||PlayerCount>Capacity||!state.players.All(p=>p.ready))return false;
+        bool experiment=networkingMode==NetworkingMode.ExperimentalLockstep||Environment.GetCommandLineArgs().Contains("--td-lockstep");
+        if(experiment&&(PlayerCount!=2||state.players.Any(p=>p.bot)||!network.IsListening))
+        {status="Lockstep experiment requires exactly two connected human players, without bots.";return false;}
+        var launchArgs=Environment.GetCommandLineArgs();
+        float selectedBuffer=lockstepBufferSeconds;
+        if(float.TryParse(Argument(launchArgs,"--td-lockstep-buffer-ms"),NumberStyles.Float,CultureInfo.InvariantCulture,out float bufferMs)&&!float.IsNaN(bufferMs)&&!float.IsInfinity(bufferMs))selectedBuffer=bufferMs/1000f;
+        state.lockstep=experiment;state.lockstepBufferSeconds=Mathf.Clamp(selectedBuffer,.05f,1f);
+        state.lockstepDiagnostics=lockstepDiagnostics&&!launchArgs.Contains("--td-lockstep-no-diagnostics");
         state.phase=SessionPhase.Playing;Broadcast();Debug.Log("MATCH_STARTED players="+PlayerCount+" seed="+rules.seed);return true;
     }
     private void Register()
@@ -249,12 +325,13 @@ public sealed partial class MatchSession : MonoBehaviour
     }
     private void Disconnected(ulong id)
     {
-        if(closing)return;pending.Remove(id);approvedNames.Remove(id);
+        if(closing||state.phase==SessionPhase.Ended)return;pending.Remove(id);approvedNames.Remove(id);
         if(network.IsServer)
         {
             var player=state.players.FirstOrDefault(p=>!p.bot&&p.clientId==id);if(player==null)return;
             if(state.phase==SessionPhase.Playing)
             {
+                if(state.lockstep){Failure("Lockstep experiment stopped: peer disconnected. No bot takeover or recovery.");return;}
                 player.bot=true;player.ready=true;runtime?.TakeOverBoard(player.board);Broadcast();
             }
             else{state.players=state.players.Where(p=>p!=player).ToArray();for(int i=0;i<PlayerCount;i++){state.players[i].board=i;if(!state.players[i].bot)state.players[i].ready=false;}Broadcast();}
@@ -263,7 +340,7 @@ public sealed partial class MatchSession : MonoBehaviour
     }
     private void TransportFailed()=>Failure("The network connection failed.");
     private void Failure(string reason){state.phase=SessionPhase.Ended;state.reason=reason;status=reason;StopBoard();bool managed=onlineSession!=null;if(!onlineBusy)_=LeaveOnlineAsync();if(!managed)network.Shutdown();Debug.LogWarning("MATCH_FAILED "+reason);}
-    public void ReturnToMenu(){if(returnPending)return;returnPending=true;closing=true;state.phase=SessionPhase.Ended;status="Leaving game…";bool managed=onlineSession!=null;if(managed)_=LeaveOnlineAsync();else network.Shutdown();StopBoard();if(directSoloScene){SceneManager.LoadScene("Multiplayer");Destroy(gameObject);return;}StartCoroutine(ReturnRoutine());}
+    public void ReturnToMenu(){if(returnPending)return;SetSoundSettings(false);returnPending=true;closing=true;state.phase=SessionPhase.Ended;status="Leaving game…";bool managed=onlineSession!=null;if(managed)_=LeaveOnlineAsync();else network.Shutdown();StopBoard();if(directSoloScene){SceneManager.LoadScene("Multiplayer");Destroy(gameObject);return;}StartCoroutine(ReturnRoutine());}
     private IEnumerator ReturnRoutine()
     {
         while(onlineBusy)yield return null;
@@ -291,7 +368,16 @@ public sealed partial class MatchSession : MonoBehaviour
 #endif
     }
     private void OnApplicationQuit(){closing=true;_=LeaveOnlineAsync();if(network!=null&&network.IsListening)network.Shutdown();}
-    private void OnDestroy(){if(network==null)return;network.ConnectionApprovalCallback-=Approve;network.OnClientConnectedCallback-=Connected;network.OnClientDisconnectCallback-=Disconnected;network.OnTransportFailure-=TransportFailed;}
+    private void OnDestroy()
+    {
+        closing=true;
+        GameSoundSettings.MenuOpen=false;GameSoundSettings.Save();
+        if(network==null)return;
+        network.ConnectionApprovalCallback-=Approve;network.OnClientConnectedCallback-=Connected;
+        network.OnClientDisconnectCallback-=Disconnected;network.OnTransportFailure-=TransportFailed;
+        // Scene/session destruction must release the LAN listener as well as menu exits.
+        if(network.IsListening&&!network.ShutdownInProgress)network.Shutdown();
+    }
     // Informational labels should not compete with editable fields for keyboard focus.
     private static void SelectableMenuText(string text,GUIStyle style)
     {
@@ -355,7 +441,7 @@ public sealed partial class MatchSession : MonoBehaviour
             if(menuTab==0)DrawPlayMenu();else if(menuTab==1)DrawOnlineMenu();else DrawLanMenu();
             GUILayout.EndScrollView();GUILayout.EndArea();
             GUI.enabled=!returnPending&&!onlineBusy;
-            GUILayout.BeginArea(new Rect(552,320,320,396));
+            GUILayout.BeginArea(new Rect(552,320,320,440));
             GUILayout.Label("JOURNALS",menuHeadingStyle);GUILayout.Space(12);
             if(GUILayout.Button("Tower Journal",menuJournalStyle))OpenMenuJournal(false);
             GUILayout.Space(10);
@@ -364,13 +450,122 @@ public sealed partial class MatchSession : MonoBehaviour
             GUILayout.Label("Up to "+Capacity+" players",menuInfoStyle);
             GUILayout.Label(rules.startingGold+" starting gold",menuInfoStyle);
             GUILayout.Label(rules.buildSeconds.ToString("0.#")+"s opening preparation",menuInfoStyle);
+            GUILayout.Space(12);
+            if(GUILayout.Button("Save debug report",menuJournalStyle))SaveDebugReport();
             GUILayout.EndArea();
             GUI.enabled=true;
-            if(!string.IsNullOrWhiteSpace(status))GUI.Label(new Rect(68,734,804,44),status,bodyStyle);
+            if(!string.IsNullOrWhiteSpace(status))GUI.Label(new Rect(68,734,428,44),status,bodyStyle);
             GUI.enabled=!returnPending&&!onlineBusy;
-            if(GUI.Button(new Rect(68,792,804,52),"Quit game",menuJournalStyle))QuitGame();
+            if(GUI.Button(new Rect(68,792,390,52),"Sound settings",menuJournalStyle))SetSoundSettings(true);
+            if(GUI.Button(new Rect(482,792,390,52),"Quit game",menuJournalStyle))QuitGame();
         }
         finally{GUI.matrix=oldMatrix;GUI.enabled=oldEnabled;}
+    }
+    private void SetSoundSettings(bool open)
+    {
+        soundSettingsOpen=open;GameSoundSettings.MenuOpen=open;
+        if(open&&settingsInputShield==null)
+        {
+            settingsInputShield=new GameObject("Sound settings input shield",typeof(Canvas),typeof(UnityEngine.UI.GraphicRaycaster));settingsInputShield.transform.SetParent(transform,false);
+            var canvas=settingsInputShield.GetComponent<Canvas>();canvas.renderMode=RenderMode.ScreenSpaceOverlay;canvas.sortingOrder=5000;
+            var shade=new GameObject("Shade",typeof(RectTransform),typeof(UnityEngine.UI.Image));shade.transform.SetParent(settingsInputShield.transform,false);
+            var rect=shade.GetComponent<RectTransform>();rect.anchorMin=Vector2.zero;rect.anchorMax=Vector2.one;rect.offsetMin=rect.offsetMax=Vector2.zero;
+            shade.GetComponent<UnityEngine.UI.Image>().color=new Color(.01f,.025f,.03f,.72f);
+        }
+        if(settingsInputShield!=null)settingsInputShield.SetActive(open);
+        if(!open){matchMenuOpen=false;GameSoundSettings.Save();}
+    }
+    private string debugReportNotice;
+    private void SaveDebugReport()
+    {
+        try
+        {
+            string folder=System.IO.Path.Combine(Application.persistentDataPath,"DebugReports");
+            System.IO.Directory.CreateDirectory(folder);
+            string file=System.IO.Path.Combine(folder,"ValleyTD-report-"+DateTime.UtcNow.ToString("yyyyMMdd-HHmmss-fff",CultureInfo.InvariantCulture)+".txt");
+            using(var output=new System.IO.StreamWriter(file,false,Encoding.UTF8))
+            {
+                output.WriteLine("ValleyTD debug report (UTC): "+DateTime.UtcNow.ToString("O"));
+                output.WriteLine("Build: "+Application.version+" | GUID: "+Application.buildGUID+" | Unity: "+Application.unityVersion);
+                output.WriteLine("Platform: "+Application.platform+" | OS: "+SystemInfo.operatingSystem);
+                output.WriteLine("Protocol: "+Protocol+" | Board revision: "+boardRevision);
+                output.WriteLine("Current session: "+state.matchId+" | Phase: "+state.phase+" | Host: "+IsAuthority+" | Online: "+onlineMode);
+                if(runtime!=null&&runtime.Summary!=null)
+                {
+                    var summary=runtime.Summary;
+                    output.WriteLine("Current round: "+summary.round+" | Phase: "+summary.phase+" | Local board: "+LocalBoard);
+                }
+                string current=Application.consoleLogPath;
+                string previous=string.IsNullOrEmpty(current)?null:System.IO.Path.Combine(System.IO.Path.GetDirectoryName(current),System.IO.Path.GetFileNameWithoutExtension(current)+"-prev"+System.IO.Path.GetExtension(current));
+                foreach(string log in new[]{previous,current})
+                {
+                    output.WriteLine();output.WriteLine("--- "+(log==previous?"PREVIOUS RUN":"CURRENT RUN")+" ---");
+                    if(string.IsNullOrEmpty(log)||!System.IO.File.Exists(log)){output.WriteLine("Log unavailable.");continue;}
+                    using(var input=new System.IO.FileStream(log,System.IO.FileMode.Open,System.IO.FileAccess.Read,System.IO.FileShare.ReadWrite|System.IO.FileShare.Delete))
+                    using(var reader=new System.IO.StreamReader(input))
+                    {
+                        char[] buffer=new char[8192];int count;
+                        while((count=reader.Read(buffer,0,buffer.Length))>0)output.Write(buffer,0,count);
+                    }
+                }
+            }
+            GUIUtility.systemCopyBuffer=file;
+            debugReportNotice="Report saved. File path copied; send the report file.";
+            status=debugReportNotice;
+            Application.OpenURL(new Uri(folder+System.IO.Path.DirectorySeparatorChar).AbsoluteUri);
+        }
+        catch(Exception error)
+        {
+            debugReportNotice="Could not save report: "+error.Message;status=debugReportNotice;
+        }
+    }
+    private void DrawMatchMenu()
+    {
+        if(Event.current.type==EventType.KeyDown&&Event.current.keyCode==KeyCode.Escape){SetSoundSettings(false);Event.current.Use();return;}
+        var matrix=GUI.matrix;int depth=GUI.depth;
+        try
+        {
+            GUI.depth=-10000;
+            float scale=Mathf.Min(1,Screen.width/460f,Screen.height/450f);
+            GUI.matrix=Matrix4x4.TRS(new Vector3((Screen.width-420*scale)*.5f,(Screen.height-410*scale)*.5f,0),Quaternion.identity,Vector3.one*scale);
+            PlaytestUi.MenuFrame(new Rect(0,0,420,410));
+            GUILayout.BeginArea(new Rect(30,20,360,370));
+            GUILayout.Label("MENU",new GUIStyle(titleStyle){fontSize=30});GUILayout.Space(15);
+            if(GUILayout.Button("Sound settings",buttonStyle))matchMenuOpen=false;
+            GUILayout.Space(10);if(GUILayout.Button("Leave match",buttonStyle))ReturnToMenu();
+            GUILayout.Space(10);if(GUILayout.Button("Save debug report",buttonStyle))SaveDebugReport();
+            GUILayout.Space(10);if(GUILayout.Button("Resume",buttonStyle))SetSoundSettings(false);
+            if(!string.IsNullOrEmpty(debugReportNotice))GUILayout.Label(debugReportNotice,hintStyle);
+            GUILayout.EndArea();
+        }
+        finally{GUI.matrix=matrix;GUI.depth=depth;}
+    }
+    private void DrawSoundSettings()
+    {
+        if(Event.current.type==EventType.KeyDown&&Event.current.keyCode==KeyCode.Escape){SetSoundSettings(false);Event.current.Use();return;}
+        var matrix=GUI.matrix;int depth=GUI.depth;bool enabled=GUI.enabled;
+        try
+        {
+            GUI.depth=-10000;GUI.enabled=true;
+            float scale=Mathf.Min(1,Screen.width/740f,Screen.height/540f);
+            GUI.matrix=Matrix4x4.TRS(new Vector3((Screen.width-700*scale)*.5f,(Screen.height-500*scale)*.5f,0),Quaternion.identity,Vector3.one*scale);
+            PlaytestUi.MenuFrame(new Rect(0,0,700,500));
+            GUILayout.BeginArea(new Rect(40,30,620,440));
+            GUILayout.Label("SOUND SETTINGS",new GUIStyle(titleStyle){fontSize=30});GUILayout.Space(6);
+            GUILayout.Label("Adjust your sound mix.",bodyStyle);GUILayout.Space(14);
+            float Slider(string label,float value)
+            {
+                GUILayout.BeginHorizontal();GUILayout.Label(label,sectionStyle);GUILayout.Label(Mathf.RoundToInt(value*100)+"%",bodyStyle,GUILayout.Width(54));GUILayout.EndHorizontal();
+                float result=GUILayout.HorizontalSlider(value,0,1,GUILayout.Height(24));GUILayout.Space(10);return result;
+            }
+            float master=Slider("Master",GameSoundSettings.Master);if(!Mathf.Approximately(master,GameSoundSettings.Master))GameSoundSettings.Master=master;
+            float shots=Slider("Tower shots",GameSoundSettings.TowerShots);if(!Mathf.Approximately(shots,GameSoundSettings.TowerShots))GameSoundSettings.TowerShots=shots;
+            float ui=Slider("UI & purchases",GameSoundSettings.Interface);if(!Mathf.Approximately(ui,GameSoundSettings.Interface))GameSoundSettings.Interface=ui;
+            float rounds=Slider("Round cues",GameSoundSettings.RoundCues);if(!Mathf.Approximately(rounds,GameSoundSettings.RoundCues))GameSoundSettings.RoundCues=rounds;
+            GUILayout.Space(10);if(GUILayout.Button("Back",buttonStyle))SetSoundSettings(false);
+            GUILayout.EndArea();
+        }
+        finally{GUI.matrix=matrix;GUI.depth=depth;GUI.enabled=enabled;}
     }
     private void DrawLoadingScreen()
     {
@@ -413,10 +608,12 @@ public sealed partial class MatchSession : MonoBehaviour
             menuTabStyle=new GUIStyle(buttonStyle){fontSize=23,fixedHeight=48};
             selectedMenuTabStyle=new GUIStyle(menuTabStyle);selectedMenuTabStyle.normal.background=buttonStyle.hover.background;selectedMenuTabStyle.normal.textColor=new Color(1,.93f,.66f);
         }
-        if(boardLoading){DrawLoadingScreen();return;}
+        if(boardLoading||state.phase==SessionPhase.Playing&&runtime!=null&&!runtime.OpeningReady){DrawLoadingScreen();return;}
+        if(matchMenuOpen){DrawMatchMenu();return;}
+        if(soundSettingsOpen){DrawSoundSettings();return;}
         if(state.phase==SessionPhase.Playing)
         {
-            if(GUI.Button(new Rect(Screen.width-126,10,114,28),"Leave match",buttonStyle))ReturnToMenu();
+            if(GUI.Button(new Rect(Screen.width-162,10,150,42),"Menu",buttonStyle)){SetSoundSettings(true);matchMenuOpen=true;}
             if(network.IsHost)GUI.Label(new Rect(12,12,300,36),onlineMode?"Online host":"Host: "+hostAddresses.FirstOrDefault()+":"+portText,bodyStyle);return;
         }
         if(menuJournal!=null)

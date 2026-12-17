@@ -17,7 +17,7 @@ MonoBehaviour:
     displayName: Tiger
     family: 1
     role: Tank - Level 4
-    description: "Level 4 tank summon. Unlocks at wave 7. Attack only, no income gain. Purchases scale with the current wave."
+    description: "Level 4 tank summon. Unlocks at wave 7. Purchases scale with the current wave."
     stats:
       health: 220
       speed: 1.4
@@ -33,7 +33,7 @@ MonoBehaviour:
     multiplayer:
       enabled: 1
       price: 3000
-      incomeGain: 0
+      incomeGain: 1
       tier: 4
       role: 3
       unlockWave: 7

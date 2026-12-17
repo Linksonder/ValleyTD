@@ -446,23 +446,28 @@ public sealed class IslandAttackLinks : MaskableGraphic
     public void SetLinks(Vector2[] points,int[] links){positions=points;targets=links;SetVerticesDirty();}
     protected override void OnPopulateMesh(VertexHelper mesh)
     {
-        mesh.Clear();if(positions==null||targets==null)return;
+        mesh.Clear();if(positions==null||positions.Length<2||targets==null)return;
+        Vector2 center=rectTransform.rect.center;
+        float radius=0;foreach(var point in positions)radius=Mathf.Max(radius,point.magnitude);
+        if(radius<=0)return;
+        var gold=new Color(.95f,.78f,.36f,.8f);
+        Vector2 previous=center+Vector2.right*radius;
+        for(int step=1;step<=96;step++)
+        {
+            float angle=step*Mathf.PI*2/96;
+            Vector2 next=center+new Vector2(Mathf.Cos(angle),Mathf.Sin(angle))*radius;
+            Segment(mesh,previous,next,2,gold);previous=next;
+        }
         for(int source=0;source<positions.Length;source++)
         {
             int target=targets[source];if(target<0||target>=positions.Length||target==source)continue;
-            Vector2 direction=(positions[target]-positions[source]).normalized;
-            Vector2 from=positions[source]+direction*43,to=positions[target]-direction*43;
-            Vector2 control=(from+to)*.5f+new Vector2(direction.y,-direction.x)*18;
-            Vector2 previous=from;
-            for(int step=1;step<=12;step++)
-            {
-                float t=step/12f;Vector2 next=(1-t)*(1-t)*from+2*(1-t)*t*control+t*t*to;
-                Segment(mesh,previous,next,1.5f,new Color(.95f,.78f,.36f,.65f));previous=next;
-            }
-            Vector2 middle=.25f*from+.5f*control+.25f*to,side=new Vector2(-direction.y,direction.x);
-
+            float angle=Mathf.Atan2(positions[source].y,positions[source].x)+Mathf.PI/positions.Length;
+            Vector2 radial=new Vector2(Mathf.Cos(angle),Mathf.Sin(angle)),tangent=new Vector2(-radial.y,radial.x);
+            Vector2 point=center+radial*radius;
+            Triangle(mesh,point+tangent*4,point-tangent*3+radial*3,point-tangent*3-radial*3,gold);
         }
     }
+
     private static void Segment(VertexHelper mesh,Vector2 a,Vector2 b,float width,Color tint)
     {
         Vector2 side=new Vector2(-(b-a).y,(b-a).x).normalized*width*.5f;int index=mesh.currentVertCount;
@@ -500,4 +505,19 @@ public sealed class ShopRefreshDial : MaskableGraphic
             mesh.AddTriangle(index,index+1,index+2);mesh.AddTriangle(index,index+2,index+3);
         }
     }
+}
+
+/// <summary>Local sound preferences shared by existing sound emitters.</summary>
+public static class GameSoundSettings
+{
+    public static bool MenuOpen {get;set;}
+    public static float Master {get=>Get("Master");set{Set("Master",value);AudioListener.volume=Mathf.Clamp01(value);}}
+    public static float TowerShots {get=>Get("TowerShots");set=>Set("TowerShots",value);}
+    public static float Interface {get=>Get("Interface");set=>Set("Interface",value);}
+    public static float RoundCues {get=>Get("RoundCues");set=>Set("RoundCues",value);}
+    static float Get(string group)=>Mathf.Clamp01(PlayerPrefs.GetFloat("ValleyTD.Audio."+group,1));
+    static void Set(string group,float value)=>PlayerPrefs.SetFloat("ValleyTD.Audio."+group,Mathf.Clamp01(value));
+    [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.BeforeSceneLoad)]
+    static void Initialize(){MenuOpen=false;AudioListener.volume=Master;}
+    public static void Save()=>PlayerPrefs.Save();
 }

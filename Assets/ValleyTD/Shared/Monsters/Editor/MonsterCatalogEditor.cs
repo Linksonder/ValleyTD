@@ -10,7 +10,7 @@ public sealed class MonsterDefinitionInspector : Editor
     {
         DrawDefaultInspector();
         foreach (var error in ((MonsterDefinitionAsset)target).ValidationErrors()) EditorGUILayout.HelpBox(error, MessageType.Error);
-        EditorGUILayout.HelpBox("Stats are copied at match start. Restart the match to apply changes. Enabled offers appear in the combat-only monster shop. Multiplayer attack profiles override purchased HP, speed and leak damage; automatic waves keep base stats. Zero income means an attack-only purchase.", MessageType.Info);
+        EditorGUILayout.HelpBox("Stats are copied at match start. Restart the match to apply changes. Enabled offers appear in the combat-only monster shop. Multiplayer attack profiles override purchased HP, speed and leak damage; automatic waves keep base stats. Every purchasable creature grants at least +1 passive income.", MessageType.Info);
     }
 }
 

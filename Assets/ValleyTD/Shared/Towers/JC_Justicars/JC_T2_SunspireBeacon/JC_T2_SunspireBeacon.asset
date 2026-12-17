@@ -16,7 +16,6 @@ MonoBehaviour:
     id: sunspire_beacon
     name: Sunspire Beacon
     description: Lights a crowded hex, damaging enemies and making them take more damage.
-      damage and 40% more damage from towers.
     prefabResource: Towers/Justicars/SunspireBeacon
     kind: 25
     trait: 0

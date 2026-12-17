@@ -392,7 +392,9 @@ MonoBehaviour:
   chargeDriven: 1
   dramaticCharge: 1
   chargeSpinTopSpeed: 1000
-  chargeStopAt: 0.9
+  chargeSpinMinimum: 45
+  chargeSpinAcceleration: 6
+  chargeSpinDeceleration: 18
   releaseFlashDuration: 0.16
 --- !u!1 &99001
 GameObject:

@@ -1,0 +1,161 @@
+{
+  "schemaVersion": 1,
+  "sourceBlend": "Assets/ValleyTD/Shared/Monsters/ScraplingRunner/Source~/ScraplingRunner.blend",
+  "sourceSha256": "8f4815edab5dbdcb0bc2b8b8107a8acd9c0340d8729550a8ff926eb9b0ec1cd3",
+  "modelSha256": "c04b04acd5e123b479f78cf3db52277aa5ff4041edaea2bab66c97863fae1d54",
+  "solidPanels": [],
+  "materials": [
+    {
+      "name": "Forager cream.001",
+      "baseColorLinear": [
+        0.949999988079071,
+        0.6299999952316284,
+        0.23999999463558197,
+        1.0
+      ],
+      "metallic": 0.0,
+      "roughness": 0.6499999761581421,
+      "alpha": 1.0,
+      "emissionLinear": [
+        0.0,
+        0.0,
+        0.0,
+        1
+      ],
+      "doubleSided": true
+    },
+    {
+      "name": "Forager eyes.001",
+      "baseColorLinear": [
+        1.0,
+        0.7799999713897705,
+        0.014999999664723873,
+        1.0
+      ],
+      "metallic": 0.0,
+      "roughness": 0.6499999761581421,
+      "alpha": 1.0,
+      "emissionLinear": [
+        0.6000000238418579,
+        0.4680000014305108,
+        0.009000000156462185,
+        1
+      ],
+      "doubleSided": true
+    },
+    {
+      "name": "Runner lime skin.001",
+      "baseColorLinear": [
+        0.3700000047683716,
+        0.5400000214576721,
+        0.02500000037252903,
+        1.0
+      ],
+      "metallic": 0.0,
+      "roughness": 0.6499999761581421,
+      "alpha": 1.0,
+      "emissionLinear": [
+        0.0,
+        0.0,
+        0.0,
+        1
+      ],
+      "doubleSided": true
+    },
+    {
+      "name": "Runner red scarf.001",
+      "baseColorLinear": [
+        0.6100000143051147,
+        0.06499999761581421,
+        0.017999999225139618,
+        1.0
+      ],
+      "metallic": 0.0,
+      "roughness": 0.6499999761581421,
+      "alpha": 1.0,
+      "emissionLinear": [
+        0.0,
+        0.0,
+        0.0,
+        1
+      ],
+      "doubleSided": true
+    },
+    {
+      "name": "Soldier gold.001",
+      "baseColorLinear": [
+        0.8999999761581421,
+        0.47999998927116394,
+        0.06499999761581421,
+        1.0
+      ],
+      "metallic": 0.30000001192092896,
+      "roughness": 0.6499999761581421,
+      "alpha": 1.0,
+      "emissionLinear": [
+        0.0,
+        0.0,
+        0.0,
+        1
+      ],
+      "doubleSided": true
+    },
+    {
+      "name": "Soldier leather.001",
+      "baseColorLinear": [
+        0.11999999731779099,
+        0.06499999761581421,
+        0.03999999910593033,
+        1.0
+      ],
+      "metallic": 0.0,
+      "roughness": 0.6499999761581421,
+      "alpha": 1.0,
+      "emissionLinear": [
+        0.0,
+        0.0,
+        0.0,
+        1
+      ],
+      "doubleSided": true
+    },
+    {
+      "name": "Soldier visor.001",
+      "baseColorLinear": [
+        0.013000000268220901,
+        0.012000000104308128,
+        0.014000000432133675,
+        1.0
+      ],
+      "metallic": 0.0,
+      "roughness": 0.6499999761581421,
+      "alpha": 1.0,
+      "emissionLinear": [
+        0.0,
+        0.0,
+        0.0,
+        1
+      ],
+      "doubleSided": true
+    },
+    {
+      "name": "Soldier warm silver.001",
+      "baseColorLinear": [
+        0.5299999713897705,
+        0.47999998927116394,
+        0.44999998807907104,
+        1.0
+      ],
+      "metallic": 0.3499999940395355,
+      "roughness": 0.6499999761581421,
+      "alpha": 1.0,
+      "emissionLinear": [
+        0.0,
+        0.0,
+        0.0,
+        1
+      ],
+      "doubleSided": true
+    }
+  ]
+}

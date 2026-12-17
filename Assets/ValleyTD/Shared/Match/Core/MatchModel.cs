@@ -15,6 +15,7 @@ namespace ValleyTD.Match
         public const float SplashRadius=1.15f, PierceHalfWidth=.22f;
         public static TowerAttack ProjectileAttack(TowerKind kind, TowerFormDefinition form)
         {
+            if (kind == TowerKind.SporeMortar) return TowerAttack.Splash;
             if (form?.trait == 3) return TowerAttack.Arrow;
             if (kind == TowerKind.Cannon) return TowerAttack.Splash;
             if (kind == TowerKind.Ballista) return TowerAttack.Pierce;
@@ -81,6 +82,7 @@ namespace ValleyTD.Match
         public int id,gold,lives,target,incoming,queued,towers,minions,pendingSpawns,justicarAffinity,unlockedJusticarAffinity;
         public bool bot,eliminated;
         public int income,summonPurchases,incomePayments,lastIncomePayment;
+        public int freeRefreshes;
         public string[] minionOffers;
         public int[] minionStock;
         public int hexPlacements;
@@ -94,6 +96,8 @@ namespace ValleyTD.Match
         public string matchId;
         public RoundPhase phase;
         public int round,sequence,simulationTick;
+        public double introStartsAt;
+        public bool simulationStarted;
         public bool staged,completedStages;
         public int stage,stageSlot;
         public StageRoundKind roundKind;
@@ -105,6 +109,10 @@ namespace ValleyTD.Match
         public float summonHealthScale=1,summonSpeedScale=1;
         public int maxLives,towerPrice,raisePrice,refreshPrice,summonPrice;
         public PlayerSummary[] players;
+        public MatchSummary WithPlayer(PlayerSummary player)
+        {
+            var copy=(MatchSummary)MemberwiseClone();copy.players=(PlayerSummary[])players.Clone();copy.players[player.id]=player;return copy;
+        }
         public bool IsValid(int count)
         {
             if((simulationSpeed!=1&&simulationSpeed!=2&&simulationSpeed!=4&&simulationSpeed!=8)||float.IsNaN(summonHealthScale)||float.IsInfinity(summonHealthScale)||summonHealthScale<=0||float.IsNaN(summonSpeedScale)||float.IsInfinity(summonSpeedScale)||summonSpeedScale<=0||players==null||players.Length!=count||count<1||count>8||maxLives<1||summonPrice<1||summonIncomeGain<0||
@@ -112,7 +120,7 @@ namespace ValleyTD.Match
                 !Enum.IsDefined(typeof(RoundPhase),phase)||float.IsNaN(remaining)||float.IsInfinity(remaining)||
                 float.IsNaN(elapsed)||float.IsInfinity(elapsed)||players.Any(p=>p==null)||
                 !players.Select(p=>p.id).SequenceEqual(Enumerable.Range(0,count))||
-                players.Any(p=>p.minionOffers==null||p.minionStock==null||p.minionOffers.Length>5||p.minionStock.Length!=p.minionOffers.Length||p.minionOffers.Any(id=>string.IsNullOrEmpty(id)||id.Length>64)||p.minionOffers.Distinct().Count()!=p.minionOffers.Length||p.minionStock.Any(n=>n<0||n>5)||p.hexPlacements<0||p.incomePayments<0||p.lastIncomePayment<0||p.summonPurchases<0||p.lastPurchasedMonster!=null&&p.lastPurchasedMonster.Length>64||p.lives<0||p.gold<0||p.income<0||p.queued<0||p.target< -1||p.target>=count||p.target==p.id||p.eliminated&&p.lives!=0))return false;
+                players.Any(p=>p.minionOffers==null||p.minionStock==null||p.minionOffers.Length>5||p.minionStock.Length!=p.minionOffers.Length||p.minionOffers.Any(id=>string.IsNullOrEmpty(id)||id.Length>64)||p.minionStock.Any(n=>n<0||n>5)||p.hexPlacements<0||p.incomePayments<0||p.lastIncomePayment<0||p.summonPurchases<0||p.lastPurchasedMonster!=null&&p.lastPurchasedMonster.Length>64||p.lives<0||p.gold<0||p.income<0||p.queued<0||p.target< -1||p.target>=count||p.target==p.id||p.eliminated&&p.lives!=0))return false;
             if(finished)
             {
                 var survivors=players.Where(p=>!p.eliminated).ToArray();
@@ -131,7 +139,7 @@ namespace ValleyTD.Match
             return current==linked[0].id&&seen.Count==linked.Length;
         }
         public bool CanBuild=>!finished;
-        public bool CanSummon=>!finished&&players!=null&&players.Length>0&&(phase==RoundPhase.Build||phase==RoundPhase.Rest||phase==RoundPhase.Combat&&(!staged||roundKind==StageRoundKind.Attack||roundKind==StageRoundKind.Boss));
+        public bool CanSummon=>!finished&&players!=null&&players.Length>0;
     }
     public sealed class PhaseClock
     {

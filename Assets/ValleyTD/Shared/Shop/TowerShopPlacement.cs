@@ -35,7 +35,7 @@ public sealed partial class TowerShop
 #endif
             if(close||click&&!RectTransformUtility.RectangleContainsScreenPoint(buyHover,pointer))ClosePlacedDetails();
         }
-        if(refresh&&EventSystem.current?.currentSelectedGameObject?.GetComponent<InputField>()==null)TryRefreshShop();
+        if(refresh&&shopPanel!=null&&shopPanel.gameObject.activeInHierarchy&&!PlaytestUi.IsTyping)TryRefreshShop();
         foreach(var menu in new[]{treePanel,quickUpgradePanel})
         {
             if(menu==null||!menu.activeSelf)continue;
@@ -49,6 +49,7 @@ public sealed partial class TowerShop
     private void Update()
     {
         UpdatePhaseSound();
+        if(GameSoundSettings.MenuOpen)return;
         UpdateMenuInput();
         if(menuJournalMode){UpdateMenuJournal();return;}
         int hotkey=PlaytestUi.ShopSlotHotkey();

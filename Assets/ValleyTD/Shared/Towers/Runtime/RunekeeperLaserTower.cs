@@ -27,6 +27,7 @@ public sealed class RunekeeperLaserTower : MonoBehaviour
     }
     private void Update()
     {
+        if(GetComponent<TowerBuffReceiver>()?.IsStunned==true){nextTick=Time.time;beam?.Hide();return;}
         if(!InRange(target))
         {
             target=null;float nearest=float.PositiveInfinity;

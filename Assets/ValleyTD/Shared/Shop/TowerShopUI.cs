@@ -14,6 +14,13 @@ public sealed partial class TowerShop
     private ShopRefreshDial refreshDial;
     private Text refreshCountdown;
     private readonly Text[] upgradeBadges=new Text[TowerStats.OfferCount];
+    private int shownFreeRefreshes;
+    private float freeRefreshAwardUntil;
+    private void ObserveFreeRefreshes(int count)
+    {
+        if(count>shownFreeRefreshes)freeRefreshAwardUntil=Time.unscaledTime+1.2f;
+        shownFreeRefreshes=count;
+    }
     private int shownShopRevision=-1;
     private void ObserveShopRevision(int revision)
     {
@@ -26,7 +33,10 @@ public sealed partial class TowerShop
     {
         if(refreshCountdown==null)return;
         float remaining=liveProgressionBoard?.ShopRefreshRemaining??progressionSnapshot?.shopRefreshRemaining??BoardSimulation.ShopRefreshInterval;
-        refreshCountdown.text="R / "+refreshPrice;
+        refreshCountdown.text=refreshPrice.ToString();
+        float left=freeRefreshAwardUntil-Time.unscaledTime;
+        refreshButton.transform.localScale=Vector3.one*(left>0?1+.13f*Mathf.Abs(Mathf.Sin(left*10)):1);
+        refreshCountdown.color=shownFreeRefreshes>0?new Color(.65f,1,.4f):new Color(1,.83f,.38f);
     }
     private void Refresh()
     {
@@ -40,14 +50,27 @@ public sealed partial class TowerShop
         for (int i = 0; i < sold.Length; i++)
         {
             buttons[i].gameObject.SetActive(true);
-            float slot=i;Layout((RectTransform)buttons[i].transform,new Vector2(.14f+slot*.68f/offers.Length,0),new Vector2(.14f+(slot+1)*.68f/offers.Length,1),new Vector2(3,5),new Vector2(-3,-5));
+            float slot=i;Layout((RectTransform)buttons[i].transform,new Vector2((slot+1)/7f,0),new Vector2((slot+2)/7f,1),new Vector2(3,5),new Vector2(-3,-5));
             bool affordable=Gold>=GetPrice(i);
             labels[i].color=sold[i]?Color.gray:affordable?new Color(1,.83f,.38f):new Color(1,.3f,.25f);
             labels[i].text = sold[i] ? "SOLD" : GetPrice(i).ToString();
             labels[i].GetComponentInChildren<HudIcon>(true).gameObject.SetActive(!sold[i]);
             var upgrade=progression.shardUpgrades.Offer((OfferKind)offers[i]);
             bool symbol=upgrade!=null||offers[i]==ShopItem.HexBox||BoardSimulation.IsShard((OfferKind)offers[i]);
-            if(shopSymbols[i]!=null){shopSymbols[i].gameObject.SetActive(symbol);shopSymbols[i].Kind=offers[i]==ShopItem.HexBox?HudIconKind.Gift:upgrade!=null?UpgradeGlyph(upgrade.modifiers.Length>0?upgrade.modifiers[0].stat:UpgradeStat.Damage):HudIconKind.Crystal;shopSymbols[i].color=sold[i]?Color.gray:offers[i]==ShopItem.HexBox?new Color(1,.82f,.38f):TowerPresentation.TraitColour(upgrade?.shardTraits[0]??BoardSimulation.ShardTrait((OfferKind)offers[i]));shopSymbols[i].SetVerticesDirty();if(upgrade!=null)Layout(shopSymbols[i].rectTransform,new Vector2(.5f,0),new Vector2(.5f,0),new Vector2(-16,55),new Vector2(16,87));}
+            var upgradeSprite=TowerPresentation.UpgradeIcon(upgrade);
+            bool usesUpgradePortrait=upgradeSprite!=null;
+            var symbolColour=sold[i]?Color.gray:offers[i]==ShopItem.HexBox?new Color(1,.82f,.38f):TowerPresentation.TraitColour(upgrade?.shardTraits[0]??BoardSimulation.ShardTrait((OfferKind)offers[i]));
+            if(shopSymbols[i]!=null)
+            {
+                shopSymbols[i].gameObject.SetActive(symbol&&!usesUpgradePortrait);
+                shopSymbols[i].Kind=offers[i]==ShopItem.HexBox?HudIconKind.Gift:upgrade!=null?UpgradeGlyph(upgrade.modifiers.Length>0?upgrade.modifiers[0].stat:UpgradeStat.Damage):HudIconKind.Crystal;
+                shopSymbols[i].color=symbolColour;shopSymbols[i].SetVerticesDirty();
+                if(upgrade!=null)Layout(shopSymbols[i].rectTransform,new Vector2(.5f,0),new Vector2(.5f,0),new Vector2(-16,55),new Vector2(16,87));
+            }
+            shopUpgradePortraits[i].gameObject.SetActive(symbol&&usesUpgradePortrait);
+            shopUpgradePortraits[i].sprite=upgradeSprite;
+            shopUpgradePortraits[i].color=sold[i]?Color.gray:new Color(1,1,1,affordable?1:.45f);
+            shopUpgradePortraits[i].raycastTarget=false;
             cardIcons[i].gameObject.SetActive(!symbol);
             cardIcons[i].sprite=TowerPresentation.Icon((OfferKind)offers[i]);
             cardIcons[i].color=sold[i]?new Color(.25f,.25f,.25f):affordable?Color.white:new Color(1,1,1,.45f);
@@ -56,7 +79,7 @@ public sealed partial class TowerShop
             if(upgradeBadges[i]!=null)
             {
                 upgradeBadges[i].gameObject.SetActive(upgrade!=null);
-                if(upgrade!=null){upgradeBadges[i].text=upgrade.tier.ToString().ToUpperInvariant()+"\n"+upgrade.name;upgradeBadges[i].color=TowerPresentation.TraitColour(upgrade.shardTraits[0]);}
+                if(upgrade!=null){upgradeBadges[i].text=new[]{"I","II","III","IV"}[(int)upgrade.tier];upgradeBadges[i].color=TowerPresentation.TraitColour(upgrade.shardTraits[0]);}
             }
             if(shopSymbols[i]!=null&&!sold[i]&&!affordable){var tint=shopSymbols[i].color;tint.a=.45f;shopSymbols[i].color=tint;}
             var form=progression.Card((OfferKind)offers[i]);
@@ -121,30 +144,35 @@ public sealed partial class TowerShop
             cardIcons[i]=portrait.GetComponent<Image>();cardIcons[i].preserveAspect=true;cardIcons[i].raycastTarget=false;
             Layout((RectTransform)portrait.transform,new Vector2(0,.3f),Vector2.one,new Vector2(3,2),new Vector2(-3,-3));
             var hover=card.gameObject.AddComponent<TowerHover>();hover.Content=()=>CardDetails(index);hover.CustomPopup=true;
-            hover.HoverStarted=()=>ShowBuyHover(index);hover.HoverEnded=()=>HideBuyHover(index);
+            hover.HoverStarted=()=>ShowBuyHover(index);hover.HoverEnded=()=>HideBuyHover(index);hover.DisabledClicked=()=>PlayInteractionSound("Deny");
         }
         goldLabel.gameObject.SetActive(false);statusLabel.gameObject.SetActive(false);
-        Layout(refreshCard,Vector2.zero,new Vector2(0,1),new Vector2(7,5),new Vector2(90,-5));
+        Layout(refreshCard,Vector2.zero,new Vector2(1f/7,1),new Vector2(3,5),new Vector2(-3,-5));
         Layout(refreshText.rectTransform,Vector2.zero,new Vector2(1,.3f),new Vector2(3,3),new Vector2(-3,0));refreshText.fontSize=12;
         refreshText.gameObject.SetActive(false);
         var refreshIcon=HudIcon.Add(refreshCard,HudIconKind.Refresh,new Color(1,.82f,.38f),9);
-        Layout(refreshIcon.rectTransform,new Vector2(.5f,0),new Vector2(.5f,0),new Vector2(-17,32),new Vector2(17,66));
+        Layout(refreshIcon.rectTransform,new Vector2(.5f,0),new Vector2(.5f,0),new Vector2(-17,43),new Vector2(17,77));
         var dial=new GameObject("Automatic refresh timer",typeof(RectTransform),typeof(CanvasRenderer),typeof(ShopRefreshDial));dial.transform.SetParent(refreshCard,false);
         refreshDial=dial.GetComponent<ShopRefreshDial>();refreshDial.raycastTarget=false;refreshDial.gameObject.SetActive(false);
         Layout(refreshDial.rectTransform,new Vector2(.5f,0),new Vector2(.5f,0),new Vector2(-28,27),new Vector2(28,83));
         refreshCountdown=Label("Automatic refresh seconds",refreshCard,14,TextAnchor.MiddleCenter);
         Layout(refreshCountdown.rectTransform,new Vector2(.5f,0),new Vector2(.5f,0),new Vector2(-25,11),new Vector2(25,30));
-        refreshCard.gameObject.AddComponent<TowerHover>().Content=()=>"Click or press R to refresh for "+refreshPrice+" gold. Offers stay until refreshed.";
+        AddPriceCoin(refreshCountdown,15);
+        var refreshKey=Label("Refresh hotkey",refreshCard,13,TextAnchor.UpperLeft);refreshKey.text="R";refreshKey.color=new Color(1,.83f,.38f);
+        Layout(refreshKey.rectTransform,Vector2.up,Vector2.up,new Vector2(5,-21),new Vector2(26,-3));
+        refreshCard.gameObject.AddComponent<TowerHover>().Content=()=>"Click or press R to refresh towers and creatures for "+refreshPrice+" gold. Offers stay until refreshed.";
         for(int i=0;i<offers.Length;i++)
         {
             labels[i].gameObject.SetActive(true);labels[i].color=new Color(1,.83f,.38f);
             var priceStrip=Panel("Offer price strip",buttons[i].transform,Color.clear);
-            Layout(priceStrip,Vector2.zero,new Vector2(1,0),new Vector2(0,0),new Vector2(0,26));
+            Layout(priceStrip,Vector2.zero,new Vector2(1,0),new Vector2(0,0),new Vector2(0,34));
             labels[i].transform.SetParent(priceStrip,false);AddPriceCoin(labels[i],15);
             Layout(cardIcons[i].rectTransform,new Vector2(.5f,0),new Vector2(.5f,0),new Vector2(-47,32),new Vector2(47,88));
-            upgradeBadges[i]=Label("Upgrade tier and name",buttons[i].transform,10,TextAnchor.MiddleCenter);
-            Layout(upgradeBadges[i].rectTransform,new Vector2(0,.26f),new Vector2(1,.52f),new Vector2(3,0),new Vector2(-3,0));
+            upgradeBadges[i]=Label("Upgrade tier and name",buttons[i].transform,11,TextAnchor.MiddleCenter);
+            Layout(upgradeBadges[i].rectTransform,Vector2.one,Vector2.one,new Vector2(-24,-21),new Vector2(-4,-3));
             shopSymbols[i]=HudIcon.Add(buttons[i].transform,HudIconKind.Gift,new Color(1,.82f,.38f),12);
+            shopUpgradePortraits[i]=HudIcon.Portrait(buttons[i].transform,null,0);
+            Layout(shopUpgradePortraits[i].rectTransform,new Vector2(.5f,0),new Vector2(.5f,0),new Vector2(-28,32),new Vector2(28,88));
         }
         PlaytestUi.ShapeShopBody(shopPanel.GetComponent<Image>());
         shopPanel.GetComponent<Image>().color=new Color(.045f,.055f,.025f,.72f);
@@ -153,19 +181,19 @@ public sealed partial class TowerShop
         {
             PlaytestUi.CleanShopSurface(buttons[i].GetComponent<Image>());
             var divider=Panel("Offer divider",shopPanel,Color.clear);divider.GetComponent<Image>().color=new Color(1,1,1,.18f);divider.GetComponent<Image>().raycastTarget=false;
-            float x=.14f+i*.68f/offers.Length;
+            float x=(i+1)/7f;
             Layout(divider,new Vector2(x,0),new Vector2(x,1),new Vector2(-2,16),new Vector2(-1,-16));
         }
         BuildProgressionUI();
         BuildHexLootUI();
-        BuildJournalButton();
+
         foreach(var button in buttons)button.transform.Find("Slot hotkey")?.SetAsLastSibling();
     }
 
     private static void AddPriceCoin(Text price,int size)
     {
         price.alignment=TextAnchor.MiddleLeft;price.fontSize=size;price.resizeTextForBestFit=false;price.alignByGeometry=true;
-        Layout(price.rectTransform,new Vector2(.5f,0),new Vector2(.5f,0),new Vector2(-1,0),new Vector2(30,24));
+        Layout(price.rectTransform,new Vector2(.5f,0),new Vector2(.5f,0),new Vector2(-1,8),new Vector2(30,32));
         var coin=HudIcon.Add(price.transform,HudIconKind.Coin,new Color(1,.76f,.15f),0);
         Layout(coin.rectTransform,new Vector2(0,.5f),new Vector2(0,.5f),new Vector2(-18,-6),new Vector2(-8,4));
     }

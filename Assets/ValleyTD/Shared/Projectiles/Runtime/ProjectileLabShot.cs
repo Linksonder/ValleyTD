@@ -383,6 +383,7 @@ namespace ValleyTD.ProjectileLab
                 hitNormal = contactTarget.TransformDirection(contactLocalNormal);
             }
             float t = Mathf.Clamp01(elapsed / Mathf.Max(.01f, duration));
+            if(!impacted&&t>=hitFraction&&GuardianBubbleVisual.Covers(hit,gameObject.scene)){ProjectileLabLifetime.Release(gameObject);return;}
             FaceFlight(t);
             transform.position = Position(t);
             UpdateTipWakeSpread();

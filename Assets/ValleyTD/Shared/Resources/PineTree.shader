@@ -2,6 +2,7 @@ Shader "ValleyTD/Pine Tree"
 {
     Properties
     {
+        [Toggle] _IslandDisabled ("Disabled island", Float) = 0
         _BaseMap("Original tree palette",2D)="white"{}
         _NeedleColor("Needle Colour",Color)=(.19,.36,.13,1)
         _SunlitNeedleColor("Sunlit needle colour",Color)=(.66,.72,.24,1)
@@ -38,10 +39,17 @@ Shader "ValleyTD/Pine Tree"
             #include "Packages/com.unity.render-pipelines.universal/ShaderLibrary/Lighting.hlsl"
             TEXTURE2D(_BaseMap);SAMPLER(sampler_BaseMap);
             CBUFFER_START(UnityPerMaterial)
+            float _IslandDisabled;
                 float4 _BaseMap_ST;
                 half4 _NeedleColor,_BarkTint,_BaseColor,_SunlitNeedleColor,_ShadedNeedleColor;
                 float _BoardFade,_Cutoff,_FoliageLightBlend,_FoliagePaletteVariation,_FoliageContrast,_FoliageSurfaceBlend;
             CBUFFER_END
+            half4 IslandDisabledColour(half4 colour)
+            {
+                half grey=dot(colour.rgb,half3(.2126,.7152,.0722));
+                colour.rgb=lerp(colour.rgb,grey.xxx*.75h,saturate(_IslandDisabled));
+                return colour;
+            }
             struct Attributes { float4 positionOS:POSITION;float3 normalOS:NORMAL;float2 uv:TEXCOORD0;UNITY_VERTEX_INPUT_INSTANCE_ID };
             struct Varyings { float4 positionCS:SV_POSITION;float3 positionWS:TEXCOORD0;half3 normalWS:TEXCOORD1;float2 uv:TEXCOORD2;half fog:TEXCOORD3;half3 canopyNormalWS:TEXCOORD4;UNITY_VERTEX_INPUT_INSTANCE_ID };
             Varyings Vert(Attributes input)
@@ -79,7 +87,7 @@ Shader "ValleyTD/Pine Tree"
                 painted*=lerp(.60,1,smoothstep(-.2,.35,normal.y));
                 painted*=lerp(.6,1,sun.shadowAttenuation);
                 half3 shaded=lerp(colour*lighting,painted,foliage*_FoliageSurfaceBlend);
-                return half4(MixFog(shaded,input.fog),_BoardFade);
+                return IslandDisabledColour(half4(MixFog(shaded,input.fog),_BoardFade));
             }
             ENDHLSL
         }

@@ -2,6 +2,7 @@ Shader "Tower Defense/Flowing River"
 {
     Properties
     {
+        [Toggle] _IslandDisabled ("Disabled island", Float) = 0
         [HideInInspector] _BoardFade ("Board opacity", Float) = 1
         [HideInInspector] _ShoreLocal ("Local shoreline coordinates", Float) = 0
         [HideInInspector] _SrcBlend ("Source blend", Float) = 1
@@ -67,6 +68,7 @@ Shader "Tower Defense/Flowing River"
             TEXTURE2D(_NoiseB); SAMPLER(sampler_NoiseB);
             TEXTURE2D(_ShoreMask); SAMPLER(sampler_ShoreMask);
             CBUFFER_START(UnityPerMaterial)
+            float _IslandDisabled;
                 float _BoardFade;
                 float _ShoreLocal;
                 float4x4 _ShoreWorldToLocal;
@@ -79,6 +81,12 @@ Shader "Tower Defense/Flowing River"
                 float _ShoreWidth, _ShoreStrength, _FoamWidth, _FoamSoftness, _FoamDistortion, _FoamCoverage, _FoamOpacity;
                 float _ShadowStrength, _ShoreDistanceRange, _FoamWaveBands;
             CBUFFER_END
+            half4 IslandDisabledColour(half4 colour)
+            {
+                half grey=dot(colour.rgb,half3(.2126,.7152,.0722));
+                colour.rgb=lerp(colour.rgb,grey.xxx*.75h,saturate(_IslandDisabled));
+                return colour;
+            }
             struct Attributes { float4 positionOS:POSITION; UNITY_VERTEX_INPUT_INSTANCE_ID };
             struct Varyings { float4 positionCS:SV_POSITION; float3 positionWS:TEXCOORD0; half fog:TEXCOORD1; UNITY_VERTEX_INPUT_INSTANCE_ID UNITY_VERTEX_OUTPUT_STEREO };
             float2 CellHash(float2 cell)
@@ -118,7 +126,7 @@ Shader "Tower Defense/Flowing River"
                     float present=smoothstep(1-_WaveCoverage-.05,1-_WaveCoverage+.05,random.y)*step(.001,_WaveCoverage);
                     result=max(result,(crest*.7+body*.3)*arc*present);
                 }
-                return result;
+                return IslandDisabledColour(result);
             }
             Varyings Vert(Attributes input)
             {
@@ -172,7 +180,7 @@ Shader "Tower Defense/Flowing River"
                 colour=lerp(colour,_FoamColor.rgb,saturate(foam));
                 Light sun=GetMainLight(TransformWorldToShadowCoord(input.positionWS));
                 colour*=lerp(1-_ShadowStrength,1,sun.shadowAttenuation);
-                return half4(MixFog(colour,input.fog),_BoardFade);
+                return IslandDisabledColour(half4(MixFog(colour,input.fog),_BoardFade));
             }
             ENDHLSL
         }

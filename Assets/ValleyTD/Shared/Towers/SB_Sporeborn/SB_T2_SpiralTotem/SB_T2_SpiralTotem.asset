@@ -15,21 +15,21 @@ MonoBehaviour:
   definition:
     id: spiral_totem
     name: Spiral Totem
-    description: Fires poisonous spores at individual enemies.
+    description: Poisons and slows one enemy by 20% for 2 seconds. Only targets enemies without slow; slows do not stack.
     prefabResource: Towers/Sporeborn/SpiralTotem
     kind: 29
     trait: 3
     tier: 2
     attack: 0
     splashRadius: 1.3
-    slowMultiplier: 1
-    slowDuration: 0
+    slowMultiplier: 0.8
+    slowDuration: 2
     card: 30
     price: 16
     affinityRequired: 10
     damage: 12
     blessingDamage: 0
-    interval: 1.8
+    interval: 0.6
     range: 2
     blessingRange: 3.5
     evolution: 0

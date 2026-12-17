@@ -24,7 +24,7 @@ public sealed partial class TowerShop : MonoBehaviour
         bool changed=heardPhase.HasValue&&(heardPhase.Value!=summary.phase||heardRound!=summary.round);
         if(summary.finished){heardPhase=null;heardCountdownSecond=-1;return;}
         int seconds=Mathf.CeilToInt(summary.remaining);
-        if(!match.CombatPaused&&Time.timeScale>0f&&seconds>=1&&seconds<=3&&
+        if(!match.CombatPaused&&Time.timeScale>0f&&seconds>=1&&seconds<=4&&
             (seconds!=heardCountdownSecond||changed))
             PlayInteractionSound(seconds==1?"CountdownPong":"CountdownPing",true);
         heardCountdownSecond=seconds;
@@ -46,7 +46,9 @@ public sealed partial class TowerShop : MonoBehaviour
             interactionAudio.volume = .25f;
         }
         nextInteractionSound = Time.unscaledTime + .06f;
-        interactionAudio.PlayOneShot(clip);
+        bool round=cue=="CountdownPing"||cue=="CountdownPong"||cue=="Countdown"||cue=="RoundEnd"||cue=="Phase";
+        interactionAudio.volume=.25f;
+        interactionAudio.PlayOneShot(clip,round?GameSoundSettings.RoundCues:GameSoundSettings.Interface);
     }
     public enum ShopItem { ArrowTower, RaiseHex, WildfangTower, RunekeeperTower, CannonTower, BallistaTower, JusticarWatchtower, SunArbalestUpgrade, VotiveChapelUpgrade, DawnMortar, Judgment, HighJusticar, SolarBastion, ThornPiercer, Snarefang, BriarVolley, Huntmaster, Elderfang, Worldthorn, ArcaneBurst, FrostRune, StormGlyph, ArcaneLance, PrismBeam, Cataclysm, SporebornTower, SunspireBeacon, SanctuaryOfGrace, FangBallista, FalconRoost, SpiralTotem, SporeMortar, JusticarShard, WildfangShard, RunekeeperShard, SporebornShard, HexBox, ScraplingBoltwatch, ScraplingsShard, ScraplingBoomcannon, ScraplingSawspitter, RuneWeaver=86 }
     [SerializeField] private ModularTower arrowTowerPrefab;
@@ -57,6 +59,7 @@ public sealed partial class TowerShop : MonoBehaviour
     private readonly ShopItem[] offers = new ShopItem[TowerStats.OfferCount];
     private readonly bool[] sold = new bool[TowerStats.OfferCount];
     private readonly HudIcon[] shopSymbols=new HudIcon[TowerStats.OfferCount];
+    private readonly Image[] shopUpgradePortraits=new Image[TowerStats.OfferCount];
     private readonly Button[] buttons = new Button[TowerStats.OfferCount];
     private readonly Image[] cardIcons = new Image[TowerStats.OfferCount];
     private readonly Text[] labels = new Text[TowerStats.OfferCount];
@@ -82,6 +85,7 @@ public sealed partial class TowerShop : MonoBehaviour
     {
         ObserveShopRevision(board.ShopRevision);
         if (match?.Summary != null) { arrowTowerPrice = match.Summary.towerPrice; raiseHexPrice = match.Summary.raisePrice; refreshPrice = match.Summary.refreshPrice; }
+        ObserveFreeRefreshes(board.FreeRefreshes);if(board.FreeRefreshes>0)refreshPrice=0;
         earnedAffinities=board.UnlockedAffinities;Gold = board.Gold;liveProgressionBoard=board;progressionSnapshot=null;affinity=board.JusticarAffinity;unlockedAffinity=board.UnlockedJusticarAffinity;
         for (int i = 0; i < offers.Length; i++) { offers[i] = (ShopItem)board.Offers[i]; sold[i] = board.Sold[i]; }
         if (selected >= 0 && (sold[selected] || match != null && !match.LocalCanBuild)) CancelPlacement();
@@ -91,6 +95,7 @@ public sealed partial class TowerShop : MonoBehaviour
     {
         ObserveShopRevision(snapshot.shopRevision);
         if (match?.Summary != null) { arrowTowerPrice = match.Summary.towerPrice; raiseHexPrice = match.Summary.raisePrice; refreshPrice = match.Summary.refreshPrice; }
+        ObserveFreeRefreshes(snapshot.freeRefreshes);if(snapshot.freeRefreshes>0)refreshPrice=0;
         earnedAffinities=snapshot.unlockedAffinities??new[]{snapshot.unlockedJusticarAffinity,0,0,0,0};Gold = snapshot.gold;liveProgressionBoard=null;progressionSnapshot=snapshot;affinity=snapshot.justicarAffinity;unlockedAffinity=snapshot.unlockedJusticarAffinity;
         for (int i = 0; i < offers.Length; i++) { offers[i] = (ShopItem)snapshot.offers[i]; sold[i] = snapshot.sold[i]; }
         if (selected >= 0 && (sold[selected] || match != null && !match.LocalCanBuild)) CancelPlacement();
