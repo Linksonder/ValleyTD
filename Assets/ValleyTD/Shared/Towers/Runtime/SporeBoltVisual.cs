@@ -82,7 +82,9 @@ public sealed class SporeBoltVisual : MonoBehaviour
             Vector3 normal = Vector3.ProjectOnPlane(start - destination, Vector3.up).normalized;
             if (normal == Vector3.zero) normal = Vector3.up;
             if (follow != null) destination = follow.position + normal * .09f;
-            orb.position = Vector3.Lerp(start, destination, elapsed / duration);
+            float flight = Mathf.Clamp01(elapsed / duration);
+            float lift = Mathf.Min(.22f, Vector3.Distance(start, destination) * .06f);
+            orb.position = Vector3.Lerp(start, destination, flight) + Vector3.up * (4f * lift * flight * (1f - flight));
             if (elapsed < duration) return;
             hit = true; elapsed = 0; orb.gameObject.SetActive(false); impact?.Invoke(); impact = null;
             if (follow != null)

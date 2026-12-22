@@ -83,3 +83,13 @@ MonoBehaviour:
     texture: {fileID: 2800000, guid: 35344358cfe2fb54dbc74cdbcb90482a, type: 3}
   - key: Wildfang/wildfang_savage_strike
     texture: {fileID: 2800000, guid: b4ecc281dcf69fc4d8960818cd16e700, type: 3}
+  - key: Justicars/justicars_radiant_reach
+    texture: {fileID: 2800000, guid: 75e8626590064fce9ef16779c041d593, type: 3}
+  - key: Justicars/justicars_sanctuary
+    texture: {fileID: 2800000, guid: c3d3416fa51444c9983f287ebcce761a, type: 3}
+  - key: Justicars/justicars_judgment
+    texture: {fileID: 2800000, guid: 1c13d15793f2426b8412aaa4b534167e, type: 3}
+  - key: Wildfang/wildfang_momentum
+    texture: {fileID: 2800000, guid: c18367b6a89847beab7971582a86a39f, type: 3}
+  - key: Scraplings/scraplings_overdrive
+    texture: {fileID: 2800000, guid: 8c06c4d50d4e49558e65d86556d01dde, type: 3}

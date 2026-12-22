@@ -32,8 +32,8 @@ public sealed partial class TowerShop
         for(int source=0;source<tiles.Length;source++)
         {
             if(source==cell||!Occupied(source)||HexRange.Distance(tiles[source].GridPosition,tiles[cell].GridPosition)>1+Mathf.RoundToInt(DetailsModifier(source,UpgradeStat.AuraRadius)))continue;
-            float native=KindAt(source)==TowerKind.SanctuaryOfGrace?.2f*(1+DetailsModifier(source,UpgradeStat.EffectStrength)):0;
-            best=Mathf.Max(best,native+DetailsModifier(source,speed?UpgradeStat.AuraSpeed:UpgradeStat.AuraDamage));
+            float contribution=progression.shardUpgrades.AuraContribution(KindAt(source),DetailsState(source),speed);
+            best=Mathf.Max(best,contribution);
         }
         return best*(1+DetailsModifier(cell,UpgradeStat.IncomingBuff));
     }
@@ -219,7 +219,7 @@ public sealed partial class TowerShop
         int price=placed||traitHoverOffer.HasValue?form?.price??0:GetPrice(index);
         buyHoverPrice.text=price.ToString();
         buyHoverStats[0].text=form==null?"-":form.damage.ToString();
-        buyHoverStats[1].text=form==null||form.attack==TowerAttack.Support?"-":(form.interval*progression.shardUpgrades.SeedIntervalMultiplier(form)).ToString("0.##")+"s";
+        buyHoverStats[1].text=form==null||form.attack==TowerAttack.Support?"-":progression.shardUpgrades.AttackInterval(form,form.kind).ToString("0.##")+"s";
         buyHoverStats[2].text=form==null?"-":form.minimumRange>0?$"{form.minimumRange+1}-{form.range}":form.range.ToString();
         int hitDamage=form?.damage??0;
         if(placed&&form!=null)
@@ -228,51 +228,58 @@ public sealed partial class TowerShop
             float bonus=liveProgressionBoard?.TowerDamageBonus[cell]??progressionSnapshot?.towerDamageBonus?[cell]??0;
             float empower=liveProgressionBoard?.EmpowerDamage(cell)??(progressionSnapshot?.empoweredHexes?[cell]==(int)HexEmpowerment.Power?progressionSnapshot.mazeSettings?.powerBonus??0:0);
             float aura=DetailsAura(cell);
-            int damage=Mathf.RoundToInt(form.damage*(1+bonus+empower)*(1+aura))+Mathf.RoundToInt(Mod(UpgradeStat.FlatLight));
+            int damage=TowerCombatStats.Damage(form.damage,bonus,empower,aura)+TowerCombatStats.BaseBonus(form,Mod(UpgradeStat.FlatLight));
             hitDamage=damage;
             buyHoverStats[0].text=damage.ToString();
             float speed=(progressionSnapshot?.towerSpeedBonus?[cell]??0)+DetailsAura(cell,true);
+            speed+=DetailsState(cell)?.momentum??0;
             if(DetailsState(cell)?.killSpeedRemaining>0)speed+=Mod(UpgradeStat.KillSpeed);
             if(progressionSnapshot?.empoweredHexes?[cell]==(int)HexEmpowerment.Haste)speed+=progressionSnapshot.mazeSettings?.hasteBonus??0;
-            float interval=liveProgressionBoard?.AttackInterval(cell)??form.interval*progression.shardUpgrades.SeedIntervalMultiplier(form)/(1+speed);
+            float interval=liveProgressionBoard?.AttackInterval(cell)??progression.shardUpgrades.AttackInterval(form,form.kind,speed);
             buyHoverStats[1].text=form.attack==TowerAttack.Support?"-":interval.ToString("0.##")+"s";
             TowerRange.Read(tiles[cell].TowerSlot.Tower,out int maximum,out int minimum);
             buyHoverStats[2].text=minimum>0?$"{minimum+1}-{maximum}":maximum.ToString();
         }
         if(form!=null)
         {
-            if(form.kind==TowerKind.ArcaneBurst)
+            if(form.UsesCharge&&form.attack==TowerAttack.Splash)
             {
-                rows.Add(("Charged Magic",$"{form.chargeDuration:0.##}s charge - prefers high-health enemies",HudIconKind.Crystal));
-                rows.Add(("Small Splash",$"{form.splashDamageFraction:P0} secondary damage - {form.splashRadius:0.##} radius",HudIconKind.Attack));
+                rows.Add(("Charged Magic",$"{buyHoverStats[1].text} charge - prefers high-health enemies",HudIconKind.Crystal));
+                rows.Add(("Small Splash",$"{form.splashDamageFraction:P0} secondary damage - {progression.shardUpgrades.BlastRadius(form,Mod(UpgradeStat.AreaRadius)):0.##} radius",HudIconKind.Attack));
             }
-            else if(form.kind==TowerKind.RuneWeaver)
+            else if(form.attack==TowerAttack.RunePulse)
             {
-                rows.Add(("Rune Pulse",$"{form.chargeDuration:0.##}s charge - marks all enemies in range",HudIconKind.Crystal));
+                rows.Add(("Rune Pulse",$"{buyHoverStats[1].text} charge - marks all enemies in range",HudIconKind.Crystal));
                 rows.Add(("Rune Stacks",$"Up to {form.maxRuneStacks} - non-magic hits trigger {form.runeDamage} bonus magic damage",HudIconKind.Attack));
             }
-            else if(form.kind==TowerKind.SanctuaryOfGrace)
-                rows.Add(("Holy Aura",$"+{.2f*(1+Mod(UpgradeStat.EffectStrength))+Mod(UpgradeStat.AuraDamage):P0} damage / +{.2f*(1+Mod(UpgradeStat.EffectStrength))+Mod(UpgradeStat.AuraSpeed):P0} speed - radius {1+Mathf.RoundToInt(Mod(UpgradeStat.AuraRadius))}",HudIconKind.Star));
-            else if(form.kind==TowerKind.SunspireBeacon)
+            else if(ValleyTD.Towers.Behaviors.TowerBehaviors.Influence(form.kind)!=null)
+                rows.Add(("Holy Aura",$"+{ValleyTD.Towers.Behaviors.TowerBehaviors.NativeAura(form.kind,false,Mod(UpgradeStat.EffectStrength))+Mod(UpgradeStat.AuraDamage):P0} damage / +{ValleyTD.Towers.Behaviors.TowerBehaviors.NativeAura(form.kind,true,Mod(UpgradeStat.EffectStrength))+Mod(UpgradeStat.AuraSpeed):P0} speed - radius {1+Mathf.RoundToInt(Mod(UpgradeStat.AuraRadius))}",HudIconKind.Star));
+            else if(form.attack==TowerAttack.HexLight)
             {
                 rows.Add(("Illumination",$"{form.damage} damage/s - {ValleyTD.Towers.Behaviors.SunspireBehavior.Duration:0.#}s duration",HudIconKind.Star));
                 rows.Add(("Exposing Light",$"Enemies take +{ValleyTD.Towers.Behaviors.SunspireBehavior.DamageTakenBonus:P0} tower damage",HudIconKind.Attack));
             }
             else if(form.attack==TowerAttack.Pierce)rows.Add(("Piercing Shot","Hits every enemy along its firing lane",HudIconKind.Attack));
-            else if(form.attack==TowerAttack.Splash)rows.Add((form.trait==3?"Spore Burst":"Area Blast",$"{form.splashRadius+Mod(UpgradeStat.AreaRadius)*progression.shardUpgrades.hexRadiusWorld:0.##} splash radius",form.trait==3?HudIconKind.Mushroom:HudIconKind.Attack));
-            else rows.Add(("Focused Shot",form.trait==3?"Single target; only attacks unpoisoned enemies":"Single-target attack",HudIconKind.Attack));
-            if(form.slowMultiplier<1&&form.slowDuration>0)rows.Add(("Slowing Hit",$"Slow: {Mathf.Min(.95f,(1-form.slowMultiplier)*(1+Mod(UpgradeStat.EffectStrength))):P0} - {form.slowDuration*(1+Mod(UpgradeStat.EffectDuration)):0.#}s",HudIconKind.Refresh));
-            if(form.kind==TowerKind.SpiralTotem&&rows.Count>0)rows.RemoveAt(0);
+            else if(form.attack==TowerAttack.Splash)rows.Add((form.hitPolicy==TowerHitPolicy.Poison?"Spore Burst":"Area Blast",$"{progression.shardUpgrades.BlastRadius(form,Mod(UpgradeStat.AreaRadius)):0.##} splash radius",form.hitPolicy==TowerHitPolicy.Poison?HudIconKind.Mushroom:HudIconKind.Attack));
+            else if(form.targetFilter!=TowerTargetFilter.Unslowed)rows.Add(("Focused Shot",form.targetFilter==TowerTargetFilter.Unpoisoned?"Single target; only attacks unpoisoned enemies":"Single-target attack",HudIconKind.Attack));
+            if(form.slowMultiplier<1&&form.slowDuration>0)rows.Add(("Slowing Hit",$"Slow: {1-TowerCombatStats.SlowMultiplier(form,Mod(UpgradeStat.EffectStrength)):P0} - {form.slowDuration*(1+Mod(UpgradeStat.EffectDuration)):0.#}s",HudIconKind.Refresh));
             var rules=progression.shardUpgrades;
-            if(form.trait==3)
+            if(form.hitPolicy==TowerHitPolicy.Poison||Mod(UpgradeStat.PoisonDamage)>0)
             {
-                rows.Insert(0,("Poison",$"Poison: {Mathf.Max(1,Mathf.RoundToInt((Mod(UpgradeStat.PoisonDamage)>0?Mod(UpgradeStat.PoisonDamage):hitDamage*rules.poisonDamageFraction)*(1+Mod(UpgradeStat.DotDamage))))*(1+Mod(UpgradeStat.TickRate))/rules.poisonTickInterval:0.#} dmg/s - {(rules.definitions.FirstOrDefault(d=>d.id=="toxic_weapon")?.duration??rules.poisonDuration)*(1+Mod(UpgradeStat.EffectDuration)):0.#}s",HudIconKind.Mushroom));
-                rows.Add(("Seed Cycle",$"{(rules.seedsAreStoredShots?Mathf.Max(1,Mathf.RoundToInt(rules.seedCapacity*(1+Mod(UpgradeStat.ResourceCapacity)))):rules.seedCapacity*(1+Mod(UpgradeStat.ResourceCapacity))):0.#} shots - {rules.SeedReloadRate(form)*(1+Mod(UpgradeStat.ResourceRecovery)):0.#}/s regrowth; "+(rules.seedsAreStoredShots?"reloads while idle":"seeds boost damage"),HudIconKind.Build));
+                int tick=rules.TickDamage(hitDamage,form.hitPolicy==TowerHitPolicy.Poison,Mod(UpgradeStat.PoisonDamage),Mod(UpgradeStat.DotDamage));
+                float duration=rules.TickDuration(false,Mod(UpgradeStat.EffectDuration));
+                rows.Insert(0,("Poison",$"Poison: {tick/rules.TickInterval(Mod(UpgradeStat.TickRate)):0.#} dmg/s - {duration:0.#}s",HudIconKind.Mushroom));
             }
-            if(form.trait==4)
+            float capacity=rules.ResourceCapacity(form,Mod(UpgradeStat.ResourceCapacity));
+            if(form.resource==TowerResource.Seeds)
             {
-                rows.Add(("Overheating",$"{rules.heatPerAttack*Mathf.Max(0,1-Mod(UpgradeStat.ResourceEfficiency)):0.#} heat/shot - {rules.heatCapacity*(1+Mod(UpgradeStat.ResourceCapacity)):0.#} capacity",HudIconKind.Attack));
-                rows.Add(("Cooling",$"{rules.coolingRate*rules.overheatCoolingMultiplier*(1+Mod(UpgradeStat.ResourceRecovery)):0.#} heat/s while overheated - resumes when fully cooled",HudIconKind.Refresh));
+                float rate=rules.SeedReloadRate(form,Mod(UpgradeStat.ResourceRecovery));
+                rows.Add(("Seed Cycle",$"{capacity:0.#} shots - {rate:0.##}/s regrowth; "+(rules.seedsAreStoredShots?"reloads while idle":"seeds boost damage"),HudIconKind.Build));
+            }
+            if(form.resource==TowerResource.Heat)
+            {
+                rows.Add(("Overheating",$"{rules.HeatPerShot(Mod(UpgradeStat.ResourceEfficiency)):0.#} heat/shot - {capacity:0.#} capacity",HudIconKind.Attack));
+                rows.Add(("Cooling",$"{rules.CoolingRate(true,Mod(UpgradeStat.ResourceRecovery)):0.#} heat/s while overheated - resumes when fully cooled",HudIconKind.Refresh));
             }
             if(form.trait==1)rows.Add(("Critical Hits",$"{Mathf.Clamp01(rules.baseCriticalChance+Mod(UpgradeStat.CriticalChance)):P0} chance - {rules.baseCriticalMultiplier+Mod(UpgradeStat.CriticalDamage):0.##}x damage",HudIconKind.Paw));
         }
@@ -282,11 +289,10 @@ public sealed partial class TowerShop
         buyHoverPriceFrame.gameObject.SetActive(!journal&&!placed);
         Layout(buyHoverTitle.rectTransform,new Vector2(.34f,1),Vector2.one,new Vector2(0,-44),new Vector2(journal||placed?-22:-120,-14));
         buyHoverStatCaptions[0].text=form?.attack==TowerAttack.RunePulse?"RUNE DAMAGE":form?.attack==TowerAttack.Support?"SUPPORT":"DAMAGE";
-        buyHoverStatCaptions[1].text=form?.kind==TowerKind.ArcaneBurst||form?.kind==TowerKind.RuneWeaver?"CHARGE":"INTERVAL";
+        buyHoverStatCaptions[1].text=form?.UsesCharge==true?"CHARGE":"INTERVAL";
         buyHoverStatCaptions[2].text=form?.attack==TowerAttack.Support?"AURA RANGE":"RANGE";
         if(form?.attack==TowerAttack.RunePulse)buyHoverStats[0].text=form.runeDamage.ToString();
         if(form?.attack==TowerAttack.Support){buyHoverStats[0].text="—";buyHoverStats[2].text="Adjacent";}
-        if(form?.kind==TowerKind.ArcaneBurst||form?.kind==TowerKind.RuneWeaver)buyHoverStats[1].text=(placed?liveProgressionBoard?.AttackInterval(placedDetailsCell)??form.chargeDuration:form.chargeDuration).ToString("0.##")+"s";
         if(upgrade!=null)
         {
             buyHoverStatCaptions[0].text="TIER";buyHoverStats[0].text=upgrade.tier.ToString();
@@ -322,10 +328,18 @@ public sealed partial class TowerShop
         buyHoverStatus.gameObject.SetActive(!journal);
         // Keep detailed cards in the unused bottom-left corner.
         var canvas=(RectTransform)uiRoot.transform;
-        float scale=Mathf.Min(.7f,Mathf.Max(.01f,(canvas.rect.width-24)/HoverCardWidth),Mathf.Max(.01f,(canvas.rect.height-24)/popupHeight));
+        float width=canvas.rect.width-24, bottom=12;
+        if(!menuJournalMode && shopPanel!=null && shopPanel.gameObject.activeInHierarchy)
+        {
+            shopPanel.GetWorldCorners(buyHoverCorners);
+            float left=canvas.InverseTransformPoint(buyHoverCorners[0]).x-canvas.rect.xMin;
+            if(left>24) width=Mathf.Min(width,left-24);
+            else bottom=canvas.InverseTransformPoint(buyHoverCorners[1]).y-canvas.rect.yMin+12;
+        }
+        float scale=Mathf.Max(0,Mathf.Min(.7f,width/HoverCardWidth,(canvas.rect.height-bottom-12)/popupHeight));
         buyHover.anchorMin=buyHover.anchorMax=Vector2.zero;buyHover.pivot=Vector2.zero;
         buyHover.localScale=Vector3.one*scale;
-        buyHover.anchoredPosition=new Vector2(12,12);
+        buyHover.anchoredPosition=new Vector2(12,bottom);
     }
 }
 

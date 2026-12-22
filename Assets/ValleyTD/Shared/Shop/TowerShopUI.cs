@@ -14,6 +14,77 @@ public sealed partial class TowerShop
     private ShopRefreshDial refreshDial;
     private Text refreshCountdown;
     private readonly Text[] upgradeBadges=new Text[TowerStats.OfferCount];
+    private RectTransform draftPanel;
+    private Text draftPrompt;
+    private readonly Text[] draftNames=new Text[3],draftDescriptions=new Text[3],draftTypes=new Text[3];
+    private bool SoloDraft=>match!=null&&match.SoloDraft;
+
+    private void BuildDraft()
+    {
+        shopPanel.gameObject.SetActive(false);
+        if(inventoryPanel!=null)inventoryPanel.gameObject.SetActive(false);
+        draftPanel=Panel("Choose a reward",uiRoot.transform,new Color(.035f,.055f,.065f,.96f));
+        var center=new Vector2(.5f,.5f);
+        Layout(draftPanel,center,center,new Vector2(-450,-205),new Vector2(450,205));
+        PlaytestUi.ShapeShopBody(draftPanel.GetComponent<Image>());
+        var heading=Label("Choose one",draftPanel,30,TextAnchor.MiddleCenter);
+        heading.text="Choose one";
+        Layout(heading.rectTransform,Vector2.up,Vector2.one,new Vector2(0,-54),new Vector2(0,-6));
+        draftPrompt=Label("Placement",uiRoot.transform,21,TextAnchor.MiddleCenter);
+        draftPrompt.gameObject.AddComponent<Outline>();
+        Layout(draftPrompt.rectTransform,Vector2.zero,Vector2.right,new Vector2(0,40),new Vector2(0,92));
+        for(int i=0;i<3;i++)
+        {
+            var card=(RectTransform)buttons[i].transform;
+            card.SetParent(draftPanel,false);
+            Layout(card,new Vector2(i/3f,0),new Vector2((i+1)/3f,1),new Vector2(12,18),new Vector2(-12,-60));
+            foreach(Transform child in card)child.gameObject.SetActive(false);
+            buttons[i].GetComponent<TowerHover>().enabled=false;
+            buttons[i].transition=Selectable.Transition.ColorTint;
+            var colors=buttons[i].colors;colors.highlightedColor=new Color(1.4f,1.4f,1.4f);buttons[i].colors=colors;
+            var art=cardIcons[i];art.gameObject.SetActive(true);
+            Layout(art.rectTransform,Vector2.zero,Vector2.one,new Vector2(58,160),new Vector2(-58,-42));
+            draftTypes[i]=Label("Type",card,16,TextAnchor.MiddleCenter);
+            Layout(draftTypes[i].rectTransform,Vector2.up,Vector2.one,new Vector2(4,-42),new Vector2(-4,-6));
+            draftNames[i]=Label("Name",card,24,TextAnchor.MiddleCenter);
+            Layout(draftNames[i].rectTransform,Vector2.zero,Vector2.right,new Vector2(12,117),new Vector2(-12,159));
+            draftDescriptions[i]=Label("Effect",card,18,TextAnchor.UpperCenter);
+            Layout(draftDescriptions[i].rectTransform,Vector2.zero,Vector2.right,new Vector2(15,14),new Vector2(-15,110));
+            var hex=HudIcon.Add(card,HudIconKind.Hexagon,new Color(.53f,.91f,.64f),0);
+            hex.name="Terrain";
+            Layout(hex.rectTransform,Vector2.zero,Vector2.one,new Vector2(84,181),new Vector2(-84,-63));
+        }
+    }
+
+    private void RefreshDraft()
+    {
+        if(draftPanel==null)BuildDraft();
+        bool choosing=liveProgressionBoard!=null&&liveProgressionBoard.Choosing&&match.LocalCanBuild;
+        draftPanel.gameObject.SetActive(choosing&&selected<0);
+        draftPrompt.gameObject.SetActive(choosing&&selected>=0);
+        if(!choosing)return;
+        if(selected>=0)
+        {
+            draftPrompt.text=(progression.shardUpgrades.Offer((OfferKind)offers[selected])!=null?
+                "Select a highlighted tower":offers[selected]==ShopItem.RaiseHex?"Raise a hex to redirect the road":"Place your tower · Flat ground rises automatically")+"     /     Right-click to choose again";
+            return;
+        }
+        for(int i=0;i<3;i++)
+        {
+            var offer=(OfferKind)offers[i];var upgrade=progression.shardUpgrades.Offer(offer);
+            var form=progression.Card(offer);bool hex=offer==OfferKind.RaiseHex;
+            buttons[i].interactable=CanSelectOffer(i);
+            buttons[i].GetComponent<Image>().color=hex?new Color(.12f,.25f,.19f):upgrade!=null?new Color(.23f,.16f,.31f):new Color(.13f,.21f,.27f);
+            buttons[i].transform.Find("Terrain").gameObject.SetActive(hex);
+            cardIcons[i].gameObject.SetActive(!hex);
+            cardIcons[i].sprite=upgrade!=null?TowerPresentation.UpgradeIcon(upgrade):TowerPresentation.Icon(offer);
+            cardIcons[i].color=Color.white;
+            draftTypes[i].color=new Color(1,.8f,.39f);
+            draftTypes[i].text=(i+1)+"    /    "+(hex?"TERRAIN":upgrade!=null?"UPGRADE":TowerPresentation.TraitName(form.trait));
+            draftNames[i].text=hex?"Raise a hex":upgrade?.name??form.name;
+            draftDescriptions[i].text=hex?"Block a tile to turn the road. You can build on it later.":upgrade?.description??form.description;
+        }
+    }
     private int shownFreeRefreshes;
     private float freeRefreshAwardUntil;
     private void ObserveFreeRefreshes(int count)
@@ -41,6 +112,7 @@ public sealed partial class TowerShop
     private void Refresh()
     {
         if (goldLabel == null) return;
+        if(SoloDraft){RefreshDraft();RefreshAffinityUI();return;}
         goldLabel.text = $"GOLD  {Gold}";
         statusLabel.text = selected < 0 ? "Build from shop · Choose an empty raised hex" :
             offers[selected] == ShopItem.RaiseHex ? "Raise a hex +0.5  |  Right-click / Esc to cancel" :
@@ -185,7 +257,7 @@ public sealed partial class TowerShop
             Layout(divider,new Vector2(x,0),new Vector2(x,1),new Vector2(-2,16),new Vector2(-1,-16));
         }
         BuildProgressionUI();
-        BuildHexLootUI();
+        if(!SoloDraft)BuildHexLootUI();
 
         foreach(var button in buttons)button.transform.Find("Slot hotkey")?.SetAsLastSibling();
     }

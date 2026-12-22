@@ -88,10 +88,12 @@ namespace ValleyTD.ProjectileLab
             for (int i = 0; i < pieces.Count; i++)
             {
                 bool droplet = i > lobes;
-                float height = droplet ? Mathf.Sin(Mathf.Clamp01(t / .55f) * Mathf.PI) : grow * settle;
+                float flight = Mathf.Clamp01(t / (.46f + .035f * (i % 5)));
+                float height = droplet ? 4f * flight * (1f - flight) : grow * settle;
                 var p = positions[i];
-                pieces[i].localPosition = new Vector3(p.x * (.4f + .6f * grow), p.y * height, p.z * (.4f + .6f * grow));
-                var s = scales[i] * (droplet ? Mathf.Max(0f, 1f - t / .6f) : grow * settle);
+                float spread = droplet ? flight : .4f + .6f * grow;
+                pieces[i].localPosition = new Vector3(p.x * spread, p.y * height, p.z * spread);
+                var s = scales[i] * (droplet ? 1f - flight * flight : grow * settle);
                 if (!droplet) s.y *= settle;
                 pieces[i].localScale = s;
             }

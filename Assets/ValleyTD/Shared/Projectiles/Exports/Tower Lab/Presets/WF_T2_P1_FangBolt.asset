@@ -36,8 +36,9 @@ MonoBehaviour:
   shape: 0
   heavyArrow: 1
   javelinGroundFinish: 1
-  javelinShockwaveRadius: 0.68
+  javelinShockwaveRadius: 0.95
   javelinTipWake: 1
+  javelinPressureWave: 1
   javelinWakeFadeInDistance: 0.55
   visualPrefab: {fileID: 0}
   color: {r: 0.87, g: 0.75, b: 0.62, a: 1}
@@ -71,11 +72,11 @@ MonoBehaviour:
   cloudDuration: 2.8
   groundImpact: 0
   groundHeight: 0.03
-  flightParticles: 0
+  flightParticles: 1
   flightParticleStreaks: 0
-  flightParticleRate: 24
-  flightParticleSize: 0.2
-  flightParticleLifetime: 0.65
-  flightParticleSpeed: 1.2
+  flightParticleRate: 42
+  flightParticleSize: 0.26
+  flightParticleLifetime: 0.34
+  flightParticleSpeed: 1.55
   flightParticleSpread: 1
   flightParticleInheritVelocity: 0.15

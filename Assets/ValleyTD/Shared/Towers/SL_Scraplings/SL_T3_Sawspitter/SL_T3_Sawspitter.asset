@@ -19,6 +19,7 @@ MonoBehaviour:
     prefabResource: Towers/Scraplings/Sawspitter
     kind: 33
     trait: 4
+    resource: 2
     tier: 3
     attack: 1
     splashRadius: 1.15

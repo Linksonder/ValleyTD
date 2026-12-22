@@ -171,9 +171,7 @@ public sealed partial class TowerShop
 
         if(liveProgressionBoard!=null)return liveProgressionBoard.EligibleUpgrade(quickUpgradeCell,trait,d);
 
-        var rules=progression.shardUpgrades;var history=state?.applied??System.Array.Empty<string>();
-
-        return d.shardTraits.Contains(trait)&&(ShardUpgradeRules.Capabilities(form)&d.required)==d.required&&earnedAffinities[trait]>=rules.upgradeAffinity[(int)d.tier]&&(!rules.requireTargetAffinity||earnedAffinities[form.trait]>=rules.upgradeAffinity[(int)d.tier])&&(rules.maxUpgradesPerTower==0||history.Length<rules.maxUpgradesPerTower)&&(d.maxStacks==0||history.Count(id=>id==d.id)<d.maxStacks);
+        return d.shardTraits.Contains(trait)&&progression.shardUpgrades.Compatible(form,state,d,earnedAffinities[trait]);
 
     }
 

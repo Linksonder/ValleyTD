@@ -134,15 +134,19 @@ public sealed class TowerWeaponView : MonoBehaviour
     {
         if (heavyRecoil)
         {
-            const float kickTime = .035f;
+            float kickTime = Mathf.Min(.035f, recoveryDuration * .25f);
+            float returnTime = Mathf.InverseLerp(kickTime, recoveryDuration, elapsed);
+            // A small rebound as the barrel settles back onto its stop.
             float kick = elapsed < kickTime ? Mathf.SmoothStep(0f, 1f, elapsed / kickTime) :
-                1f - Mathf.SmoothStep(0f, 1f, (elapsed - kickTime) / Mathf.Max(.01f, recoveryDuration - kickTime));
-            SetShotPose(0f, kick);
+                Mathf.Cos(returnTime * Mathf.PI * .83f) * (1f - Mathf.SmoothStep(0f, 1f, returnTime));
+            float stringTime = Mathf.Clamp01(elapsed / .18f);
+            SetShotPose(0f, kick, Mathf.Cos(stringTime * Mathf.PI * 5f) * (1f - stringTime) * (1f - stringTime));
             return;
         }
         float settle = Mathf.Clamp01(elapsed / .22f);
-        float spring = Mathf.Cos(settle * Mathf.PI * 4f) * Mathf.Pow(1f - settle, 3f);
-        SetShotPose(0f, spring);
+        float spring = Mathf.Cos(settle * Mathf.PI * 3f) * Mathf.Pow(1f - settle, 3f);
+        float vibration = Mathf.Cos(settle * Mathf.PI * 5f) * Mathf.Pow(1f - settle, 3f);
+        SetShotPose(0f, spring, vibration);
     }
 
     public void PlayShot(float elapsed = 0f)
@@ -160,16 +164,19 @@ public sealed class TowerWeaponView : MonoBehaviour
         SetShotPose(0f, 0f);
     }
 
-    void SetShotPose(float tension, float recoil)
+    void SetShotPose(float tension, float recoil, float vibration = 0f)
     {
         if (bowstring != null)
-            bowstring.SetPosition(1, stringRest - Vector3.forward * (drawDistance * tension - .075f * recoil));
+        {
+            bowstring.SetPosition(1, stringRest - Vector3.forward * (drawDistance * tension - .075f * vibration));
+        }
         if (recoilBody != null)
         {
             if (!capturedRecoilRotation) { recoilRestRotation = recoilBody.localRotation; capturedRecoilRotation = true; }
-            Vector3 axis = recoilRestRotation * recoilAxis;
+            // The Spore Mortar aims and recoils on the same transform. Preserve its live aim.
+            Vector3 axis = (recoilBody == weaponPivot ? recoilBody.localRotation : recoilRestRotation) * recoilAxis;
             recoilBody.localPosition = recoilOrigin + axis * (chargeDistance * tension - recoilDistance * recoil);
-            if (heavyRecoil) recoilBody.localRotation = recoilRestRotation * Quaternion.Euler(-recoilPitch * recoil, 0f, 0f);
+            if (heavyRecoil && recoilBody != weaponPivot) recoilBody.localRotation = recoilRestRotation * Quaternion.Euler(-recoilPitch * recoil, 0f, 0f);
         }
     }
     public void Aim(Vector3 target)

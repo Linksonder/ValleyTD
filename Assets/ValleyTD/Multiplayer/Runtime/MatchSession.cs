@@ -18,12 +18,12 @@ using ValleyTD.Towers;
 public sealed partial class MatchSession : MonoBehaviour
 {
     public enum SessionPhase { Menu, Connecting, Lobby, Playing, Ended }
-    public enum NetworkingMode { OwnerSnapshots, ExperimentalLockstep }
-    [Serializable] public sealed class Player { public ulong clientId;public int board;public bool ready,bot;public string name; }
+    public enum NetworkingMode { OwnerSnapshots = 0, Lockstep = 1 }
+    [Serializable] public sealed class Player { public ulong clientId;public int board;public bool ready,bot,replacement;public string name; }
     [Serializable] private sealed class JoinIdentity { public string token,name; }
     [Serializable] public sealed class LobbyState { public string matchId,reason;public SessionPhase phase;public Player[] players=Array.Empty<Player>();public bool lockstep,lockstepDiagnostics;public float lockstepBufferSeconds=.2f; }
     [Serializable] private sealed class ReadyCommand { public bool ready; }
-    private const string StateMessage="match.lobby.v25",ReadyMessage="match.ready.v25",Protocol="valley-match/36:";
+    private const string StateMessage="match.lobby.v25",ReadyMessage="match.ready.v25",Protocol="valley-match/37:";
     private string playerName="Player";
     private readonly Dictionary<ulong,string> approvedNames=new Dictionary<ulong,string>();
     private static string CleanName(string value)
@@ -37,9 +37,9 @@ public sealed partial class MatchSession : MonoBehaviour
     [SerializeField] private ushort defaultPort=7777;
     [SerializeField] private MatchRules rules=new MatchRules();
     [SerializeField,Tooltip("New seed for each normal match. Disable to replay Rules.seed.")] private bool randomizeSeed=true;
-    [SerializeField] private NetworkingMode networkingMode;
+    [SerializeField] private NetworkingMode networkingMode=NetworkingMode.Lockstep;
     [SerializeField,Range(.05f,1f)] private float lockstepBufferSeconds=.2f;
-    [SerializeField] private bool lockstepDiagnostics;
+    [SerializeField,Tooltip("Expensive per-tick state comparison. Only for short tests with two human players.")] private bool lockstepDiagnostics;
     public bool LockstepActive=>state.lockstep;
     private NetworkManager network;
     private UnityTransport transport;
@@ -136,7 +136,7 @@ public sealed partial class MatchSession : MonoBehaviour
     }
     private IEnumerator StartEditorLockstep(string role)
     {
-        networkingMode=NetworkingMode.ExperimentalLockstep;autoReady=true;
+        networkingMode=NetworkingMode.Lockstep;autoReady=true;
         playerName=role=="host"?"EditorHost":"EditorPeer";
         address="127.0.0.1";portText=defaultPort.ToString(CultureInfo.InvariantCulture);
         Application.runInBackground=true;
@@ -212,15 +212,18 @@ public sealed partial class MatchSession : MonoBehaviour
     public bool StartMatch()
     {
         if(onlineBusy||!IsAuthority||state.phase!=SessionPhase.Lobby||pending.Count>0||PlayerCount<(localSimulation?1:2)||PlayerCount>Capacity||!state.players.All(p=>p.ready))return false;
-        bool experiment=networkingMode==NetworkingMode.ExperimentalLockstep||Environment.GetCommandLineArgs().Contains("--td-lockstep");
-        if(experiment&&(PlayerCount!=2||state.players.Any(p=>p.bot)||!network.IsListening))
-        {status="Lockstep experiment requires exactly two connected human players, without bots.";return false;}
         var launchArgs=Environment.GetCommandLineArgs();
+        state.lockstep=!localSimulation&&(networkingMode==NetworkingMode.Lockstep||launchArgs.Contains("--td-lockstep"));
         float selectedBuffer=lockstepBufferSeconds;
         if(float.TryParse(Argument(launchArgs,"--td-lockstep-buffer-ms"),NumberStyles.Float,CultureInfo.InvariantCulture,out float bufferMs)&&!float.IsNaN(bufferMs)&&!float.IsInfinity(bufferMs))selectedBuffer=bufferMs/1000f;
-        state.lockstep=experiment;state.lockstepBufferSeconds=Mathf.Clamp(selectedBuffer,.05f,1f);
-        state.lockstepDiagnostics=lockstepDiagnostics&&!launchArgs.Contains("--td-lockstep-no-diagnostics");
-        state.phase=SessionPhase.Playing;Broadcast();Debug.Log("MATCH_STARTED players="+PlayerCount+" seed="+rules.seed);return true;
+        state.lockstepBufferSeconds=Mathf.Clamp(selectedBuffer,.05f,1f);
+        state.lockstepDiagnostics=state.lockstep&&lockstepDiagnostics&&!launchArgs.Contains("--td-lockstep-no-diagnostics");
+        if(state.lockstepDiagnostics&&state.players.Count(p=>!p.bot)!=2)
+        {
+            state.lockstepDiagnostics=false;
+            Debug.LogWarning("Full lockstep diagnostics require two human players. Starting without diagnostics.");
+        }
+        state.phase=SessionPhase.Playing;Broadcast();Debug.Log($"MATCH_STARTED players={PlayerCount} seed={rules.seed} lockstep={state.lockstep} diagnostics={state.lockstepDiagnostics}");return true;
     }
     private void Register()
     {
@@ -275,7 +278,7 @@ public sealed partial class MatchSession : MonoBehaviour
     }
     private void Send(string message,ulong recipient,string json)
     {
-        using(var writer=new FastBufferWriter(4096,Allocator.Temp)){writer.WriteValueSafe(json);network.CustomMessagingManager.SendNamedMessage(message,recipient,writer,NetworkDelivery.ReliableSequenced);}
+        using(var writer=new FastBufferWriter(4096,Allocator.Temp)){writer.WriteValueSafe(json);network.CustomMessagingManager.SendNamedMessage(message,recipient,writer,NetworkDelivery.ReliableFragmentedSequenced);}
     }
     private void Broadcast()
     {
@@ -331,8 +334,16 @@ public sealed partial class MatchSession : MonoBehaviour
             var player=state.players.FirstOrDefault(p=>!p.bot&&p.clientId==id);if(player==null)return;
             if(state.phase==SessionPhase.Playing)
             {
-                if(state.lockstep){Failure("Lockstep experiment stopped: peer disconnected. No bot takeover or recovery.");return;}
-                player.bot=true;player.ready=true;runtime?.TakeOverBoard(player.board);Broadcast();
+                if(id==network.LocalClientId)return;
+                player.bot=true;player.ready=true;
+                if(state.lockstep)
+                {
+                    // Stop waiting for the guest now. Only a host batch can change the simulator.
+                    player.replacement=true;
+                    state.lockstepDiagnostics=false;
+                }
+                else runtime?.TakeOverBoard(player.board);
+                Broadcast();
             }
             else{state.players=state.players.Where(p=>p!=player).ToArray();for(int i=0;i<PlayerCount;i++){state.players[i].board=i;if(!state.players[i].bot)state.players[i].ready=false;}Broadcast();}
         }

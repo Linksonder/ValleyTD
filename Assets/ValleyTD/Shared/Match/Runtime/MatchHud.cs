@@ -195,6 +195,7 @@ public sealed partial class MatchHud : MonoBehaviour
         };
         var modes=Panel("Combat Modes",root.transform,new Color(.045f,.055f,.025f,.62f));
         Place(modes,new Vector2(.5f,0),new Vector2(.5f,0),new Vector2(-160,125),new Vector2(160,162));
+        if(runtime.SoloDraft){wallet.gameObject.SetActive(false);modes.gameObject.SetActive(false);}
         defenseButton=ModeButton("Defense",modes,0,()=>{view.SendingPanelOpen=false;view.ShowDefense();});
         offenseButton=ModeButton("Offense",modes,.5f,()=>{if(Seamless)view.SendingPanelOpen=true;else view.ShowOffense();});
         PlaytestUi.CleanShopSurface(modes.GetComponent<Image>(),true);
@@ -301,6 +302,11 @@ public sealed partial class MatchHud : MonoBehaviour
         readonlyBanner.SetActive(watching&&view.ViewedPlayer==local);
         readonlyBanner.GetComponentInChildren<Text>(true).text="WATCHING "+summary.players[view.ViewedPlayer].name+" · Click a player to switch";
         defenseButton.interactable=!me.bot&&!me.eliminated&&!summary.finished;
+        if(runtime.SoloDraft)
+        {
+            detail.text="";
+            if(summary.finished&&summary.winner<0)resultText.text="DEFEAT";
+        }
         offenseButton.interactable=!me.bot&&!me.eliminated&&!summary.finished;
         defenseButton.GetComponent<Image>().color=!view.IsOffense&&view.ViewedPlayer==local?new Color(.22f,.38f,.3f):new Color(.14f,.18f,.22f);
 
@@ -326,6 +332,12 @@ public sealed partial class MatchHud : MonoBehaviour
         string action=building?"Preparation":summary.roundKind==StageRoundKind.Gift?"Gift":summary.roundKind==StageRoundKind.Boss?"Boss":summary.roundKind==StageRoundKind.Portal?"Portal":"Attack";
         timerCaption.text=summary.finished?"MATCH COMPLETE":summary.round==0&&!building?"Opening gift":stage+" – "+action;
         timerSeconds.text=summary.finished?"":Mathf.CeilToInt(remaining)+"s";
+        if(runtime.SoloDraft&&runtime.CombatPaused)
+        {
+            timerCaption.text="Paused · Choose your reward";
+            timerSeconds.text="";
+            timerFill.anchorMax=Vector2.one;
+        }
     }
     private void BuildPhaseFeedback()
     {
@@ -431,7 +443,7 @@ public sealed partial class MatchHud : MonoBehaviour
         modeHint.text=summary.finished?"MATCH COMPLETE":can?(closing?$"ROUND ENDS IN {seconds}s":$"MONSTER BUYING OPEN · {seconds}s LEFT"):me.eliminated||me.bot?"SPECTATING · READ ONLY":summary.phase==RoundPhase.Combat?"TARGET ELIMINATED · OFFENSE CLOSED":summary.phase==RoundPhase.PortalRotation?"PORTALS ROTATING · TOWERS AVAILABLE":"SENDING OPENS IN "+Mathf.CeilToInt(summary.secondsUntilSummon)+"s · TOWERS AVAILABLE AT HOME";
         modeHint.color=can?new Color(1,.78f,.35f):new Color(.7f,.76f,.78f);
         bool countdown=can&&summary.remaining<=3;bool toast=Time.unscaledTime<noticeUntil;
-        phaseNotice.SetActive(!summary.finished&&(countdown||toast));
+        phaseNotice.SetActive(!runtime.SoloDraft&&!summary.finished&&(countdown||toast));
         if(countdown){noticeHeading.fontSize=42;noticeHeading.text=seconds.ToString();noticeDetail.text="Round ends";noticeHeading.color=new Color(1,.75f,.25f);noticeFade.alpha=1;}
         else if(toast){noticeHeading.fontSize=23;noticeHeading.text=noticeTitle;noticeDetail.text=noticeMessage;noticeHeading.color=new Color(1,.85f,.5f);noticeFade.alpha=Mathf.Clamp01((noticeUntil-Time.unscaledTime)/.35f);}
     }
@@ -774,6 +786,7 @@ public sealed partial class MatchHud
     private float purchaseAge;
     public void ShowKillGold(Vector3 position,int amount,Camera camera,bool bossReward=false)
     {
+        if(runtime.SoloDraft)return;
         if(root==null||!root.activeInHierarchy||camera==null||amount<=0)return;
         Vector3 screen=camera.WorldToScreenPoint(position);if(screen.z<=0)return;
         var canvas=(RectTransform)root.transform;RectTransformUtility.ScreenPointToLocalPointInRectangle(canvas,screen,null,out var start);
@@ -786,6 +799,7 @@ public sealed partial class MatchHud
     private void ObserveIncome(MatchSummary summary)
     {
         var me=summary.players[runtime.Session.LocalBoard];
+        if(runtime.SoloDraft)return;
         if(observedIncomePayments<0){observedIncomePayments=me.incomePayments;return;}
         if(me.incomePayments<=observedIncomePayments)return;observedIncomePayments=me.incomePayments;
         if(me.lastIncomePayment<=0||root==null||!root.activeInHierarchy)return;

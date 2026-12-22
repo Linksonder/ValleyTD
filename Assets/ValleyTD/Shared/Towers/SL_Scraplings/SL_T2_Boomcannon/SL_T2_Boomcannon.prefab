@@ -98,14 +98,14 @@ MonoBehaviour:
   drawDistance: 0
   recoilOrigin: {x: 0, y: 0, z: 0}
   recoilAxis: {x: 0, y: 0.305, z: 0.952}
-  recoilDistance: 0.16
+  recoilDistance: 0.22
   chargeDistance: 0
   aimSmoothTime: 0.14
   turnSpeed: 180
   aimTolerance: 5
   heavyRecoil: 1
   recoveryDuration: 0.42
-  recoilPitch: 4
+  recoilPitch: 7
 --- !u!114 &1103
 MonoBehaviour:
   m_ObjectHideFlags: 0

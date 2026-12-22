@@ -16,23 +16,23 @@ MonoBehaviour:
   explosionShockwave: 1
   explosionSmoke: 1
   explosionSparkBurst: 1
-  explosionFlashDuration: 0.16
-  explosionGroundFlash: 0.9
-  explosionShockwaveDuration: 0.55
-  explosionSmokeDelay: 0.04
-  explosionSparkSpeed: 5
-  explosionSparkLifetime: 0.9
+  explosionFlashDuration: 0.115
+  explosionGroundFlash: 1.05
+  explosionShockwaveDuration: 0.34
+  explosionSmokeDelay: 0.065
+  explosionSparkSpeed: 4.6
+  explosionSparkLifetime: 0.48
   impactStyle: 1
   explosionHotColor: {r: 1, g: 0.5, b: 0.04, a: 1}
   explosionSmokeColor: {r: 0.18, g: 0.15, b: 0.13, a: 1}
-  explosionDuration: 2.5
-  explosionPuffs: 18
-  explosionSparks: 32
-  explosionRise: 1.5
+  explosionDuration: 1.05
+  explosionPuffs: 13
+  explosionSparks: 24
+  explosionRise: 0.85
   explosionErosion: 0.85
   explosionNoiseScale: 3
   explosionErosionSpeed: 2.5
-  explosionCoreLight: 1.4
+  explosionCoreLight: 1.8
   shape: 2
   heavyArrow: 0
   javelinGroundFinish: 0
@@ -47,9 +47,9 @@ MonoBehaviour:
   orbFlareScale: 2.6
   orbFlarePulse: 3
   orbFlareStar: 0
-  speed: 1.76
+  speed: 10
   arcHeight: 0.7542085
-  trailTime: 0.18
+  trailTime: 0.10
   trailWidth: 0.4
   trailHotCore: 0
   trailVapor: 0
@@ -77,6 +77,7 @@ MonoBehaviour:
   groundImpact: 1
   groundHeight: 0.03
   flightParticles: 1
+  cannonMuzzleBlast: 1
   flightParticleStreaks: 0
   flightParticleRate: 24
   flightParticleSize: 0.2

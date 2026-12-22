@@ -111,7 +111,7 @@ public sealed partial class TowerShop : MonoBehaviour
         IsSpectating = value;
         CancelPlacement();
         if (uiRoot != null) uiRoot.SetActive(!value || match!=null&&match.View!=null&&match.View.SendingPanelOpen&&match.View.ViewedPlayer==match.Session.LocalBoard);
-        if(shopPanel!=null)shopPanel.gameObject.SetActive(!value);
+        if(shopPanel!=null)shopPanel.gameObject.SetActive(!value&&!SoloDraft);
     }
     public int SelectedOffer => selected;
     public bool BlocksShopHotkeys=>menuJournalMode||treePanel!=null&&treePanel.activeInHierarchy||quickUpgradePanel!=null&&quickUpgradePanel.activeInHierarchy||placedDetailsCell>=0||hexChoicePanel!=null&&hexChoicePanel.activeInHierarchy||HexPlacementRequired||GiftOpening;
@@ -123,7 +123,7 @@ public sealed partial class TowerShop : MonoBehaviour
         var offer = (OfferKind)offers[index];
         if (liveProgressionBoard != null) return liveProgressionBoard.OfferPrice(offer);
         if (progressionSnapshot?.offerPrices != null) return progressionSnapshot.offerPrices[index];
-        return progression.Card(offer)?.price ?? (offer == OfferKind.RaiseHex ? raiseHexPrice : arrowTowerPrice);
+        return progression.shardUpgrades.Offer(offer)?.goldCost ?? progression.Card(offer)?.price ?? (offer == OfferKind.RaiseHex ? raiseHexPrice : arrowTowerPrice);
     }
     public bool IsSold(int index) => index >= 0 && index < sold.Length && sold[index];
 

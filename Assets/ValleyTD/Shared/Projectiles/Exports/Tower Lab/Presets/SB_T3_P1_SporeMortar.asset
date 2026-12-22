@@ -48,7 +48,7 @@ MonoBehaviour:
   orbFlareStar: 0
   speed: 8.5
   arcHeight: 1.4
-  trailTime: 0.74118143
+  trailTime: 0.12
   trailWidth: 0.7848101
   trailHotCore: 0
   trailVapor: 1
@@ -76,10 +76,13 @@ MonoBehaviour:
   groundImpact: 1
   groundHeight: 1.2883435
   flightParticles: 1
+  cannonMuzzleBlast: 1
+  muzzleFlashColor: {r: 1, g: 0.14, b: 0.58, a: 1}
+  muzzleSmokeColor: {r: 0.74, g: 0.16, b: 0.46, a: 1}
   flightParticleStreaks: 0
   flightParticleRate: 24.303797
   flightParticleSize: 0.35379747
-  flightParticleLifetime: 0.9626582
+  flightParticleLifetime: 0.42
   flightParticleSpeed: 1.7299578
   flightParticleSpread: 1
   flightParticleInheritVelocity: 0.031856544

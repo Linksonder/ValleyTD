@@ -35,7 +35,7 @@ public sealed partial class TowerShop
 #endif
             if(close||click&&!RectTransformUtility.RectangleContainsScreenPoint(buyHover,pointer))ClosePlacedDetails();
         }
-        if(refresh&&shopPanel!=null&&shopPanel.gameObject.activeInHierarchy&&!PlaytestUi.IsTyping)TryRefreshShop();
+        if(refresh&&!SoloDraft&&shopPanel!=null&&shopPanel.gameObject.activeInHierarchy&&!PlaytestUi.IsTyping)TryRefreshShop();
         foreach(var menu in new[]{treePanel,quickUpgradePanel})
         {
             if(menu==null||!menu.activeSelf)continue;
@@ -53,14 +53,19 @@ public sealed partial class TowerShop
         UpdateMenuInput();
         if(menuJournalMode){UpdateMenuJournal();return;}
         int hotkey=PlaytestUi.ShopSlotHotkey();
-        if(hotkey>=0&&!BlocksShopHotkeys&&!IsSpectating&&shopPanel!=null&&shopPanel.gameObject.activeInHierarchy&&
+        if(hotkey>=0&&!BlocksShopHotkeys&&!IsSpectating&&shopPanel!=null&&(SoloDraft?hotkey<3&&draftPanel!=null&&draftPanel.gameObject.activeInHierarchy:shopPanel.gameObject.activeInHierarchy)&&
             (match==null||match.View!=null&&!match.View.SendingPanelOpen&&!match.View.IsOffense&&match.View.ViewedPlayer==match.Session.LocalBoard))SelectOffer(hotkey);
         UpdateShopAnimations();
         RefreshBuyHover();
         placementRange?.Hide();
         if(IsSpectating||HexPlacementRequired||(treePanel!=null&&treePanel.activeSelf))ClearRangeSelection();
         UpdateSanctuaryCoverage();
-        if(UpdateHexLootInput())return;
+        if(SoloDraft)
+        {
+            if(routePreview!=null)routePreview.gameObject.SetActive(false);
+            if(selected<0){ClearPlacementHexes();marker.enabled=false;return;}
+        }
+        else if(UpdateHexLootInput())return;
         UpdatePlacementHexes();RefreshQuickUpgrade();
         if(treePanel!=null&&treePanel.activeSelf)
         {
@@ -85,7 +90,7 @@ public sealed partial class TowerShop
         cancel = Input.GetMouseButtonDown(1) || Input.GetKeyDown(KeyCode.Escape);
 #endif
         if (cancel) { CancelPlacement(); return; }
-        if (RectTransformUtility.RectangleContainsScreenPoint(shopPanel, pointer) ||
+        if (!SoloDraft&&RectTransformUtility.RectangleContainsScreenPoint(shopPanel, pointer) ||
             (EventSystem.current != null && EventSystem.current.IsPointerOverGameObject()))
         {
             if(click&&selected>=0&&offers[selected]==ShopItem.RaiseHex)CancelPlacement();
@@ -122,6 +127,8 @@ public sealed partial class TowerShop
         if (hovered == null) return;
         if(selected<0){marker.enabled=false;return;}
         bool valid = ValidTarget(hovered);
+        if(SoloDraft&&valid&&Mathf.Approximately(hovered.SurfaceHeight,1))
+            DrawRoutePreview(liveProgressionBoard,liveProgressionBoard.PreviewRouteAfter(new[]{CellFor(hovered)}));
         var prefab=PrefabFor(offers[selected]);
         if(prefab!=null)
         {
@@ -152,7 +159,7 @@ public sealed partial class TowerShop
     }
     private void UpdatePlacementHexes()
     {
-        if(selected<0||IsSpectating||tiles==null||(treePanel!=null&&treePanel.activeSelf)||match!=null&&!match.LocalCanBuild)
+        if(selected<0||SoloDraft&&progression.shardUpgrades.Offer((OfferKind)offers[selected])==null||IsSpectating||tiles==null||(treePanel!=null&&treePanel.activeSelf)||match!=null&&!match.LocalCanBuild)
         {if(highlightedOffer!=-2)ClearPlacementHexes();return;}
         int sequence=match?.Sequence??0;
         if(highlightedOffer==selected&&highlightSequence==sequence)return;

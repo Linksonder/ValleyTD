@@ -20,6 +20,7 @@ MonoBehaviour:
     prefabResource: Towers/Scraplings/Boltwatch
     kind: 31
     trait: 4
+    resource: 2
     tier: 1
     attack: 0
     splashRadius: 1.15

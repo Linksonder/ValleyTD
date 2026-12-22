@@ -8,7 +8,7 @@ public sealed class BoardSnapshot
 {
     public const int MaxCreatures=4096;
     public const int MaxShots=128;
-    [Serializable] public sealed class Orc { public bool bossReward; public int projectileShieldRadius;public float guardianCooldown=5,guardianRemaining;public float speedAuraApplied;public int id,shield,packBonus,healPulse; public float sporeShieldRemaining=4; public Vector3 p; public float auraHealRemaining=2; public float visualScale=1; public float yaw,speed,baseSpeed; public int hp,maxHp; public string monsterId;
+    [Serializable] public sealed class Orc { public bool bossReward; public int projectileShieldRadius;public float guardianCooldown=MonsterStats.GuardianInterval,guardianRemaining;public float speedAuraApplied;public int id,shield,packBonus,healPulse; public float sporeShieldRemaining=4; public Vector3 p; public float auraHealRemaining=2; public float visualScale=1; public float yaw,speed,baseSpeed; public int hp,maxHp; public string monsterId;
         public int corruptionStacks;public RuneMark[] runes=Array.Empty<RuneMark>();public int cell,next=-1,attacker=-1,spawnRound,killGold,leakDamage;public float groundRadius=.14f;
     }
     [Serializable] public sealed class Shot { public int id,kind,targetId;public Vector3 from,to;public float duration,age; }

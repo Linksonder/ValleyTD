@@ -77,7 +77,8 @@ public static class TowerPresentation
     public static int Trait(TowerKind kind)=>Array.Find(roster,f=>f.kind==kind)?.trait??(kind==TowerKind.Paladin?0:5);
     public static string TraitName(int trait)=>new[]{"JUSTICARS","WILDFANG","RUNEKEEPERS","SPOREBORN","SCRAPLINGS","SIEGE"}[trait];
     public static Color TraitColour(int trait)=>trait==0?JusticarColour:trait==1?new Color(.95f,.28f,.25f):trait==2?new Color(.25f,.65f,1):trait==3?new Color(.75f,.35f,.95f):trait==4?new Color(1f,.47f,.08f):new Color(.8f,.62f,.45f);
-    public static Sprite UpgradeIcon(ShardUpgradeDefinition definition)=>definition==null?null:UpgradeIconCatalog.Load(definition.iconResource);
+    public static Sprite UpgradeIcon(ShardUpgradeDefinition definition)=>definition==null?null:
+        UpgradeIconCatalog.Load(definition.iconResource)??TraitIcon(definition.shardTraits[0]);
     public static Graphic UpgradeGraphic(Transform parent,ShardUpgradeDefinition definition,Color colour,float inset,HudIconKind fallback)
     {
         var sprite=UpgradeIcon(definition);
@@ -124,24 +125,25 @@ public static class TowerPresentation
         string heading=$"{Name(kind,settings)}\n{TraitName(Trait(kind))}";
         if(price>=0)heading+=$"  Â·  {price} gold";
         int damage=Mathf.RoundToInt((form?.damage??TowerStats.Damage(kind))*multiplier);
-        float interval=(form?.interval??TowerStats.Interval(kind))*settings.shardUpgrades.SeedIntervalMultiplier(form)/(1+speedBonus),range=HexRange.Empowered(form?.range??TowerStats.Range(kind),rangeBonus);
+        float interval=settings.shardUpgrades.AttackInterval(form,kind,speedBonus),range=HexRange.Empowered(form?.range??TowerStats.Range(kind),rangeBonus);
         string rangeText=form!=null&&form.minimumRange>0?$"{form.minimumRange+1:0.##}-{range:0.##} hex rings (cannot hit the inner {form.minimumRange} rings)":$"{range:0.##} hex rings";
-        string effect=kind==TowerKind.SunspireBeacon?$"Illuminates one hex within {range:0} hex rings, checking enemy counts every {interval:0.##}s.\nMaintains the busiest eligible hex; ties keep the current target.\nDeals {damage} base light damage each second. Enemies inside take +40% damage from towers. Illumination does not stack.":kind==TowerKind.SanctuaryOfGrace?"Holy aura: +20% damage and +20% attack speed to every attacking tower on the six touching hexes.\nWorks across all factions and hex heights. Multiple Sanctuaries do not stack. This tower does not attack.":form?.attack==TowerAttack.Support?$"Bless one nearby attacker every {interval:0.##}s.\n+{Mathf.RoundToInt(form.blessingDamage*multiplier)} damage on its next attack; range {form.blessingRange:0.##}.\nBlessings do not stack. This tower does not attack.":
+        string effect=form?.attack==TowerAttack.HexLight?$"Illuminates one hex within {range:0} hex rings, checking enemy counts every {interval:0.##}s.\nMaintains the busiest eligible hex; ties keep the current target.\nDeals {damage} base light damage each second. Enemies inside take +40% damage from towers. Illumination does not stack.":ValleyTD.Towers.Behaviors.TowerBehaviors.Influence(kind)!=null?$"Holy aura: +{ValleyTD.Towers.Behaviors.SanctuaryBehavior.DamageBonus:P0} damage and +{ValleyTD.Towers.Behaviors.SanctuaryBehavior.AttackSpeedBonus:P0} attack speed to every attacking tower on the six touching hexes.\nWorks across all factions and hex heights. Multiple Sanctuaries do not stack. This tower does not attack.":form?.attack==TowerAttack.Support?$"Bless one nearby attacker every {interval:0.##}s.\n+{Mathf.RoundToInt(form.blessingDamage*multiplier)} damage on its next attack; range {form.blessingRange:0.##}.\nBlessings do not stack. This tower does not attack.":
             $"{damage} damage every {interval:0.##}s  Â·  Range {rangeText}\n"+(form?.attack==TowerAttack.Splash?$"Area blast: radius {form.splashRadius:0.##}.":form?.attack==TowerAttack.Pierce||kind==TowerKind.Ballista?"Pierces every creature along the shot's line.":form?.attack==TowerAttack.Beam?"Rapid single-target magic beam.":kind==TowerKind.Wildfang?"Fast single-target nature shots.":kind==TowerKind.SunArbalest?"Slow, heavy single-target light bolt.":"Single-target projectile.");
-        if(kind==TowerKind.ArcaneBurst)effect=$"Charges for {form.chargeDuration:0.##}s, then fires {damage} magic damage at one high-health target.\nSmall splash: {form.splashDamageFraction:P0} damage within {form.splashRadius:0.##} world units. Range {rangeText}.";
-        if(kind==TowerKind.RuneWeaver)effect=$"Charges for {form.chargeDuration:0.##}s, then marks every enemy within {rangeText}.\nUp to {form.maxRuneStacks} Runes per enemy. Non-magical tower hits consume one Rune for {form.runeDamage} bonus magic damage. Magic hits preserve Runes; triggered damage cannot chain.";
+        if(form?.UsesCharge==true&&form.attack==TowerAttack.Splash)effect=$"Charges for {interval:0.##}s, then fires {damage} magic damage at one high-health target.\nSmall splash: {form.splashDamageFraction:P0} damage within {form.splashRadius:0.##} world units. Range {rangeText}.";
+        if(form?.attack==TowerAttack.RunePulse)effect=$"Charges for {interval:0.##}s, then marks every enemy within {rangeText}.\nUp to {form.maxRuneStacks} Runes per enemy. Non-magical tower hits consume one Rune for {form.runeDamage} bonus magic damage. Magic hits preserve Runes; triggered damage cannot chain.";
         string progress="";
         if(form!=null)
         {
             var rules=settings.shardUpgrades;
             if(form.slowMultiplier<1&&form.slowDuration>0)progress+=$"\nHits slow movement by {1-form.slowMultiplier:P0} for {form.slowDuration:0.#}s.";
             if(form.trait==1)progress+=$"\nCritical hits: {rules.baseCriticalChance:P0} chance to deal {rules.baseCriticalMultiplier:0.##}x damage before upgrades.";
-            if(form.trait==3)
+            if(form.hitPolicy==TowerHitPolicy.Poison)
+                progress+=$"\nPoison: {rules.TickDamage(damage)/rules.TickInterval():0.#} damage/s for {rules.TickDuration(false):0.#}s. Repeated hits refresh this tower's poison; different towers can contribute separately.";
+            if(form.resource==TowerResource.Seeds)
             {
-                progress+=$"\nPoison: {Mathf.Max(1,Mathf.RoundToInt(damage*rules.poisonDamageFraction))/rules.poisonTickInterval:0.#} damage/s for {rules.poisonDuration:0.#}s. Repeated hits refresh this tower's poison; different towers can contribute separately.";
-                progress+=rules.seedsAreStoredShots?$"\nSeeds: stores {rules.seedCapacity:0.#} shots. Fires stored shots every {interval:0.##}s, then reloads one seed every {1f/Mathf.Max(.001f,rules.SeedReloadRate(form)):0.##}s while not firing.":$"\nSeeds: up to {rules.seedCapacity:0.#}; regrows {rules.seedGrowthRate:0.#}/s and boosts damage.";
+                progress+=rules.seedsAreStoredShots?$"\nSeeds: stores {rules.ResourceCapacity(form):0.#} shots. Fires stored shots every {interval:0.##}s, then reloads one seed every {1f/Mathf.Max(.001f,rules.SeedReloadRate(form)):0.##}s while not firing.":$"\nSeeds: up to {rules.ResourceCapacity(form):0.#}; regrows {rules.seedGrowthRate:0.#}/s and boosts damage.";
             }
-            if(form.trait==4)progress+=$"\nHeat: +{rules.heatPerAttack:0.#} per shot, {rules.heatCapacity:0.#} capacity. At capacity, firing stops until fully cooled ({rules.coolingRate*rules.overheatCoolingMultiplier:0.#} heat/s while overheated; {rules.heatCapacity/(rules.coolingRate*rules.overheatCoolingMultiplier):0.##}s downtime before upgrades).";
+            if(form.resource==TowerResource.Heat)progress+=$"\nHeat: +{rules.HeatPerShot():0.#} per shot, {rules.ResourceCapacity(form):0.#} capacity. At capacity, firing stops until fully cooled ({rules.CoolingRate(true):0.#} heat/s while overheated; {rules.ResourceCapacity(form)/rules.CoolingRate(true):0.##}s downtime before upgrades).";
         }
         if(blessing>0)progress+=$"\nBlessed: +{blessing} damage on next attack.";
         return heading+"\n\n"+(form!=null?form.description+"\n\n":"")+effect+progress;

@@ -14,14 +14,14 @@ namespace ValleyTD.Match
     {
         public int shield;
         public bool bossReward;
-        public float guardianCooldown=5,guardianRemaining;
+        public float guardianCooldown=MonsterStats.GuardianInterval,guardianRemaining;
         public float sporeShieldRemaining=4;
         public string monsterId;
         public int hp,maxHp,attacker,spawnRound,killGold,leakDamage;
         public float speed,visualScale,slowRemaining,slowMultiplier;
         public bool HasValidAbilityTimers()=>!float.IsNaN(sporeShieldRemaining)&&!float.IsInfinity(sporeShieldRemaining)&&sporeShieldRemaining>=0&&sporeShieldRemaining<=4&&
-            !float.IsNaN(guardianCooldown)&&!float.IsInfinity(guardianCooldown)&&guardianCooldown>=0&&guardianCooldown<=5&&
-            !float.IsNaN(guardianRemaining)&&!float.IsInfinity(guardianRemaining)&&guardianRemaining>=0&&guardianRemaining<=.75f;
+            !float.IsNaN(guardianCooldown)&&!float.IsInfinity(guardianCooldown)&&guardianCooldown>=0&&guardianCooldown<=MonsterStats.GuardianInterval&&
+            !float.IsNaN(guardianRemaining)&&!float.IsInfinity(guardianRemaining)&&guardianRemaining>=0&&guardianRemaining<=MonsterStats.GuardianDuration;
         public PortalTraveller(){}
         public PortalTraveller(SimMinion m){bossReward=m.bossReward;guardianCooldown=m.guardianCooldown;guardianRemaining=m.guardianRemaining;shield=m.shield;sporeShieldRemaining=m.sporeShieldRemaining;monsterId=m.monsterId;hp=m.hp;maxHp=m.maxHp;attacker=m.attacker;spawnRound=m.spawnRound;killGold=m.killGold;leakDamage=m.leakDamage;speed=m.speed;visualScale=m.visualScale;slowRemaining=m.slowRemaining;slowMultiplier=m.slowMultiplier;}
     }

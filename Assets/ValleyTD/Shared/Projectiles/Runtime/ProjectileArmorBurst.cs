@@ -14,6 +14,7 @@ namespace ValleyTD.ProjectileLab
         LineRenderer ring;
         float ringRadius;
         float age, duration;
+        ProjectileGroundFlash strikeFlash;
 
         public static void Spawn(Transform parent, ProjectilePreset preset, Vector3 point, Vector3 normal)
         {
@@ -38,6 +39,12 @@ namespace ValleyTD.ProjectileLab
         {
             duration = ground ? .55f : Mathf.Max(.05f, preset.impactDuration);
             float radius = ground ? Mathf.Max(.25f, preset.javelinShockwaveRadius * .58f) : preset.impactRadius;
+            if (preset.javelinPressureWave)
+            {
+                if (ground) radius *= 1.32f;
+                strikeFlash = ProjectileGroundFlash.TryCreate(transform, new Color(1f, .74f, .33f),
+                    radius, ground ? 1.65f : 1.25f, ground ? .17f : .095f);
+            }
             particles = GetComponent<ParticleSystem>();
             particles.Stop(true, ParticleSystemStopBehavior.StopEmittingAndClear);
             var main = particles.main;
@@ -164,6 +171,7 @@ namespace ValleyTD.ProjectileLab
         {
             if (deltaTime <= 0f) return;
             age += deltaTime;
+            if (strikeFlash != null && !strikeFlash.Tick(age)) strikeFlash = null;
             if (age >= duration)
             {
                 ProjectileLabLifetime.Release(gameObject);
@@ -176,6 +184,7 @@ namespace ValleyTD.ProjectileLab
         void OnDestroy()
         {
             ProjectileLabLifetime.Release(chip);
+            strikeFlash?.Dispose();
             ProjectileLabLifetime.Release(material);
             ProjectileLabLifetime.Release(ringMaterial);
         }

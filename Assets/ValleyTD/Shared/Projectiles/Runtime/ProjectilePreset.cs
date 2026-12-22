@@ -8,6 +8,9 @@ namespace ValleyTD.ProjectileLab
         public enum Shape { Arrow, Beam, Orb, SporeMortar }
         public enum ImpactStyle { Default, StylizedExplosion, EnergyPop, ArmorChips }
         public bool explosionFlash = true;
+        public bool cannonMuzzleBlast;
+        public Color muzzleFlashColor = new Color(1f, .58f, .16f);
+        public Color muzzleSmokeColor = new Color(.52f, .43f, .34f);
         public bool explosionShockwave = true;
         public bool explosionSmoke = true;
         public bool explosionSparkBurst = true;
@@ -38,6 +41,7 @@ namespace ValleyTD.ProjectileLab
         public bool javelinGroundFinish;
         [Min(0f)] public float javelinShockwaveRadius = 1.25f;
         public bool javelinTipWake;
+        public bool javelinPressureWave;
         [Tooltip("Distance over which the wind trail widens after its emitter clears the muzzle. Zero disables the fade-in.")]
         [Min(0f)] public float javelinWakeFadeInDistance = 1.35f;
         [Tooltip("Optional visual prefab, facing local +Z. Keep gameplay scripts off this prefab.")]

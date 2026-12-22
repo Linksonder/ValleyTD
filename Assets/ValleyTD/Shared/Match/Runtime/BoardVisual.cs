@@ -12,7 +12,7 @@ using ValleyTD.Towers;
 /// <summary>Presentation only: no health components, target selection or gameplay coroutines.</summary>
 public sealed partial class BoardVisual : IDisposable
 {
-    private sealed class Actor { public string monsterId;public MonsterPresentation presentation;public GameObject root;public Transform body,projectileAnchor;public HealingAuraVisual healingVisual;public int healPulse;public Transform guardianVisual;public int guardianRadius;public bool guardianActive;public Transform shieldVisual;public int shield;public LineRenderer runeMark,corruptionMark,slowMark;public bool slowed;public int runeCount,corruptionCount;public float runeMarkPulse=1;public Vector3 bodyBase;public float speed,height;public Vector3 start,target;public Quaternion startRotation,rotation;public int hp,maxHp;public Animator animator;public Renderer[] renderers;public ShadowCastingMode[] shadows; }
+    private sealed class Actor { public string monsterId;public MonsterPresentation presentation;public GameObject root;public Transform body,projectileAnchor;public HealingAuraVisual healingVisual;public int healPulse;public GuardianBubbleVisual guardianVisual;public Transform shieldVisual;public int shield;public LineRenderer runeMark,corruptionMark,slowMark;public bool slowed;public int runeCount,corruptionCount;public float runeMarkPulse=1;public Vector3 bodyBase;public float speed,height;public Vector3 start,target;public Quaternion startRotation,rotation;public int hp,maxHp;public Animator animator;public Renderer[] renderers;public ShadowCastingMode[] shadows; }
     private readonly Dictionary<int,Actor> actors=new Dictionary<int,Actor>();
     private readonly Dictionary<string,Stack<Actor>> pools=new Dictionary<string,Stack<Actor>>(StringComparer.Ordinal);
     private readonly Stack<ModularTower>[] towerPools=Enumerable.Range(0,TowerStats.KindCount).Select(_=>new Stack<ModularTower>()).ToArray();
@@ -226,7 +226,7 @@ public sealed partial class BoardVisual : IDisposable
                 weaponViews[i]=tower.gameObject.AddComponent<TowerWeaponView>();
                 weaponViews[i].enabled=false;
             }
-            bool overheated=progression.Find((TowerKind)kind)?.trait==4&&snapshot.upgradeStates?[i]?.overheated==true;
+            bool overheated=progression.Find((TowerKind)kind)?.resource==TowerResource.Heat&&snapshot.upgradeStates?[i]?.overheated==true;
             weaponViews[i]?.SetOverheated(overheated);
             if(tower!=null&&tower.TryGetComponent<TowerIdleMotion>(out var idle))
             {
@@ -280,6 +280,7 @@ public sealed partial class BoardVisual : IDisposable
                     var animator=root.GetComponentInChildren<Animator>();if(animator!=null&&animator.runtimeAnimatorController==null)animator=null;
                     if(animator!=null){animator.applyRootMotion=false;animator.speed=.8667f;animator.cullingMode=AnimatorCullingMode.CullCompletely;}
                     var renderers=root.GetComponentsInChildren<Renderer>(true);
+                    if(monsterId=="scrapling_runner")MonsterVisualPreparation.AddRunnerTrails(root.transform,.33f*look.heightScale);
                     actor=new Actor{monsterId=monsterId,presentation=look,root=root,body=body.transform,bodyBase=body.transform.localPosition,animator=animator,renderers=renderers,shadows=renderers.Select(r=>r.shadowCastingMode).ToArray()};
                 }
                 actor.runeCount=0;actor.runeMarkPulse=1;
@@ -289,7 +290,11 @@ public sealed partial class BoardVisual : IDisposable
                 if(!measure)portalEffects.Arrival(target);
             }
             actor.start=actor.root.transform.position;actor.startRotation=actor.root.transform.rotation;
-            actor.guardianRadius=live!=null?minion.projectileShieldRadius:enemy.projectileShieldRadius;actor.guardianActive=(live!=null?minion.guardianRemaining:enemy.guardianRemaining)>0;
+            float protection=live!=null?minion.guardianRemaining:enemy.guardianRemaining;
+            if(protection>0 && actor.guardianVisual==null)
+                actor.guardianVisual=GuardianBubbleVisual.Create(actor.root.transform,
+                    live!=null?minion.projectileShieldRadius:enemy.projectileShieldRadius,actor.height);
+            if(actor.guardianVisual!=null)actor.guardianVisual.SetRemaining(protection);
             actor.shield=live!=null?minion.shield:enemy.shield;
             actor.target=target;actor.rotation=Map.transform.rotation*Quaternion.Euler(0,yaw,0);actor.hp=hp;actor.maxHp=live!=null?minion.maxHp:enemy.maxHp;
             int nextRunes=live!=null?minion.runes.Count:enemy.runes?.Length??0;
@@ -534,9 +539,7 @@ public sealed partial class BoardVisual : IDisposable
     }
     private void ApplyRuneMark(Actor actor)
     {
-        if(actor.guardianActive&&actor.guardianVisual==null)actor.guardianVisual=GuardianBubbleVisual.Create(actor.root.transform,actor.guardianRadius);
-        if(actor.guardianVisual!=null)actor.guardianVisual.gameObject.SetActive(actor.guardianActive);
-        if(actor.shield>0&&actor.shieldVisual==null)actor.shieldVisual=SporeShieldVisual.Create(actor.root.transform,actor.height+.12f);
+        if(actor.shield>0&&actor.shieldVisual==null)actor.shieldVisual=SporeShieldVisual.Create(actor.root.transform,actor.height/Mathf.Max(.01f,actor.root.transform.lossyScale.y)+.12f);
         if(actor.shieldVisual!=null)actor.shieldVisual.gameObject.SetActive(actor.shield>0);
         if(actor.runeCount>0&&actor.runeMark==null)
         {
@@ -591,7 +594,8 @@ public sealed partial class BoardVisual : IDisposable
             line.loop=true;line.positionCount=40;line.useWorldSpace=true;line.sharedMaterial=arrowMaterial;line.shadowCastingMode=ShadowCastingMode.Off;line.receiveShadows=false;impact.echo=line;
         }
         if(impact.echo!=null)impact.echo.gameObject.SetActive(impact.runePulse);impact.flash.gameObject.SetActive(!impact.runePulse);impact.flash.position=center;impact.flash.localScale=Vector3.one*.6f;impact.line.startWidth=impact.line.endWidth=.085f;
-        for(int i=0;i<40;i++){float angle=i*Mathf.PI*2/40;impact.line.SetPosition(i,impact.runePulse?center:center+new Vector3(Mathf.Sin(angle)*radius,-.26f,Mathf.Cos(angle)*radius));if(impact.runePulse)impact.echo.SetPosition(i,center);}impacts.Add(impact);
+        float initialRadius=radius*.25f;
+        for(int i=0;i<40;i++){float angle=i*Mathf.PI*2/40;impact.line.SetPosition(i,impact.runePulse?center:center+new Vector3(Mathf.Sin(angle)*initialRadius,-.26f,Mathf.Cos(angle)*initialRadius));if(impact.runePulse)impact.echo.SetPosition(i,center);}impacts.Add(impact);
     }
     private static Mesh CreateArrowMesh()
     {
@@ -672,11 +676,11 @@ public sealed partial class BoardVisual : IDisposable
                 flight.root.SetPositionAndRotation(contact.TransformPoint(flight.contactPoint),contact.rotation*flight.contactRotation);
                 continue;
             }
-            if (!flight.landed && victim != null && TowerStats.TracksProjectileTarget(flight.kind,flight.attack)) flight.to=ContactPoint(victim,flight.from,out _);
+            if (!flight.landed && victim != null && TowerStats.TracksProjectileTarget(flight.kind,flight.attack,progression.Find(flight.kind))) flight.to=ContactPoint(victim,flight.from,out _);
             float progress=Mathf.Clamp01(flight.age/flight.duration);
             float arc=flight.kind==TowerKind.Cannon||flight.kind==TowerKind.ScraplingBoomcannon?.65f:flight.attack==TowerAttack.Pierce?0:.25f;
-            Vector3 point=Vector3.Lerp(flight.from,flight.to,progress)+Vector3.up*(Mathf.Sin(progress*Mathf.PI)*arc);
-            Vector3 tangent=flight.to-flight.from+Vector3.up*(Mathf.Cos(progress*Mathf.PI)*Mathf.PI*arc);
+            Vector3 point=Vector3.Lerp(flight.from,flight.to,progress)+Vector3.up*(4f*arc*progress*(1f-progress));
+            Vector3 tangent=flight.to-flight.from+Vector3.up*(4f*arc*(1f-2f*progress));
             flight.root.position=point;if(tangent.sqrMagnitude>.00001f)flight.root.rotation=Quaternion.LookRotation(tangent);
             if(flight.kind==TowerKind.ScraplingSawspitter)flight.root.rotation*=Quaternion.AngleAxis(flight.age*1100f,Vector3.forward);
             if(progress<1)continue;
@@ -695,9 +699,19 @@ public sealed partial class BoardVisual : IDisposable
         for(int i=impacts.Count-1;i>=0;i--)
         {
             var impact=impacts[i];impact.age+=dt;float fade=impact.age/impact.duration;
-            impact.flash.localScale=Vector3.one*(.6f*Mathf.Max(0,1-fade));
+            float remaining=Mathf.Clamp01(1f-fade);
+            impact.flash.localScale=Vector3.one*(.6f*remaining*remaining);
             impact.line.startWidth=impact.line.endWidth=(impact.runePulse?.23f:.085f)*(impact.runePulse?Mathf.Clamp01((1-fade)*4):Mathf.Max(0,1-fade));
-            if(impact.runePulse)
+            if(!impact.runePulse)
+            {
+                float radius=impact.radius*(1f-.75f*remaining*remaining*remaining);
+                for(int point=0;point<40;point++)
+                {
+                    float angle=point*Mathf.PI*2/40;
+                    impact.line.SetPosition(point,impact.center+new Vector3(Mathf.Sin(angle)*radius,-.26f,Mathf.Cos(angle)*radius));
+                }
+            }
+            else
             {
                 float expansion=Mathf.Clamp01(fade);
                 impact.echo.startWidth=impact.echo.endWidth=.07f*Mathf.Clamp01((1-fade)*4);
@@ -706,7 +720,8 @@ public sealed partial class BoardVisual : IDisposable
                     float angle=point*Mathf.PI*2/40;var direction=new Vector3(Mathf.Sin(angle),0,Mathf.Cos(angle));
                     var surface=impact.center+direction*(impact.radius*expansion);
                     impact.line.SetPosition(point,surface);
-                    impact.echo.SetPosition(point,surface+Vector3.up*.025f-direction*(impact.radius*.045f));
+                    float gap=impact.radius*.055f*Mathf.SmoothStep(0f,1f,Mathf.Clamp01(expansion*6f));
+                    impact.echo.SetPosition(point,surface+Vector3.up*.025f-direction*gap);
                 }
             }
             if(fade>=1){impact.line.gameObject.SetActive(false);impactPool.Push(impact);impacts.RemoveAt(i);}
@@ -782,16 +797,16 @@ public sealed partial class BoardVisual : IDisposable
             var screen=camera.WorldToScreenPoint(position);if(screen.z<=0)continue;
             var filled=(state?.applied??Array.Empty<string>()).Select(id=>rules.definitions.FirstOrDefault(d=>d.id==id)).Where(d=>d!=null&&d.slotConsumption>0).SelectMany(d=>Enumerable.Repeat(d,d.slotConsumption)).ToArray();
             var form=progression.Find((TowerKind)towerFrame.towerKinds[cell]);
-            if(state!=null&&(form?.trait==3||form?.trait==4))
+            if(state!=null&&form!=null&&form.resource!=TowerResource.None)
             {
-                bool heat=form.trait==4;
+                bool heat=form.resource==TowerResource.Heat;
                 var resourceScreen=screen;
                 {
                     var heatPosition=tiles[cell].transform.TransformPoint(new Vector3(0,tiles[cell].SurfaceHeight+TowerStats.MuzzleHeight(form.kind)+.25f,0));
                     resourceScreen=camera.WorldToScreenPoint(heatPosition);
                 }
-                float resourceCapacity=(heat?rules.heatCapacity:rules.seedCapacity)*(1+rules.Modifier(state,UpgradeStat.ResourceCapacity));
-                if(!heat)DrawSeedCircles(resourceScreen,state.resource,rules.seedsAreStoredShots?Mathf.Max(1,Mathf.RoundToInt(resourceCapacity)):resourceCapacity);
+                float resourceCapacity=rules.ResourceCapacity(form,rules.Modifier(state,UpgradeStat.ResourceCapacity));
+                if(!heat)DrawSeedCircles(resourceScreen,state.resource,resourceCapacity);
                 else
                 {
                     var bar=new Rect(resourceScreen.x-24,Screen.height-resourceScreen.y-18,48,6);
@@ -823,8 +838,8 @@ public sealed partial class BoardVisual : IDisposable
         for(int source=0;source<tiles.Length;source++)
         {
             if(source==cell||!towerFrame.towers[source]||HexRange.Distance(tiles[source].GridPosition,tiles[cell].GridPosition)>1+Mathf.RoundToInt(DisplayUpgrade(source,UpgradeStat.AuraRadius)))continue;
-            float native=(TowerKind)towerFrame.towerKinds[source]==TowerKind.SanctuaryOfGrace?.2f*(1+DisplayUpgrade(source,UpgradeStat.EffectStrength)):0;
-            best=Mathf.Max(best,native+DisplayUpgrade(source,speed?UpgradeStat.AuraSpeed:UpgradeStat.AuraDamage));
+            float contribution=progression.shardUpgrades.AuraContribution((TowerKind)towerFrame.towerKinds[source],towerFrame.upgradeStates?[source],speed);
+            best=Mathf.Max(best,contribution);
         }
         return best*(1+DisplayUpgrade(cell,UpgradeStat.IncomingBuff));
     }
@@ -833,7 +848,7 @@ public sealed partial class BoardVisual : IDisposable
         var state=towerFrame?.upgradeStates?[cell];if(state==null)return "";
         string hint=$"\nSlots: {progression.shardUpgrades.UsedSlots(state)}/{progression.shardUpgrades.Capacity(state)}"+(state.applied.Length>0?"\nUpgrades: "+string.Join(", ",state.applied.Select(id=>progression.shardUpgrades.definitions.FirstOrDefault(d=>d.id==id) is ShardUpgradeDefinition d?d.name:id)):"");
         var form=progression.Find((TowerKind)towerFrame.towerKinds[cell]);
-        if(form?.trait==3||form?.trait==4)hint+=$"\n{(form.trait==4?"Heat":"Seeds")}: {state.resource:0.0}"+(state.overheated?" Ã‚Â· Cooling down":"");
+        if(form!=null&&form.resource!=TowerResource.None)hint+=$"\n{(form.resource==TowerResource.Heat?"Heat":"Seeds")}: {state.resource:0.0}"+(state.overheated?" Ã‚Â· Cooling down":"");
         return hint;
     }
     private Texture2D seedCircleTexture;
@@ -1192,7 +1207,7 @@ internal sealed class PortalVisualEffects : IDisposable
     private readonly ParticleSystem particles;
     private Vector3 entry,exit;
     private float nextArrival,nextExit;
-    public PortalVisualEffects(HexMap source,BoardSnapshot snapshot,HexTile[] tiles)
+    public PortalVisualEffects(HexMap source,BoardSnapshot snapshot=null,HexTile[] tiles=null)
     {
         map=source;var shader=Resources.Load<Shader>("PortalEnergy");if(shader==null)return;
         var obj=new GameObject("Portal effects");obj.transform.SetParent(map.transform,false);root=obj.transform;
@@ -1201,7 +1216,7 @@ internal sealed class PortalVisualEffects : IDisposable
         sparks=new Material(shader){name="Portal sparks"};sparks.SetColor("_BaseColor",Color.white);sparks.SetFloat("_Spark",1);
         mesh=new Mesh{name="Portal energy surface"};mesh.vertices=new[]{new Vector3(-.6f,0,0),new Vector3(.6f,0,0),new Vector3(.6f,1.8f,0),new Vector3(-.6f,1.8f,0)};
         mesh.uv=new[]{Vector2.zero,Vector2.right,Vector2.one,Vector2.up};mesh.colors=Enumerable.Repeat(Color.white,4).ToArray();mesh.triangles=new[]{0,1,2,0,2,3};mesh.RecalculateBounds();
-        if(snapshot.enemyRoute!=null&&snapshot.enemyRoute.Length>0)
+        if(snapshot?.enemyRoute!=null&&snapshot.enemyRoute.Length>0)
         {
             entry=tiles[snapshot.enemyRoute[0]].transform.localPosition+Vector3.up*tiles[snapshot.enemyRoute[0]].SurfaceHeight;
             int last=snapshot.enemyRoute[snapshot.enemyRoute.Length-1];exit=tiles[last].transform.localPosition+Vector3.up*tiles[last].SurfaceHeight;

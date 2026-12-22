@@ -15,15 +15,14 @@ namespace ValleyTD.Match
         public const float SplashRadius=1.15f, PierceHalfWidth=.22f;
         public static TowerAttack ProjectileAttack(TowerKind kind, TowerFormDefinition form)
         {
-            if (kind == TowerKind.SporeMortar) return TowerAttack.Splash;
-            if (form?.trait == 3) return TowerAttack.Arrow;
+            if (form == null && kind == TowerKind.SporeMortar) return TowerAttack.Splash;
             if (kind == TowerKind.Cannon) return TowerAttack.Splash;
             if (kind == TowerKind.Ballista) return TowerAttack.Pierce;
             return form?.attack ?? TowerAttack.Arrow;
         }
 
-        public static bool TracksProjectileTarget(TowerKind kind, TowerAttack attack) =>
-            attack == TowerAttack.Arrow || kind == TowerKind.Sporeborn || kind == TowerKind.ArcaneBurst;
+        public static bool TracksProjectileTarget(TowerKind kind, TowerAttack attack, TowerFormDefinition form=null) =>
+            attack == TowerAttack.Arrow || (form?.UsesCharge ?? (kind == TowerKind.ArcaneBurst || kind == TowerKind.Sporeborn));
 
         public static float ProjectileFlightTime(TowerKind kind, TowerAttack attack, Vector3 from, Vector3 to)
         {

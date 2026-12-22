@@ -327,6 +327,7 @@ namespace ValleyTD.Match
                 {
                     if(m.cell==GoalCell)
                     {
+                        CurrentStats?.RecordLeak(m);
                         if(RelayEscapes)EscapedUnits.Add(new PortalTraveller(m));
                         int before=Lives;Lives=Mathf.Max(0,Lives-m.leakDamage);m.hp=0;UnindexCrowd(m);
                         Emit("leak",m.attacker<0?"computer":"player",0,m,1,before-Lives);break;
@@ -367,6 +368,7 @@ namespace ValleyTD.Match
                 else m.facingVelocity*=Mathf.Exp(-7f*dt);
                 if(m.hp>0)
                 {
+                    TrackProgress(m);
                     if(progressStart-RemainingRoute(m)<m.MovementSpeed*dt*.1f)m.blockedSeconds+=dt;
                     else m.blockedSeconds=Mathf.Max(0,m.blockedSeconds-dt*2);
                 }

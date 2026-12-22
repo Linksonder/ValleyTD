@@ -36,7 +36,7 @@ namespace ValleyTD.Monsters
                 case "justicar_paladin":return "Heals nearby units, including himself, for 20 HP every 2 seconds within 2 hexes. Healing does not stack. Strong in groups under steady fire; weak against concentrated burst damage.";
                 case "justicar_knight":return "Heavy cavalry with 20 armor and a non-stacking +20% movement aura within 2 hexes. Strong against small physical hits and at leading groups; weak against magic and heavy bursts.";
                 case "runekeeper_mage":return "A hooded mage with 10 flat magic resistance. Strong against repeated small magic hits; weak against physical attacks and large bursts.";
-                case "runekeeper_guardian":return "Raises a 2-hex projectile shield for 0.75 seconds every 5 seconds. Strong against projectile volleys; weak against beams, damage over time and attacks between shield windows.";
+                case "runekeeper_guardian":return "Raises a 1-hex projectile shield for 2 seconds every 8 seconds. Strong against projectile volleys; weak against beams, damage over time and attacks between shield windows.";
                 case "scrapling_runner":return "A quick goblin raider with 30% faster movement. Strong at slipping past slow-firing towers; weak against slows and concentrated splash damage.";
                 case "scrapling_bomber":return "His bomb stuns towers within 2 hexes for 1 second when he dies. Strong against tightly grouped towers; weak against spread-out defenses that kill him at long range.";
                 case "sporeborn_forager":return "Sporeborn tower hits heal this sturdy little forager instead of hurting him. Strong against Sporeborn defenses; weak against physical attacks and other magic.";

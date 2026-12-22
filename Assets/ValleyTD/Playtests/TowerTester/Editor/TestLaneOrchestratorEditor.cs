@@ -93,7 +93,11 @@ public sealed class TestLaneOrchestratorEditor : Editor
         if (spawner == null) return;
         var spawnerData = new SerializedObject(spawner);
         spawnerData.Update();
-        DrawUnitSelector(spawnerData.FindProperty("unitPrefab"), "Monster");
+        var mixed = spawnerData.FindProperty("oneOfEachFactionUnit");
+        var loop = spawnerData.FindProperty("loopingGuardianWave");
+        EditorGUILayout.PropertyField(loop);
+        if (!loop.boolValue) EditorGUILayout.PropertyField(mixed);
+        DrawUnitSelector(spawnerData.FindProperty("unitPrefab"), loop.boolValue || mixed.boolValue ? "Spawn One" : "Monster");
         spawnerData.ApplyModifiedProperties();
         if (Application.isPlaying)
         {

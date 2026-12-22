@@ -113,13 +113,14 @@ public sealed class TowerLaserBeam : IDisposable
         core.SetPosition(1, to);
         glow.SetPosition(0, from);
         glow.SetPosition(1, to);
+        float pulse = .7f * Mathf.Sin(time * 16f) + .3f * Mathf.Sin(time * 27f);
         glow.widthMultiplier = width * Mathf.Lerp(1.15f, 2.1f, spread) *
-            (1f + .18f * spread * Mathf.Sin(time * 41f));
+            (1f + .13f * spread * pulse);
         DrawRibbon(ribbonA, from, span, right, up, 0f, 1f);
         DrawRibbon(ribbonB, from, span, right, up, Mathf.PI, .82f);
         contact.position = to;
         flare?.Tick(time);
-        flare?.SetIntensity(intensity * (1.15f + .3f * Mathf.Sin(time * 53f)));
+        flare?.SetIntensity(intensity * (1.12f + .18f * pulse));
 
         AdvanceSparks(dt);
         if (!firing)

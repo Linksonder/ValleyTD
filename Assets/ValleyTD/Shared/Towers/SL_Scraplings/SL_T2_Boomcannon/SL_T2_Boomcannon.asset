@@ -19,6 +19,7 @@ MonoBehaviour:
     prefabResource: Towers/Scraplings/Boomcannon
     kind: 32
     trait: 4
+    resource: 2
     tier: 2
     attack: 2
     splashRadius: 1.3

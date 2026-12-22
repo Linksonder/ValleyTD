@@ -18,6 +18,7 @@ namespace ValleyTD.ProjectileLab
         TowerLaserBeam arcBeam;
         Transform beamSource;
         Transform customVisual;
+        Transform orbBody;
         ProjectileOrbFlare orbFlare;
         ProjectileFlightParticles flightParticles;
         TrailRenderer trail;
@@ -122,7 +123,9 @@ namespace ValleyTD.ProjectileLab
                 shot.destination = hit + flatPath.normalized * continuation;
                 shot.destination.y = shot.impactGroundHeight - .065f;
                 float initialRise = .42f + 4f * preset.arcHeight;
-                shot.groundArc = initialRise + start.y - shot.destination.y;
+                // Match piercing bolts descend early and skim the line of enemies.
+                shot.groundArc = endpointResolved ? -.82f * Mathf.Max(0f, start.y - hit.y) :
+                    initialRise + start.y - shot.destination.y;
                 shot.hitFraction = endpointResolved ? 1f : flatPath.magnitude / (flatPath.magnitude + continuation);
                 shot.hit = shot.Position(shot.hitFraction);
                 if (endpointResolved)
@@ -202,6 +205,7 @@ namespace ValleyTD.ProjectileLab
                 visual.transform.localScale = preset.shape == ProjectilePreset.Shape.Arrow
                     ? new Vector3(preset.size * .2f, preset.size * .2f, preset.size * 3f)
                     : Vector3.one * preset.size;
+                if (preset.shape == ProjectilePreset.Shape.Orb) shot.orbBody = visual.transform;
                 visual.GetComponent<Renderer>().sharedMaterial = shot.material;
             }
             if (preset.trailTime > 0f && preset.trailWidth > 0f)
@@ -243,8 +247,9 @@ namespace ValleyTD.ProjectileLab
                 }
                 else
                 {
-                    trail.startWidth = width;
-                    trail.endWidth = 0f;
+                    trail.widthCurve = new AnimationCurve(new Keyframe(0f, 1f),
+                        new Keyframe(.24f, .82f, -1.3f, -1.3f), new Keyframe(1f, 0f));
+                    trail.widthMultiplier = width;
                 }
                 trail.minVertexDistance = .04f;
                 trail.shadowCastingMode = ShadowCastingMode.Off;
@@ -263,7 +268,7 @@ namespace ValleyTD.ProjectileLab
             {
                 var sourceMesh = root.GetComponentInChildren<MeshFilter>();
                 if (sourceMesh != null || preset.flightParticleStreaks)
-                    shot.flightParticles = ProjectileFlightParticles.Create(root.transform, sourceMesh, preset);
+                    shot.flightParticles = ProjectileFlightParticles.Create(root.transform, sourceMesh, preset, shot.impactGroundHeight, shot.destination, shot.elapsed);
             }
             if (preset.shape == ProjectilePreset.Shape.Orb)
                 shot.orbFlare = ProjectileOrbFlare.TryCreate(root.transform, preset);
@@ -373,7 +378,14 @@ namespace ValleyTD.ProjectileLab
             if (beam != null)
             {
                 if (elapsed >= Mathf.Max(.02f, preset.beamDuration)) ProjectileLabLifetime.Release(gameObject);
-                else if (beamSource != null) beam.SetPosition(0, beamSource.position);
+                else
+                {
+                    if (beamSource != null) beam.SetPosition(0, beamSource.position);
+                    float phase = elapsed / Mathf.Max(.02f, preset.beamDuration);
+                    float width = preset.size * (1.08f - Mathf.SmoothStep(0f, 1f, Mathf.InverseLerp(.25f, 1f, phase)));
+                    beam.startWidth = width;
+                    beam.endWidth = width * .8f;
+                }
                 return;
             }
             if (contactTarget != null && !contactTarget.gameObject.activeInHierarchy) contactTarget = null;
@@ -386,6 +398,12 @@ namespace ValleyTD.ProjectileLab
             if(!impacted&&t>=hitFraction&&GuardianBubbleVisual.Covers(hit,gameObject.scene)){ProjectileLabLifetime.Release(gameObject);return;}
             FaceFlight(t);
             transform.position = Position(t);
+            if (orbBody != null)
+            {
+                float stretch = .18f * Mathf.Sin(Mathf.PI * t);
+                float radial = 1f / Mathf.Sqrt(1f + stretch);
+                orbBody.localScale = new Vector3(radial, radial, 1f + stretch) * preset.size;
+            }
             UpdateTipWakeSpread();
             UpdateFlightTrails();
             if (t >= 1f && (ShouldStick(preset) || preset.impactStyle == ProjectilePreset.ImpactStyle.EnergyPop ||

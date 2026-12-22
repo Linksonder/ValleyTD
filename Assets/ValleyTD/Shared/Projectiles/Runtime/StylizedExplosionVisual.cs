@@ -73,12 +73,13 @@ namespace ValleyTD.ProjectileLab
             if (smokeMesh != null) smoke.GetComponent<ParticleSystemRenderer>().mesh = smokeMesh;
             sparks = System("Sparks", hotMaterial, .45f, Color.white, preset.explosionHotColor);
             var flashSize = flash.sizeOverLifetime;
-            flashSize.size = Curve(new Keyframe(0f, .3f), new Keyframe(.18f, 1f),
-                new Keyframe(.48f, 1.12f), new Keyframe(1f, .45f));
+            flashSize.size = Curve(new Keyframe(0f, .52f), new Keyframe(.12f, 1.14f),
+                new Keyframe(.36f, 1f), new Keyframe(1f, .32f));
             var flashColor = flash.colorOverLifetime;
             flashColor.color = new Gradient
             {
-                colorKeys = new[] { new GradientColorKey(coreColor, 0f), new GradientColorKey(preset.explosionHotColor, .45f),
+                colorKeys = new[] { new GradientColorKey(Color.Lerp(coreColor, Color.white, .55f), 0f),
+                    new GradientColorKey(coreColor, .16f), new GradientColorKey(preset.explosionHotColor, .45f),
                     new GradientColorKey(preset.explosionHotColor * .55f, 1f) },
                 alphaKeys = new[] { new GradientAlphaKey(1f, 0f), new GradientAlphaKey(.95f, .22f),
                     new GradientAlphaKey(.4f, .65f), new GradientAlphaKey(0f, 1f) }
@@ -89,7 +90,7 @@ namespace ValleyTD.ProjectileLab
             {
                 if (preset.groundImpact)
                     groundFlash = ProjectileGroundFlash.TryCreate(transform, preset.explosionHotColor,
-                        radius, preset.explosionGroundFlash, flashDuration * 1.6f);
+                        radius, preset.explosionGroundFlash * 1.3f, flashDuration * 1.6f);
                 Emit(flash, Vector3.up * radius * .32f, Vector3.up * radius * .75f,
                     radius * 1.02f, flashDuration * 2.6f, Color.white);
                 // Keep the hot lobes close enough for smoke to frame and partially cover them.
@@ -103,11 +104,29 @@ namespace ValleyTD.ProjectileLab
                         flashDuration * (1.9f + .3f * (i % 3)), Color.white);
                 }
             }
+            // Low, fast skirt of dust ahead of the slower rising smoke.
+            if (preset.groundImpact && preset.explosionSmoke && preset.explosionShockwave)
+            {
+                for (int i = 0; i < 10; i++)
+                {
+                    float angle = i * 2.39996f;
+                    var radial = new Vector3(Mathf.Cos(angle), 0f, Mathf.Sin(angle));
+                    float life = .23f + .035f * (i % 4);
+                    Emit(smoke, radial * (.24f * radius) + Vector3.up * .05f,
+                        radial * (radius / life) + Vector3.up * (.35f + .13f * (i % 3)),
+                        radius * (.26f + .06f * (i % 3)), life, new Color(1f, .94f, .84f, .72f));
+                }
+            }
+            // Fast initial spray, then let the embers slow down close to the impact.
+            var velocity = sparks.velocityOverLifetime;
+            velocity.enabled = true;
+            velocity.speedModifier = Curve(new Keyframe(0f, 1.2f), new Keyframe(.32f, .48f), new Keyframe(1f, .16f));
             var random = new System.Random(518);
             for (int i = 0; i < (preset.explosionSparkBurst ? Mathf.Clamp(preset.explosionSparks, 0, 512) : 0); i++)
             {
                 float angle = (float)random.NextDouble() * Mathf.PI * 2f;
-                Vector3 direction = new Vector3(Mathf.Cos(angle), .25f + (float)random.NextDouble(), Mathf.Sin(angle)).normalized;
+                float lift = (i % 4 == 0 ? 1.15f : .16f) + (float)random.NextDouble() * .6f;
+                Vector3 direction = new Vector3(Mathf.Cos(angle), lift, Mathf.Sin(angle)).normalized;
                 Emit(sparks, direction * radius * .35f + Vector3.up * .2f, direction * Mathf.Max(0f, preset.explosionSparkSpeed) * (.9f + (float)random.NextDouble() * .9f),
                     radius * (.045f + (float)random.NextDouble() * .06f),
                     Mathf.Max(.01f, preset.explosionSparkLifetime) * (.65f + (float)random.NextDouble() * .35f), Color.white);
@@ -235,12 +254,15 @@ namespace ValleyTD.ProjectileLab
         {
             float t = Mathf.Clamp01(age / Mathf.Max(.01f, settings.explosionShockwaveDuration));
             ring.enabled = settings.explosionShockwave && t < 1f;
-            ring.startWidth = ring.endWidth = radius * .08f * (1f - t);
-            ProjectileLabMaterials.Opacity(ringMaterial, opacity * (1f - t));
+            if (!ring.enabled) return;
+            float remaining = 1f - t;
+            float front = radius * Mathf.Lerp(.25f, 1.5f, 1f - remaining * remaining * remaining);
+            ring.startWidth = ring.endWidth = radius * .14f * remaining * remaining;
+            ProjectileLabMaterials.Opacity(ringMaterial, opacity * (1f - Mathf.SmoothStep(0f, 1f, t)));
             for (int i = 0; i < ring.positionCount; i++)
             {
                 float angle = i * Mathf.PI * 2f / ring.positionCount;
-                float r = radius * Mathf.Lerp(.1f, 1.5f, 1f - (1f - t) * (1f - t)) * (i % 2 == 0 ? 1f : .96f);
+                float r = front * (i % 2 == 0 ? 1f : 1f - .04f * remaining);
                 ring.SetPosition(i, new Vector3(Mathf.Cos(angle) * r, .04f, Mathf.Sin(angle) * r));
             }
         }

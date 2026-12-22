@@ -19,7 +19,7 @@ MonoBehaviour:
     shopTrait: 2
     shopAffinityRequired: 9
     role: Projectile shield
-    description: Raises a 2-hex projectile shield for 0.75 seconds every 5 seconds.
+    description: Raises a 1-hex projectile shield for 2 seconds every 8 seconds.
       Strong against projectile volleys; weak against beams, damage over time and
       attacks between shield windows.
     stats:
@@ -27,7 +27,7 @@ MonoBehaviour:
       physicalArmor: 8
       magicResistance: 10
       auraHealAmount: 0
-      projectileShieldRadius: 2
+      projectileShieldRadius: 1
       speedAuraBonus: 0
       speedAuraRadius: 2
       sporeShieldAmount: 0

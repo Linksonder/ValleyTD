@@ -254,6 +254,7 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: df6094e46319d06449b6dfe60a0274c9, type: 3}
   m_Name: 
   m_EditorClassIdentifier: 
+  definition: {fileID: 11400000, guid: 328298a1791b934448303285fbabe11e, type: 2}
   foundationPrefab: {fileID: 0}
   wallsPrefab: {fileID: 0}
   topPrefab: {fileID: 0}
@@ -339,6 +340,10 @@ MonoBehaviour:
   recoilBody: {fileID: 5480395027769407290}
   stringRest: {x: 0, y: 0.023, z: 0.065}
   drawDistance: 0.28
+  heavyRecoil: 1
+  recoilDistance: 0.16
+  recoilPitch: 5
+  recoveryDuration: 0.31
 --- !u!1 &7301603935799967812
 GameObject:
   m_ObjectHideFlags: 0

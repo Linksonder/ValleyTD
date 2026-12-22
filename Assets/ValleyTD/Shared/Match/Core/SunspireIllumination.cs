@@ -16,7 +16,7 @@ namespace ValleyTD.Match
 
         void TickIllumination(float dt)
         {
-            illumination.Advance(dt,source=>Towers[source]&&TowerKinds[source]==TowerKind.SunspireBeacon,PulseIllumination);
+            illumination.Advance(dt,source=>Towers[source]&&Progression.Find(TowerKinds[source])?.attack==TowerAttack.HexLight,PulseIllumination);
             if(illuminationCenters==null)
             {
                 illuminationCenters=new Vector3[Heights.Length];illuminationCounts=new int[Heights.Length];
@@ -31,7 +31,7 @@ namespace ValleyTD.Match
             }
             for(int source=0;source<Towers.Length;source++)
             {
-                if(!Towers[source]||TowerStunRemaining[source]>0||TowerKinds[source]!=TowerKind.SunspireBeacon)continue;
+                if(!Towers[source]||TowerStunRemaining[source]>0||Progression.Find(TowerKinds[source])?.attack!=TowerAttack.HexLight)continue;
                 cooldown[source]-=dt;if(cooldown[source]>.00001f)continue;
                 var form=Progression.Find(TowerKinds[source]);
                 int cell=SunspireBehavior.ChooseHex(Definition.Cells[source].position,AttackRange(source),illuminationCenters,illuminationCounts,
@@ -52,7 +52,7 @@ namespace ValleyTD.Match
             int damage=patch.damage;int magic=PrepareArcaneAttack(patch.sourceCell,target,ref damage,out bool echo);
             for(int cast=0;cast<(echo?2:1);cast++)foreach(var enemy in Minions)
                 if(enemy.hp>0&&SunspireBehavior.Contains(enemy.position,Definition.Cells[patch.cell].position))
-                    Damage(enemy,damage,patch.sourceCell,null,cast==0?magic:Mathf.RoundToInt(Modifier(patch.sourceCell,UpgradeStat.ArcaneInfusion)),true);
+                    Damage(enemy,damage,patch.sourceCell,null,cast==0?magic:InfusionDamage(patch.sourceCell),true);
         }
         public float IlluminationDamageMultiplier(Vector3 position,int attackingTower)
         {

@@ -32,9 +32,9 @@ public static class CreatureCatalogBuilder
             InstallTraitUnit("JusticarKnight","Justicar Knight",knight);
             var guardian=soldier.CreateDefinition();guardian.id="runekeeper_guardian";guardian.displayName="Runekeeper Guardian";
             guardian.shopTrait=2;guardian.shopAffinityRequired=9;guardian.stats.health*=2;guardian.multiplayer.attackHealth*=2;
-            guardian.stats.physicalArmor=8;guardian.stats.magicResistance=10;guardian.stats.projectileShieldRadius=2;
+            guardian.stats.physicalArmor=8;guardian.stats.magicResistance=10;guardian.stats.projectileShieldRadius=1;
             guardian.multiplayer.tier=3;guardian.solo.price=guardian.multiplayer.price=50;guardian.role="Projectile shield";
-            guardian.description="Every 5 seconds, projects a 2-hex shield for 0.75 seconds. Projectiles impacting within it do nothing; beams and damage over time still work. Requires 9 Runekeeper affinity.";
+            guardian.description="Every 8 seconds, projects a 1-hex shield for 2 seconds. Projectiles impacting within it do nothing; beams and damage over time still work. Requires 9 Runekeeper affinity.";
             InstallTraitUnit("RunekeeperGuardian","Runekeeper Guardian",guardian);
             var bear=soldier.CreateDefinition();bear.id="wildfang_bear";bear.displayName="Wildfang Bear";
             bear.shopTrait=1;bear.shopAffinityRequired=9;bear.stats.health*=4;bear.multiplayer.attackHealth*=4;

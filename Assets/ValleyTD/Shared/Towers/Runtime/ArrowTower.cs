@@ -19,6 +19,7 @@ public sealed class ArrowTower : MonoBehaviour
     private float arcaneCharge;private int arcanePulse;
     private TowerIdleMotion chargeMotion;
     private float nextShot;
+    private float fangDraw;
     private TowerBuffReceiver buffs;
     public float EffectiveShotsPerSecond=>(Definition!=null?1f/Mathf.Max(.01f,Definition.interval):shotsPerSecond)*(1+(buffs!=null?buffs.AttackSpeedBonus:0));
     public int EffectiveDamage=>Mathf.RoundToInt((Definition?.damage??damage)*(1+(buffs!=null?buffs.DamageBonus:0)));
@@ -58,7 +59,11 @@ public sealed class ArrowTower : MonoBehaviour
             }
         }
         if (weapon != null) weapon.Step(Time.deltaTime);
-        if(target==null){nextShot=Time.time;arcaneCharge=0;chargeMotion?.SetCharge(0,arcanePulse);return;}
+        if(target==null)
+        {
+            if(fangDraw>0){weapon?.Draw(0);fangDraw=0;}
+            nextShot=Time.time;arcaneCharge=0;chargeMotion?.SetCharge(0,arcanePulse);return;
+        }
         if (weapon != null)
         {
             weapon.Aim(target.transform.position);
@@ -70,12 +75,20 @@ public sealed class ArrowTower : MonoBehaviour
             if(arcaneCharge<1)return;
             arcaneCharge=0;arcanePulse++;chargeMotion?.SetCharge(0,arcanePulse);
         }
+        else if(Definition?.kind==ValleyTD.Match.TowerKind.FangBallista && weapon!=null)
+        {
+            if(Time.time < nextShot - weapon.DrawDuration)return;
+            fangDraw+=Time.deltaTime;
+            weapon.Draw(fangDraw);
+            if(fangDraw<weapon.DrawDuration || Time.time<nextShot)return;
+        }
         else if(Time.time<nextShot)return;
         if(weaver){EmitRuneWave();return;}
         if(weapon!=null&&weapon.UsesSmoothAim&&!weapon.IsAimed)return;
         Vector3 origin = arcane&&tower.ProjectileMuzzle!=null?tower.ProjectileMuzzle.position:weapon != null && weapon.Muzzle != null ? weapon.Muzzle.position :
             tower.OccupantSocket != null ? tower.OccupantSocket.position + Vector3.up * .15f : transform.position + Vector3.up * 1.15f;
         ArrowProjectile.Launch(origin, target, EffectiveDamage, arrowSpeed, transform, Definition??scraplingAttack);
+        if(fangDraw>0){nextShot=Time.time;fangDraw=0;}
         weapon?.PlayShot();
         float interval=1f/Mathf.Max(.1f,EffectiveShotsPerSecond);
         nextShot=nextShot>Time.time-interval?nextShot+interval:Time.time+interval;

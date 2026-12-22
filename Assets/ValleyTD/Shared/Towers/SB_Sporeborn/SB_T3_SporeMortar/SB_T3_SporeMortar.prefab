@@ -149,13 +149,13 @@ MonoBehaviour:
   drawDistance: 0
   recoilOrigin: {x: 0.12952524, y: 0.93999994, z: 0.031371217}
   recoilAxis: {x: -0.49232262, y: -0.3860886, z: 0.7800987}
-  recoilDistance: 0.12
+  recoilDistance: 0.21
   chargeDistance: 0.036
   aimSmoothTime: 0
   turnSpeed: 240
   aimTolerance: 0.5
-  heavyRecoil: 0
-  recoveryDuration: 0.22
+  heavyRecoil: 1
+  recoveryDuration: 0.38
   recoilPitch: 0
 --- !u!1001 &462218230727100941
 PrefabInstance:

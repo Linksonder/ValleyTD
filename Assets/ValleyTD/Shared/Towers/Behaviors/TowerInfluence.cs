@@ -16,6 +16,12 @@ namespace ValleyTD.Towers.Behaviors
     public static class TowerBehaviors
     {
         public static ITowerInfluence Influence(TowerKind kind)=>kind==TowerKind.SanctuaryOfGrace?SanctuaryBehavior.Instance:null;
+        // The range check belongs to the caller because upgrades can extend an aura.
+        public static float NativeAura(TowerKind kind,bool speed,float strength)
+        {
+            if(Influence(kind)!=SanctuaryBehavior.Instance)return 0;
+            return (speed?SanctuaryBehavior.AttackSpeedBonus:SanctuaryBehavior.DamageBonus)*(1+strength);
+        }
         public static float AttackSpeedBonus(BoardDefinition board,bool[] occupied,TowerKind[] kinds,TowerProgressionSettings progression,int target)
             =>Bonus(board,occupied,kinds,progression,target,false);
         public static float DamageBonus(BoardDefinition board,bool[] occupied,TowerKind[] kinds,TowerProgressionSettings progression,int target)

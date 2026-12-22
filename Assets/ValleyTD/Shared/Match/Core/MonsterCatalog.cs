@@ -10,6 +10,8 @@ namespace ValleyTD.Match
     [Serializable]
     public sealed class MonsterStats
     {
+        public const float GuardianInterval = 8f;
+        public const float GuardianDuration = 2f;
         public int health = 50;
         public int physicalArmor,magicResistance;
         public int auraHealAmount;

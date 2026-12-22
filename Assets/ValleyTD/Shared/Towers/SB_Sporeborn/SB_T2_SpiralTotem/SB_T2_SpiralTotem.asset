@@ -15,10 +15,14 @@ MonoBehaviour:
   definition:
     id: spiral_totem
     name: Spiral Totem
-    description: Poisons and slows one enemy by 20% for 2 seconds. Only targets enemies without slow; slows do not stack.
+    description: Slows one enemy by 20% for 2 seconds. Only targets enemies without slow; slows do not stack.
     prefabResource: Towers/Sporeborn/SpiralTotem
     kind: 29
     trait: 3
+    resource: 1
+    hitPolicy: 2
+    targetFilter: 2
+    seedFireDelay: 0.08
     tier: 2
     attack: 0
     splashRadius: 1.3

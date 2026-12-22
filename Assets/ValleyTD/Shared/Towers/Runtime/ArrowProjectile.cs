@@ -16,6 +16,7 @@ public sealed class ArrowProjectile : MonoBehaviour
     private TowerAttack attack;
     private float splashRadius,splashFraction=1;
     private bool arcaneBurst;
+    private ProjectilePreset fangBolt;
     private Vector3 fixedDestination;
     private readonly HashSet<EnemyHealth> pierced = new HashSet<EnemyHealth>();
     private readonly List<EnemyHealth> hits = new List<EnemyHealth>();
@@ -35,17 +36,28 @@ public sealed class ArrowProjectile : MonoBehaviour
         projectile.splashRadius = form?.splashRadius ?? 1.15f;
         projectile.arcaneBurst=form?.kind==TowerKind.ArcaneBurst;
         projectile.splashFraction=projectile.arcaneBurst?form.splashDamageFraction:1;
-        projectile.fixedDestination = projectile.attack == TowerAttack.Pierce ? origin + (target.AimPosition-origin).normalized * HexRange.WorldReach(owner.GetComponent<ArrowTower>()?.MaximumRange??form.range) : target.AimPosition;
+        bool pierce = projectile.attack == TowerAttack.Pierce;
+        projectile.fixedDestination = target.AimPosition;
+        if (pierce)
+        {
+            // Measure reach on the board, independent of muzzle height and tilt.
+            Vector3 axis = Vector3.ProjectOnPlane(target.transform.position - owner.position, Vector3.up).normalized;
+            float reach = HexRange.WorldReach(owner.GetComponent<ArrowTower>()?.MaximumRange ?? form.range);
+            projectile.fixedDestination = owner.position + axis * reach;
+            projectile.fixedDestination.y = target.AimPosition.y;
+        }
         var tower=owner.GetComponent<ModularTower>();
         var preset=tower!=null?tower.ProjectilePreset:null;
         if(preset!=null)
         {
+            if (pierce && form.kind == TowerKind.FangBallista) projectile.fangBolt = preset;
             projectile.speed=Mathf.Max(.1f,preset.speed);
             Vector3 aim=projectile.fixedDestination;
             float groundHeight=target.transform.position.y+preset.groundHeight;
             if(preset.groundImpact)aim.y=groundHeight;
             if(projectile.attack!=TowerAttack.Arrow)projectile.fixedDestination=aim;
-            ProjectileLabShot.Launch(owner,preset,origin,aim,target.transform,
+            bool fixedImpact = pierce || (projectile.attack == TowerAttack.Splash && !projectile.arcaneBurst);
+            ProjectileLabShot.Launch(owner,preset,origin,aim,fixedImpact ? null : target.transform,
                 endpointResolved:projectile.attack==TowerAttack.Pierce,groundHeight:groundHeight,
                 flightDuration:Mathf.Max(.01f,Vector3.Distance(origin,aim)/projectile.speed));
             return;
@@ -112,7 +124,15 @@ public sealed class ArrowProjectile : MonoBehaviour
         hits.Clear();
         foreach(var enemy in EnemyHealth.ActiveEnemies)
             if(enemy!=null&&enemy.IsAlive&&Vector3.ProjectOnPlane(enemy.AimPosition-position,Vector3.up).sqrMagnitude<=splashRadius*splashRadius)hits.Add(enemy);
-        foreach(var enemy in hits)enemy.TakeDamage(arcaneBurst&&enemy!=target?Mathf.RoundToInt(damage*splashFraction):damage,owner);
+        foreach(var enemy in hits)
+        {
+            Vector3 outward = Vector3.ProjectOnPlane(enemy.AimPosition - position, Vector3.up);
+            float fraction = outward.magnitude / Mathf.Max(.01f, splashRadius);
+            // A direct hit has no radial direction. Follow the incoming shot instead.
+            if (outward.sqrMagnitude < .01f) outward = position - owner.position;
+            enemy.ReactToImpact(outward, Mathf.Lerp(30f, 10f, fraction));
+            enemy.TakeDamage(arcaneBurst&&enemy!=target?Mathf.RoundToInt(damage*splashFraction):damage,owner);
+        }
     }
 
     private void Sweep(Vector3 from,Vector3 to)
@@ -126,7 +146,17 @@ public sealed class ArrowProjectile : MonoBehaviour
             float t=length>0?Mathf.Clamp01(Vector3.Dot(point-from,delta)/length):0;
             if((point-from-delta*t).sqrMagnitude<=TowerStats.PierceHalfWidth*TowerStats.PierceHalfWidth)hits.Add(enemy);
         }
-        foreach(var enemy in hits){if(EnemyHealth.ProjectileShielded(enemy.transform.position,gameObject.scene)){Destroy(gameObject);return;}pierced.Add(enemy);enemy.TakeDamage(damage,owner);}
+        foreach(var enemy in hits)
+        {
+            if(EnemyHealth.ProjectileShielded(enemy.transform.position,gameObject.scene)){Destroy(gameObject);return;}
+            pierced.Add(enemy);
+            if(fangBolt != null)
+            {
+                enemy.ReactToImpact(delta);
+                ProjectileLabShot.CreateImpact(owner,fangBolt,enemy.AimPosition,delta.normalized);
+            }
+            enemy.TakeDamage(damage,owner);
+        }
     }
 
     private void OnDestroy()

@@ -11,11 +11,11 @@ using Unity.Netcode;
 using UnityEngine;
 using ValleyTD.Match;
 
-/// <summary>Opt-in two-peer experiment. No prediction, rollback, state correction or recovery.</summary>
-public sealed class LockstepExperiment : IDisposable
+/// <summary>Host-sequenced commands for all locally simulated boards.</summary>
+public sealed class LockstepController : IDisposable
 {
     [Serializable] public sealed class OrderedCommand { public int player,order;public PlayerCommand command; }
-    [Serializable] public sealed class Batch { public string matchId;public int tick;public double executeAt;public OrderedCommand[] commands; }
+    [Serializable] public sealed class Batch { public string matchId;public int tick,botMask;public double executeAt;public OrderedCommand[] commands; }
     [Serializable] private sealed class Request { public string matchId;public int sequence;public PlayerCommand command; }
     [Serializable] private sealed class DiagnosticMessage
     {
@@ -44,8 +44,8 @@ public sealed class LockstepExperiment : IDisposable
     private GUIStyle overlayStyle;
     internal string FrameReport { get; set; }
     private double Now=>session.Net.ServerTime.Time;
-    private ulong Peer=>session.State.players.First(p=>p.clientId!=session.Net.LocalClientId).clientId;
-    public LockstepExperiment(MatchRuntime runtime,MatchSession session)
+    private ulong DiagnosticPeer=>session.State.players.First(p=>!p.bot&&p.clientId!=session.Net.LocalClientId).clientId;
+    public LockstepController(MatchRuntime runtime,MatchSession session)
     {
         this.runtime=runtime;this.session=session;
         session.Net.CustomMessagingManager.RegisterNamedMessageHandler(InputChannel,ReceiveInput);
@@ -55,7 +55,7 @@ public sealed class LockstepExperiment : IDisposable
     public void InitializeState()
     {
         initialized=true;CaptureState(0);
-        Debug.Log($"LOCKSTEP_INIT boards={runtime.Engine.Boards.Length} seed={runtime.Engine.Rules.seed} tick_seconds={runtime.Engine.Rules.tickSeconds:R} buffer_ms={session.State.lockstepBufferSeconds*1000:F0}");
+        Debug.Log($"LOCKSTEP_INIT boards={runtime.Engine.Boards.Length} seed={runtime.Engine.Rules.seed} tick_seconds={runtime.Engine.Rules.tickSeconds:R} buffer_ms={session.State.lockstepBufferSeconds*1000:F0} diagnostics={session.State.lockstepDiagnostics}");
     }
     public bool Submit(PlayerCommand command)
     {
@@ -116,7 +116,11 @@ public sealed class LockstepExperiment : IDisposable
                 var commands=new List<OrderedCommand>();while(pending.Count>0&&commands.Count<32)commands.Add(pending.Dequeue());
                 var batch=new Batch{matchId=session.State.matchId,tick=++producedTick,
                     executeAt=origin+(producedTick-1)*runtime.Engine.Rules.tickSeconds+session.State.lockstepBufferSeconds,commands=commands.ToArray()};
-                Send(BatchChannel,Peer,batch);AcceptBatch(batch);
+                foreach(var player in session.State.players)
+                    if(player.replacement)batch.botMask|=1<<player.board;
+                Send(BatchChannel,0,batch);
+                if(faulted)return;
+                AcceptBatch(batch);
             }
         }
         int ticks=0;var timer=System.Diagnostics.Stopwatch.StartNew();
@@ -152,8 +156,19 @@ public sealed class LockstepExperiment : IDisposable
         using(var writer=new FastBufferWriter(capacity,Allocator.Temp))
         {
             writer.WriteValueSafe(json);
+            var messaging=session.Net.CustomMessagingManager;
+            if(channel==BatchChannel)
+            {
+                foreach(var player in session.State.players)
+                {
+                    if(player.bot||player.clientId==session.Net.LocalClientId)continue;
+                    messaging.SendNamedMessage(channel,player.clientId,writer,NetworkDelivery.ReliableFragmentedSequenced);
+                    bytesSent+=writer.Length;
+                }
+                return;
+            }
             if(channel==DiagnosticChannel)diagnosticSent+=writer.Length;else bytesSent+=writer.Length;
-            session.Net.CustomMessagingManager.SendNamedMessage(channel,recipient,writer,NetworkDelivery.ReliableFragmentedSequenced);
+            messaging.SendNamedMessage(channel,recipient,writer,NetworkDelivery.ReliableFragmentedSequenced);
         }
     }
     private T Read<T>(FastBufferReader reader,int limit,bool diagnostic) where T:class
@@ -173,7 +188,7 @@ public sealed class LockstepExperiment : IDisposable
             states.Add(tick,state);historyBytes+=state.Bytes;
             while(states.Count>128||historyBytes>64L*1024*1024)
             {var oldest=states.First();historyBytes-=oldest.Value.Bytes;states.Remove(oldest.Key);}
-            Send(DiagnosticChannel,Peer,new DiagnosticMessage{matchId=session.State.matchId,kind="hash",tick=tick,hash=state.Hash});
+            Send(DiagnosticChannel,DiagnosticPeer,new DiagnosticMessage{matchId=session.State.matchId,kind="hash",tick=tick,hash=state.Hash});
             if(peerHashes.TryGetValue(tick,out var hash)){CompareHash(tick,hash);peerHashes.Remove(tick);}
         }
         catch(Exception error){diagnosticsStopped=true;diagnosticStatus="Diagnostics unavailable: "+error.Message;Debug.LogError("LOCKSTEP_DIAGNOSTIC_LIMIT "+diagnosticStatus);}
@@ -206,11 +221,11 @@ public sealed class LockstepExperiment : IDisposable
         if(local.Hash==hash)return;
         firstDifference=tick;divergentLocal=local;
         Debug.LogError($"LOCKSTEP_FIRST_DIVERGENCE tick={tick} local={local.Hash} peer={hash}; requesting field differences; no correction applied.");
-        Send(DiagnosticChannel,Peer,new DiagnosticMessage{matchId=session.State.matchId,kind="request",tick=tick});
+        Send(DiagnosticChannel,DiagnosticPeer,new DiagnosticMessage{matchId=session.State.matchId,kind="request",tick=tick});
     }
     private void PumpDiagnostics()
     {
-        if(detailState==null||Now<nextDiagnosticAt)return;
+        if(!session.State.lockstepDiagnostics||detailState==null||Now<nextDiagnosticAt)return;
         // A first-desync dump is capped at 4 KB per 100 ms (40 KB/s),
         // independently of the small per-tick hashes and normal gameplay batches.
         nextDiagnosticAt=Now+.1;
@@ -245,7 +260,7 @@ public sealed class LockstepExperiment : IDisposable
             foreach(var local in divergentLocal.Fields)if(!comparedFields.Contains(local.path))Difference(local.path,local.value,"<missing>","");
             diagnosticStatus=$"First divergent tick {firstDifference}: {differences} field differences (first 64 logged)";
             Debug.LogError("LOCKSTEP_COMPARE_COMPLETE "+diagnosticStatus);
-            if(firstFieldReport!=null)Send(DiagnosticChannel,Peer,new DiagnosticMessage{matchId=session.State.matchId,kind="report",tick=firstDifference,text=firstFieldReport});
+            if(firstFieldReport!=null)Send(DiagnosticChannel,DiagnosticPeer,new DiagnosticMessage{matchId=session.State.matchId,kind="report",tick=firstDifference,text=firstFieldReport});
         }
     }
     private void Difference(string path,string local,string peer,string magnitude)
@@ -259,14 +274,16 @@ public sealed class LockstepExperiment : IDisposable
     public void DrawOverlay()
     {
         if(!initialized||Event.current.type!=EventType.Repaint)return;
+        if(!MatchPerformanceOverlay.Expanded&&!faulted&&firstDifference<0&&!diagnosticsStopped)return;
+        float x=MatchPerformanceOverlay.Expanded?Mathf.Max(12,Screen.width-462):12;
         if(overlayStyle==null)overlayStyle=new GUIStyle(GUI.skin.label){font=PlaytestUi.SoftFont,fontSize=16,wordWrap=true};
-        GUI.Box(new Rect(12,86,450,240),"");
+        GUI.Box(new Rect(x,86,450,240),"");
         double due=expectedNextAt-(latestReceivedTick-runtime.SimulationTick)*(double)runtime.Engine.Rules.tickSeconds;
         int overdue=latestReceivedTick==0||Now<due?0:1+(int)((Now-due)/runtime.Engine.Rules.tickSeconds);
-        GUI.Label(new Rect(24,277,425,48),$"{FrameReport} · overdue {overdue}",overlayStyle);
+        GUI.Label(new Rect(x+12,277,425,48),$"{FrameReport} · overdue {overdue}",overlayStyle);
         double stalled=stalledSeconds+(waiting?Now-waitingSince:0);
         string diagnostic=!session.State.lockstepDiagnostics?"disabled":firstDifference<0?$"compared through tick {lastComparedTick}":$"first divergence {firstDifference}; differences {differences}";
-        GUI.Label(new Rect(24,92,425,180),$"EXPERIMENTAL LOCKSTEP · {(session.IsAuthority?"Host":"Client")}\nTick {runtime.SimulationTick} · Latest {latestReceivedTick} · Buffered {batches.Count} ({session.State.lockstepBufferSeconds*1000:F0} ms)\nStalls {stalls} · Waiting {stalled:F2}s · Commands sent/received {commandsSent}/{commandsReceived}\nGameplay bytes sent/received {bytesSent}/{bytesReceived}\nDiagnostic bytes sent/received {diagnosticSent}/{diagnosticReceived}\nDiagnostics: {diagnostic}\n{(faulted?fault:diagnosticStatus)}",overlayStyle);
+        GUI.Label(new Rect(x+12,92,425,180),$"LOCKSTEP · {(session.IsAuthority?"Host":"Client")}\nTick {runtime.SimulationTick} · Latest {latestReceivedTick} · Buffered {batches.Count} ({session.State.lockstepBufferSeconds*1000:F0} ms)\nStalls {stalls} · Waiting {stalled:F2}s · Commands sent/received {commandsSent}/{commandsReceived}\nGameplay bytes sent/received {bytesSent}/{bytesReceived}\nDiagnostic bytes sent/received {diagnosticSent}/{diagnosticReceived}\nDiagnostics: {diagnostic}\n{(faulted?fault:diagnosticStatus)}",overlayStyle);
     }
     public void Dispose()
     {

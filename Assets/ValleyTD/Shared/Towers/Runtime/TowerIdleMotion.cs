@@ -56,7 +56,7 @@ public sealed class TowerIdleMotion : MonoBehaviour
         }
         bool firing=releaseFlashLeft>0;chargeHalo.gameObject.SetActive(firing||charge>.02f);if(!chargeHalo.gameObject.activeSelf)return;
         float discharge=1-Mathf.Clamp01(releaseFlashLeft/releaseFlashDuration);
-        float radius=firing?Mathf.Lerp(.2f,.85f,discharge):Mathf.Lerp(.34f,.23f,charge);
+        float radius=firing?Mathf.Lerp(.23f,.85f,discharge*(2f-discharge)):Mathf.Lerp(.34f,.23f,charge);
         chargeHalo.startWidth=chargeHalo.endWidth=firing?.09f*(1-discharge):.012f+.04f*charge*charge;
         for(int i=0;i<40;i++){float angle=i*Mathf.PI*2/40;chargeHalo.SetPosition(i,new Vector3(Mathf.Sin(angle)*radius,1.63f,Mathf.Cos(angle)*radius));}
     }
@@ -151,7 +151,7 @@ public sealed class TowerIdleMotion : MonoBehaviour
             if (pose.part == null) continue;
             float phase = Mathf.Repeat(seconds / ringPeriod + i / (float)rings.Length, 1f);
             float diameter = .08f + .92f * Mathf.Sin(phase * Mathf.PI);
-            pose.part.localPosition = pose.pivot + pose.rise * phase;
+            pose.part.localPosition = pose.pivot + pose.rise * Mathf.SmoothStep(0f,1f,phase);
             var scale = pose.scale * diameter;
             pose.part.localScale = scale;
         }

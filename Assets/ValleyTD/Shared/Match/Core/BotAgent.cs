@@ -46,13 +46,36 @@ namespace ValleyTD.Match
         private readonly System.Random random;
         private double defenseGold, summonGold;
         private int observedGold;
+        private double defenseShare = .90;
+
+        private static double DefenseShare(WaveStatistics wave)
+        {
+            if (wave == null || wave.MinionCount == 0) return .90;
+            if (wave.Leaks > 0) return 1;
+            if (wave.FurthestProgress >= .85f) return .95;
+            if (wave.FurthestProgress >= .65f) return .90;
+            if (wave.FurthestProgress >= .40f) return .80;
+            return .70;
+        }
 
         public BotAgent(int seed){random=new System.Random(seed);}
         public void Think(MatchEngine engine,int player)
         {
             var board=engine.Boards[player];
             int earned = board.Gold - observedGold;
-            if (earned > 0) { defenseGold += earned * .7; summonGold += earned * .3; }
+            double share = DefenseShare(board.LastWaveStats);
+            if (share != defenseShare)
+            {
+                // Reassign saved gold too, so a leak immediately stops summons.
+                defenseShare = share;
+                defenseGold = board.Gold * share;
+                summonGold = board.Gold - defenseGold;
+            }
+            else if (earned > 0)
+            {
+                defenseGold += earned * share;
+                summonGold += earned * (1 - share);
+            }
             observedGold = board.Gold;
             if(engine.CanBuild)
             {
@@ -63,11 +86,13 @@ namespace ValleyTD.Match
                 // Opening raises are mandatory game rules; towers are unavailable until they finish.
                 if (empty >= 0 && board.OpeningRaisesRemaining == 0)
                 {
-                    if (TryBuildTower(engine, player, empty)) return;
+                    TryBuildTower(engine, player, empty);
+                    // Refreshing minions also rerolls the tower shop. Keep the saved offer.
+                    return;
                 }
                 else if (TryRaiseHex(engine, player, NextRaiseCell(board))) return;
             }
-            if(board.Towers.Any(t=>t)||!engine.CanBuild)
+            if(defenseShare < 1 && (board.Towers.Any(t=>t)||!engine.CanBuild))
             {
                 var choices=board.MinionOffers.Where(id=>{var offer=engine.SummonOffer(id);return board.StockFor(id)>0&&offer.enabled&&offer.unlockWave<=engine.Clock.Round&&offer.price<=board.Gold&&offer.price<=summonGold+0.000001;}).ToArray();
                 if(choices.Length==0&&board.MinionStock.All(n=>n==0)&&board.Gold>=engine.Rules.refreshPrice)Execute(engine,player,new PlayerCommand{kind=CommandKind.RefreshMinions});
@@ -123,10 +148,10 @@ namespace ValleyTD.Match
         private bool Execute(MatchEngine engine, int player, PlayerCommand command)
         {
             var board = engine.Boards[player];
-            bool summon = command.kind == CommandKind.Summon;
-            int price = summon ? engine.SummonOffer(command.monsterId).price * command.count :
+            bool summon = command.kind == CommandKind.Summon || command.kind == CommandKind.RefreshMinions;
+            int price = command.kind == CommandKind.Summon ? engine.SummonOffer(command.monsterId).price * command.count :
                 command.kind == CommandKind.Buy ? board.OfferPrice(board.Offers[command.offer]) :
-                (command.kind == CommandKind.Refresh||command.kind == CommandKind.RefreshMinions) ? engine.Rules.refreshPrice :
+                (command.kind == CommandKind.Refresh||command.kind == CommandKind.RefreshMinions) ? board.RefreshCost :
                 command.kind == CommandKind.BuyNormalHex || command.kind == CommandKind.BuyPlaceNormalHex ? board.NormalHexPrice : 0;
             if (price > (summon ? summonGold : defenseGold) + 0.000001) return false;
             int before = board.Gold;

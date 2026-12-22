@@ -13,7 +13,7 @@ public sealed class MatchRuntime : MonoBehaviour
     private MatchBoardView view;
     private MatchNetworkBridge bridge;
     private V2ViewScenes sceneViews;
-    public LockstepExperiment Lockstep { get; private set; }
+    public LockstepController Lockstep { get; private set; }
     private readonly System.Collections.Generic.Dictionary<int,BoardSnapshot> snapshots=new System.Collections.Generic.Dictionary<int,BoardSnapshot>();
     private float accumulator,nextPublish;
     private BoardDefinition boardDefinition;
@@ -73,6 +73,7 @@ public sealed class MatchRuntime : MonoBehaviour
     public int LastTickCount { get; private set; }
     public int SnapshotCaptures { get; private set; }
     public int DetailedSnapshotCount=>snapshots.Count;
+    public bool SoloDraft { get; private set; }
     public MatchEngine Engine { get; private set; }
     public MatchSummary Summary { get; private set; }
     private MatchSummary coordinatorSummary;
@@ -99,9 +100,10 @@ public sealed class MatchRuntime : MonoBehaviour
     public void Initialize(MatchSession owner,Scene scene)
     {
         var perf=System.Diagnostics.Stopwatch.StartNew();
+        SoloDraft=scene.name=="Singleplayer"&&owner.PlayerCount==1;
         Maze=WaveSettingsAsset.LoadMazeSettings();
         session=owner;bridge=gameObject.AddComponent<MatchNetworkBridge>();bridge.Initialize(owner,this);
-        if(session.LockstepActive)Lockstep=new LockstepExperiment(this,session);
+        if(session.LockstepActive)Lockstep=new LockstepController(this,session);
         Catalog=Resources.Load<MonsterCatalogAsset>("Monsters/MonsterCatalog");
         if(Catalog==null)throw new InvalidOperationException("Monster catalog is missing.");
         var monsterDefinitions=Catalog.CreateRuntimeCatalog();
@@ -134,7 +136,9 @@ public sealed class MatchRuntime : MonoBehaviour
     public void ConfigureSimulation(MatchRules rules)
     {
         if(Engine!=null)return;
-        Engine=new MatchEngine(boardDefinition,session.State.players.Select(p=>p.bot).ToArray(),rules,monsterCatalog);
+        // A guest may leave while another peer is still loading. All peers must
+        // construct the original roster before applying the first takeover tick.
+        Engine=new MatchEngine(boardDefinition,session.State.players.Select(p=>p.bot&&!p.replacement).ToArray(),rules,monsterCatalog,soloDraft:SoloDraft);
         Engine.SimulatedBoards=session.LockstepActive?null:session.State.players.Select(p=>p.board==session.LocalBoard&&!p.bot||session.IsAuthority&&p.bot).ToArray();
         if(!session.LockstepActive)
         {
@@ -240,15 +244,17 @@ public sealed class MatchRuntime : MonoBehaviour
     }
     internal void ReleaseLockstepStart(){simulationStarted=true;}
     internal void SetLockstepMeasurements(int ticks,double milliseconds){LastTickCount=ticks;LastSimulationMilliseconds=milliseconds;}
-    internal bool AdvanceLockstepTick(LockstepExperiment.Batch batch)
+    internal bool AdvanceLockstepTick(LockstepController.Batch batch)
     {
         bool accepted=true;
         foreach(var item in batch.commands)
         {
-            bool result=Engine.Execute(item.player,item.command);
-            Lockstep.RecordCommandResult(item.order,result);
+            bool result=!Engine.Bots[item.player]&&Engine.Execute(item.player,item.command);
+            if(session.State.lockstepDiagnostics)Lockstep.RecordCommandResult(item.order,result);
             accepted&=result;
         }
+        for(int i=0;i<Engine.Bots.Length;i++)
+            if((batch.botMask&(1<<i))!=0&&!Engine.Bots[i])Engine.EnableBot(i);
         Engine.Tick(Engine.Rules.tickSeconds);simulationTick=batch.tick;sequence++;
         return accepted;
     }

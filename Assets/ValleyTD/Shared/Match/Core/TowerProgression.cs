@@ -19,6 +19,16 @@ namespace ValleyTD.Match
         public TowerKind kind;
         public int trait,tier=1;
         public TowerAttack attack;
+        [Tooltip("Charge a splash shot against the highest-health enemy and track it to impact.")]
+        public bool chargedSplash;
+        public bool UsesCharge=>attack==TowerAttack.RunePulse||attack==TowerAttack.Splash&&chargedSplash;
+        public TowerTargetFilter targetFilter;
+        public TowerResource resource;
+        public TowerHitPolicy hitPolicy;
+        [Min(0),Tooltip("Seconds between stored shots. Zero uses the faction multiplier.")]
+        public float seedBurstInterval;
+        [Min(0),Tooltip("Delay before a newly loaded seed can fire.")]
+        public float seedFireDelay;
         public float splashRadius=1.15f,slowMultiplier=1,slowDuration;
         [Min(.1f)] public float chargeDuration=3.5f;
         [Min(.1f)] public float pulseDuration=1.2f;
@@ -47,11 +57,11 @@ namespace ValleyTD.Match
         public static bool IsBaseCard(OfferKind card)=>card==OfferKind.RunekeeperTower||card==OfferKind.JusticarWatchtower||card==OfferKind.WildfangTower||card==OfferKind.SporebornTower||card==OfferKind.ScraplingBoltwatch;
         public static bool IsPlayableCard(OfferKind card)=>IsBaseCard(card)||card==OfferKind.ArcaneBurst||card==OfferKind.RuneWeaver||card==OfferKind.SunspireBeacon||card==OfferKind.SanctuaryOfGrace||card==OfferKind.FangBallista||card==OfferKind.FalconRoost||card==OfferKind.SpiralTotem||card==OfferKind.SporeMortar||card==OfferKind.ScraplingBoomcannon||card==OfferKind.ScraplingSawspitter;
         public static TowerFormDefinition[] Defaults()=>new[]{
-            new TowerFormDefinition{id="arcane_burst",name="Arcane Burst",description="Charges a powerful magic orb, with a small blast around its target.",kind=TowerKind.ArcaneBurst,card=OfferKind.ArcaneBurst,trait=2,tier=2,attack=TowerAttack.Splash,prefabResource="Towers/Runekeepers/ArcaneBurst",price=16,affinityRequired=3,damage=150,interval=3.5f,chargeDuration=3.5f,range=3,splashRadius=1.1f,splashDamageFraction=.12f},
+            new TowerFormDefinition{id="arcane_burst",chargedSplash=true,name="Arcane Burst",description="Charges a powerful magic orb, with a small blast around its target.",kind=TowerKind.ArcaneBurst,card=OfferKind.ArcaneBurst,trait=2,tier=2,attack=TowerAttack.Splash,prefabResource="Towers/Runekeepers/ArcaneBurst",price=16,affinityRequired=3,damage=150,interval=3.5f,chargeDuration=3.5f,range=3,splashRadius=1.1f,splashDamageFraction=.12f},
             new TowerFormDefinition{id="rune_weaver",name="Rune Weaver",description="Marks nearby enemies with Runes that non-magical hits detonate.",kind=TowerKind.RuneWeaver,card=OfferKind.RuneWeaver,trait=2,tier=3,attack=TowerAttack.RunePulse,prefabResource="Towers/Runekeepers/RuneWeaver",price=18,affinityRequired=6,damage=0,interval=3f,chargeDuration=3f,range=2,runeDamage=24,maxRuneStacks=3},
-            new TowerFormDefinition{id="scrapling_boomcannon",name="Scrapling Boomcannon",description="Lobs explosive shells into groups of enemies.",kind=TowerKind.ScraplingBoomcannon,card=OfferKind.ScraplingBoomcannon,trait=4,tier=2,attack=TowerAttack.Splash,prefabResource="Towers/Scraplings/Boomcannon",price=16,affinityRequired=3,damage=32,interval=2.3f,range=3,minimumRange=1,splashRadius=1.3f},
-            new TowerFormDefinition{id="scrapling_sawspitter",name="Scrapling Sawspitter",description="Launches spinning saws that pierce enemies in a straight line.",kind=TowerKind.ScraplingSawspitter,card=OfferKind.ScraplingSawspitter,trait=4,tier=3,attack=TowerAttack.Pierce,prefabResource="Towers/Scraplings/Sawspitter",price=18,affinityRequired=6,damage=30,interval=1.05f,range=2},
-            new TowerFormDefinition{id="scrapling_boltwatch",name="Scrapling Boltwatch",description="Fires heavy scrap bolts at a single enemy.",kind=TowerKind.ScraplingBoltwatch,card=OfferKind.ScraplingBoltwatch,trait=4,tier=1,attack=TowerAttack.Arrow,prefabResource="Towers/Scraplings/Boltwatch",price=10,affinityRequired=0,damage=24,interval=1.2f,range=2},
+            new TowerFormDefinition{id="scrapling_boomcannon",name="Scrapling Boomcannon",description="Lobs explosive shells into groups of enemies.",kind=TowerKind.ScraplingBoomcannon,card=OfferKind.ScraplingBoomcannon,trait=4,resource=TowerResource.Heat,tier=2,attack=TowerAttack.Splash,prefabResource="Towers/Scraplings/Boomcannon",price=16,affinityRequired=3,damage=32,interval=2.3f,range=3,minimumRange=1,splashRadius=1.3f},
+            new TowerFormDefinition{id="scrapling_sawspitter",name="Scrapling Sawspitter",description="Launches spinning saws that pierce enemies in a straight line.",kind=TowerKind.ScraplingSawspitter,card=OfferKind.ScraplingSawspitter,trait=4,resource=TowerResource.Heat,tier=3,attack=TowerAttack.Pierce,prefabResource="Towers/Scraplings/Sawspitter",price=18,affinityRequired=6,damage=30,interval=1.05f,range=2},
+            new TowerFormDefinition{id="scrapling_boltwatch",name="Scrapling Boltwatch",description="Fires heavy scrap bolts at a single enemy.",kind=TowerKind.ScraplingBoltwatch,card=OfferKind.ScraplingBoltwatch,trait=4,resource=TowerResource.Heat,tier=1,attack=TowerAttack.Arrow,prefabResource="Towers/Scraplings/Boltwatch",price=10,affinityRequired=0,damage=24,interval=1.2f,range=2},
             new TowerFormDefinition{id="justicar_watchtower",name="Justicar Watchtower",description="Fires steady arrows at a single enemy.",kind=TowerKind.JusticarWatchtower,card=OfferKind.JusticarWatchtower,trait=0,tier=1,attack=TowerAttack.Arrow,prefabResource="Towers/Roster/JusticarWatchtower",price=10,affinityRequired=0,damage=20,interval=1f,range=2,splashRadius=1.15f},
             new TowerFormDefinition{id="sunspire_beacon",name="Sunspire Beacon",description="Lights a crowded hex, damaging enemies and making them take more damage.",kind=TowerKind.SunspireBeacon,card=OfferKind.SunspireBeacon,trait=0,tier=2,attack=TowerAttack.HexLight,prefabResource="Towers/Justicars/SunspireBeacon",price=16,affinityRequired=3,damage=4,interval=1f,range=2,splashRadius=1.2f},
             new TowerFormDefinition{id="sanctuary_of_grace",name="Sanctuary of Grace",description="Boosts the damage and attack speed of adjacent towers.",kind=TowerKind.SanctuaryOfGrace,card=OfferKind.SanctuaryOfGrace,trait=0,tier=3,attack=TowerAttack.Support,prefabResource="Towers/Justicars/SanctuaryOfGrace",price=18,affinityRequired=6,damage=0,interval=2.5f,range=0,blessingDamage=0,blessingRange=0f},
@@ -59,9 +69,9 @@ namespace ValleyTD.Match
             new TowerFormDefinition{id="fang_ballista",name="Fang Ballista",description="Fires heavy bolts that pierce enemies along a straight line.",kind=TowerKind.FangBallista,card=OfferKind.FangBallista,trait=1,tier=2,attack=TowerAttack.Pierce,prefabResource="Towers/Wildfang/FangBallista",price=16,affinityRequired=3,damage=28,interval=1.5f,range=2},
             new TowerFormDefinition{id="falcon_roost",name="Falcon Roost",description="Picks off individual enemies with quick nature shots.",kind=TowerKind.FalconRoost,card=OfferKind.FalconRoost,trait=1,tier=3,attack=TowerAttack.Arrow,prefabResource="Towers/Wildfang/FalconRoost",price=18,affinityRequired=6,damage=14,interval=.65f,range=2},
             new TowerFormDefinition{id="runekeeper",name="Runekeeper",description="Locks a magic beam onto one enemy while it stays in range.",kind=TowerKind.Runekeeper,card=OfferKind.RunekeeperTower,trait=2,tier=1,attack=TowerAttack.Beam,prefabResource="Towers/Roster/Runekeeper",price=10,affinityRequired=0,damage=6,interval=0.25f,range=2,splashRadius=1.15f},
-            new TowerFormDefinition{id="sporeborn",name="Sporeborn",description="Fires poisonous spores only at enemies without poison. Waits until a fresh target is available.",kind=TowerKind.Sporeborn,card=OfferKind.SporebornTower,trait=3,tier=1,attack=TowerAttack.Arrow,prefabResource="Towers/SporebornTower",price=12,affinityRequired=0,damage=10,interval=1.6f,range=2,splashRadius=1.1f},
-            new TowerFormDefinition{id="spiral_totem",name="Spiral Totem",description="Poisons and slows one enemy by 20% for 2 seconds. Only targets enemies without slow; slows do not stack.",kind=TowerKind.SpiralTotem,card=OfferKind.SpiralTotem,trait=3,tier=2,attack=TowerAttack.Arrow,prefabResource="Towers/Sporeborn/SpiralTotem",price=16,affinityRequired=3,damage=12,interval=.6f,range=2,splashRadius=1.3f,slowMultiplier=.8f,slowDuration=2f},
-            new TowerFormDefinition{id="spore_mortar",name="Spore Mortar",description="Lobs spores only at unpoisoned targets, damaging and poisoning all enemies in the blast.",kind=TowerKind.SporeMortar,card=OfferKind.SporeMortar,trait=3,tier=3,attack=TowerAttack.Splash,prefabResource="Towers/Sporeborn/SporeMortar",price=18,affinityRequired=6,damage=18,interval=2.1f,range=2,minimumRange=0,splashRadius=1.5f},
+            new TowerFormDefinition{id="sporeborn",name="Sporeborn",description="Fires poisonous spores only at enemies without poison. Waits until a fresh target is available.",kind=TowerKind.Sporeborn,card=OfferKind.SporebornTower,trait=3,resource=TowerResource.Seeds,hitPolicy=TowerHitPolicy.Poison,targetFilter=TowerTargetFilter.Unpoisoned,seedFireDelay=.08f,tier=1,attack=TowerAttack.Arrow,prefabResource="Towers/SporebornTower",price=12,affinityRequired=0,damage=10,interval=1.6f,range=2,splashRadius=1.1f},
+            new TowerFormDefinition{id="spiral_totem",name="Spiral Totem",description="Slows one enemy by 20% for 2 seconds. Only targets enemies without slow; slows do not stack.",kind=TowerKind.SpiralTotem,card=OfferKind.SpiralTotem,trait=3,resource=TowerResource.Seeds,hitPolicy=TowerHitPolicy.SlowOnly,targetFilter=TowerTargetFilter.Unslowed,seedFireDelay=.08f,tier=2,attack=TowerAttack.Arrow,prefabResource="Towers/Sporeborn/SpiralTotem",price=16,affinityRequired=3,damage=12,interval=.6f,range=2,splashRadius=1.3f,slowMultiplier=.8f,slowDuration=2f},
+            new TowerFormDefinition{id="spore_mortar",name="Spore Mortar",description="Lobs spores only at unpoisoned targets, damaging and poisoning all enemies in the blast.",kind=TowerKind.SporeMortar,card=OfferKind.SporeMortar,trait=3,resource=TowerResource.Seeds,hitPolicy=TowerHitPolicy.Poison,targetFilter=TowerTargetFilter.Unpoisoned,seedBurstInterval=1.2f,tier=3,attack=TowerAttack.Splash,prefabResource="Towers/Sporeborn/SporeMortar",price=18,affinityRequired=6,damage=18,interval=2.1f,range=2,minimumRange=0,splashRadius=1.5f},
         };
         public TowerProgressionSettings Copy()=>new TowerProgressionSettings{shardUpgrades=shardUpgrades.Copy(),shardsPerLevel=(int[])shardsPerLevel.Clone(),damageByLevel=(float[])damageByLevel.Clone(),forms=forms.Select(f=>f.Copy()).ToArray()};
         public TowerFormDefinition Find(TowerKind kind)=>forms.FirstOrDefault(f=>f.kind==kind);
@@ -73,7 +83,7 @@ namespace ValleyTD.Match
             if(damageByLevel==null||damageByLevel.Length<2||damageByLevel.Length>10||damageByLevel[0]!=1||damageByLevel.Any(v=>!Finite(v)||v<1)||shardsPerLevel==null||shardsPerLevel.Length!=MaxLevel-1||shardsPerLevel.Any(v=>v<1||v>100))throw new ArgumentException("Invalid tower level/shard settings.");
             if(forms==null||forms.Length!=15||forms.Any(f=>f==null)||forms.Select(f=>f.kind).Distinct().Count()!=15||forms.Select(f=>f.card).Distinct().Count()!=15)throw new ArgumentException("Roster requires 15 unique forms/cards.");
             foreach(var f in forms)
-                if(f.trait<0||f.trait>=TowerStats.TraitCount||f.tier<1||f.tier>3||f.affinityRequired<0||string.IsNullOrWhiteSpace(f.id)||string.IsNullOrWhiteSpace(f.name)||string.IsNullOrWhiteSpace(f.prefabResource)||f.price<1||f.damage<0||!Finite(f.interval)||f.interval<=0||f.range<0||f.minimumRange<0||f.minimumRange>f.range||!Finite(f.splashRadius)||f.splashRadius<=0||!Finite(f.pulseDuration)||f.pulseDuration<=0||!Finite(f.chargeDuration)||f.chargeDuration<=0||!Finite(f.splashDamageFraction)||f.splashDamageFraction<0||f.splashDamageFraction>1||f.runeDamage<0||f.maxRuneStacks<1||f.maxRuneStacks>32||!Finite(f.slowMultiplier)||f.slowMultiplier<=0||f.slowMultiplier>1||!Finite(f.slowDuration)||f.slowDuration<0)throw new ArgumentException("Invalid tower form: "+f.id);
+                if(!Finite(f.seedBurstInterval)||f.seedBurstInterval<0||!Finite(f.seedFireDelay)||f.seedFireDelay<0||f.trait<0||f.trait>=TowerStats.TraitCount||f.tier<1||f.tier>3||f.affinityRequired<0||string.IsNullOrWhiteSpace(f.id)||string.IsNullOrWhiteSpace(f.name)||string.IsNullOrWhiteSpace(f.prefabResource)||f.price<1||f.damage<0||!Finite(f.interval)||f.interval<=0||f.range<0||f.minimumRange<0||f.minimumRange>f.range||!Finite(f.splashRadius)||f.splashRadius<=0||!Finite(f.pulseDuration)||f.pulseDuration<=0||!Finite(f.chargeDuration)||f.chargeDuration<=0||!Finite(f.splashDamageFraction)||f.splashDamageFraction<0||f.splashDamageFraction>1||f.runeDamage<0||f.maxRuneStacks<1||f.maxRuneStacks>32||!Finite(f.slowMultiplier)||f.slowMultiplier<=0||f.slowMultiplier>1||!Finite(f.slowDuration)||f.slowDuration<0)throw new ArgumentException("Invalid tower form: "+f.id);
             foreach(var f in forms.Where(f=>IsPlayableCard(f.card)))
                 if(f.evolution)throw new ArgumentException("Shop towers must be standalone builds: "+f.id);
 
@@ -88,8 +98,8 @@ namespace ValleyTD.Match
         public float AttackInterval(int cell)
         {
             var form=Progression.Find(TowerKinds[cell]);
-            float baseInterval=form!=null&&(form.kind==TowerKind.ArcaneBurst||form.kind==TowerKind.RuneWeaver)?form.chargeDuration:form?.interval??TowerStats.Interval(TowerKinds[cell]);
-            return baseInterval*Progression.shardUpgrades.SeedIntervalMultiplier(form)/(1+TowerSpeedBonus[cell]+(UpgradeStates[cell].killSpeedRemaining>0?Modifier(cell,UpgradeStat.KillSpeed):0)+InfluenceSpeedBonus(cell)+EmpowerSpeed(cell));
+            float speed=TowerSpeedBonus[cell]+UpgradeStates[cell].momentum+(UpgradeStates[cell].killSpeedRemaining>0?Modifier(cell,UpgradeStat.KillSpeed):0)+InfluenceSpeedBonus(cell)+EmpowerSpeed(cell);
+            return Progression.shardUpgrades.AttackInterval(form,TowerKinds[cell],speed);
         }
         public int[] TraitShards { get; private set; }=new int[TowerStats.TraitCount];
         public float[] TowerDamageBonus,TowerSpeedBonus;
@@ -133,7 +143,7 @@ namespace ValleyTD.Match
             return offer==OfferKind.RaiseHex || form!=null&&UnlockedAffinities[form.trait]>=form.affinityRequired;
         }
         public ShardUpgradeDefinition UpgradeOffer(OfferKind offer)=>Progression.shardUpgrades.Offer(offer);
-        public int OfferPrice(OfferKind offer)=>UpgradeOffer(offer)?.goldCost??(offer==OfferKind.HexBox?HexBoxPrice:IsShard(offer)?10:OpeningRaisesRemaining>0&&offer==OfferKind.RaiseHex?0:Progression.Card(offer)?.price??(offer==OfferKind.RaiseHex?rules.raisePrice:rules.towerPrice));
+        public int OfferPrice(OfferKind offer)=>SoloDraft?0:UpgradeOffer(offer)?.goldCost??(offer==OfferKind.HexBox?HexBoxPrice:IsShard(offer)?10:OpeningRaisesRemaining>0&&offer==OfferKind.RaiseHex?0:Progression.Card(offer)?.price??(offer==OfferKind.RaiseHex?rules.raisePrice:rules.towerPrice));
         public static int ShardTrait(OfferKind offer)=>offer==OfferKind.ScraplingsShard?4:offer>=OfferKind.JusticarShard&&offer<=OfferKind.SporebornShard?(int)offer-(int)OfferKind.JusticarShard:-1;
         public static OfferKind ShardCard(int trait)=>trait==4?OfferKind.ScraplingsShard:(OfferKind)((int)OfferKind.JusticarShard+trait);
         public static bool IsShard(OfferKind offer)=>ShardTrait(offer)>=0;
@@ -146,7 +156,7 @@ namespace ValleyTD.Match
             var form=Progression.Card(Offers[offer]);
             if(form==null)return Offers[offer]==OfferKind.RaiseHex?Mathf.Approximately(Heights[cell],1)&&CanRaise(cell):CanBuild(cell);
             if(UnlockedAffinities[form.trait]<form.affinityRequired)return false;
-            return CanBuild(cell);
+            return CanBuild(cell)||SoloDraft&&Mathf.Approximately(Heights[cell],1)&&CanRaise(cell);
         }
         public int UpgradePrice(int cell)=>cell>=0&&cell<Towers.Length&&Towers[cell]?1:-1;
         public bool Upgrade(int cell,int upgrade=0)=>ChooseShardUpgrade(cell,upgrade,UpgradeSelection?.revision??-1);
@@ -161,9 +171,9 @@ namespace ValleyTD.Match
         private int AttackDamage(int cell)
         {
             var form=Progression.Find(TowerKinds[cell]);
-            int damage=Mathf.RoundToInt((form?.damage??TowerStats.Damage(TowerKinds[cell]))*(1+TowerDamageBonus[cell]+EmpowerDamage(cell))*(1+InfluenceDamageBonus(cell)));
+            int damage=TowerCombatStats.Damage(form?.damage??TowerStats.Damage(TowerKinds[cell]),TowerDamageBonus[cell],EmpowerDamage(cell),InfluenceDamageBonus(cell));
             if(random.NextDouble()<Mathf.Clamp01(Progression.shardUpgrades.baseCriticalChance+Modifier(cell,UpgradeStat.CriticalChance)))damage=Mathf.RoundToInt(damage*(Progression.shardUpgrades.baseCriticalMultiplier+Modifier(cell,UpgradeStat.CriticalDamage)));
-            damage+=Mathf.RoundToInt(Modifier(cell,UpgradeStat.FlatLight));damage+=Blessings[cell];Blessings[cell]=0;return damage;
+            damage+=TowerCombatStats.BaseBonus(form,Modifier(cell,UpgradeStat.FlatLight));damage+=Blessings[cell];Blessings[cell]=0;return damage;
         }
         private void TickBlessings(float dt)
         {

@@ -20,7 +20,12 @@ public sealed class TestLaneUnitSpawnerEditor : Editor
         if (next != current) selected.objectReferenceValue = choices[next].prefab;
         EditorGUILayout.Space();
         EditorGUILayout.LabelField("Wave", EditorStyles.boldLabel);
-        foreach (string field in new[] { "unitCount", "spawnInterval", "moveSpeed", "unitHeight", "animationSpeed", "spawnOnPlay" })
+        var mixed = serializedObject.FindProperty("oneOfEachFactionUnit");
+        var loop = serializedObject.FindProperty("loopingGuardianWave");
+        EditorGUILayout.PropertyField(loop);
+        if (!loop.boolValue) EditorGUILayout.PropertyField(mixed);
+        if (loop.boolValue || !mixed.boolValue) EditorGUILayout.PropertyField(serializedObject.FindProperty("unitCount"));
+        foreach (string field in new[] { "spawnInterval", "moveSpeed", "unitHeight", "animationSpeed", "spawnOnPlay" })
             EditorGUILayout.PropertyField(serializedObject.FindProperty(field));
         serializedObject.ApplyModifiedProperties();
 
